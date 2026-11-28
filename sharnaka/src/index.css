@@ -1,61 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Marhey:wght@600;700&display=swap');
 @import "tailwindcss";
 
-/* تفعيل الوضع الليلي في Tailwind v4 */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-
-    --color-bg: #F3FAFFE5;
-    --color-surface: #E6F6FF;
+    --color-bg: #eef8fc;
+    --color-surface: #e3f4fa;
     --color-surface-alt: #f2f7f8;
-    --color-text: #112f41;
-    --color-muted: #718493;
-    --color-border: #e4ecef;
-    --color-primary: #0aa99b;
-    --color-primary-deep: #078e87;
+    --color-text: #1c2e2a;
+    --color-muted: #5a6d68;
+    --color-border: #dce8e4;
+    --color-primary: #486358;
+    /* Sage green from primary button */
+    --color-primary-deep: #374e44;
+    /* Darker sage for hover */
+    --color-mint-frame: #cbe5db;
+    /* Mint frame around the image */
     --color-dark: #103a4e;
     --color-dark-deep: #0a2c3e;
-    --color-soft-teal: #e6f8f3;
-
+    --color-soft-teal: #ffffff;
+    /* White pill background for eyebrow */
 
     --shadow-sm: 0 15px 55px rgba(19, 54, 72, .065);
     --shadow-md: 0 22px 60px rgba(19, 54, 72, .11);
     --radius: 22px;
     --container: 1216px;
 
-
-    --font-cairo: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    --font-baloo: "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif;
+    --font-title: "Marhey", "Baloo Bhaijaan 2", sans-serif;
 }
 
-
 @layer base {
-    body {
+    html {
+        direction: rtl;
+    }
 
-        @apply bg-bg text-text font-cairo antialiased;
+    body {
+        @apply bg-bg text-text font-baloo antialiased;
         margin: 0;
         font-size: 14px;
         line-height: 1.75;
     }
-}
 
-
-@theme {
-    /* لو بدك نغير القيم الأساسية للون الداكن بـ Tailwind */
-}
-
-
-:root.dark,
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --color-bg: #0b1c29;
-    --color-surface: #112b3b;
-    --color-surface-alt: #173748;
-    --color-text: #eef8fa;
-    --color-muted: #9eb3be;
-    --color-border: #254252;
-    --color-dark: #0e2634;
-    --color-dark-deep: #091c27;
-    --color-soft-teal: #174b49;
-    --shadow-sm: 0 15px 55px rgba(0, 0, 0, .16);
-    --shadow-md: 0 22px 60px rgba(0, 0, 0, .26);
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-title;
+    }
 }
