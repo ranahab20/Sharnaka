@@ -4,9 +4,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --color-bg: #eef8fc;
+    --color-bg: #E6F6FF;
     --color-surface: #e3f4fa;
     --color-surface-alt: #f2f7f8;
+    --color-bg2:#F3FAFF;
     --color-text: #1c2e2a;
     --color-muted: #5a6d68;
     --color-border: #dce8e4;

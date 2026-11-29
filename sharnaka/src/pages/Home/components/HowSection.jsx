@@ -83,7 +83,7 @@ function How({ steps = STEPS, className = "" }) {
                 {/* Step Number Circle on Left Edge */}
                 <div
                   aria-hidden="true"
-                  className={`font-title absolute -top-6 left-4 flex h-18 w-18 items-center justify-center rounded-full text-2xl font-bold shadow-xs sm:h-20 sm:w-20 sm:text-[26px] ${step.circleClass}`}
+                  className={`font-title absolute -top-6 right-4 flex h-18 w-18 items-center justify-center rounded-full text-2xl font-bold shadow-xs sm:h-20 sm:w-20 sm:text-[26px] ${step.circleClass}`}
                 >
                   {step.number}
                 </div>
@@ -91,7 +91,7 @@ function How({ steps = STEPS, className = "" }) {
                 <div>
                   {/* Step Icon on Right Side (in RTL) */}
                   <div
-                    className={`mb-4 flex justify-start text-2xl ${step.iconClass}`}
+                    className={`mb-4 flex justify-end text-2xl ${step.iconClass}`}
                   >
                     <IconComponent aria-hidden="true" />
                   </div>

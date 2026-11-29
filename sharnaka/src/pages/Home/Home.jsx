@@ -4,6 +4,8 @@ import ServicesSection from './components/ServicesSection'
 import SubscriptionSection from './components/SupsecriptionSection'
 import ProductsSection from './components/ProductsSection'
 import How from './components/HowSection'
+import Safety from './components/Safety'
+import Community from './components/Community'
 
 
 function Home() {
@@ -15,6 +17,8 @@ function Home() {
     <SubscriptionSection/>
     <ProductsSection/>
     <How/>
+    <Safety/>
+    <Community/>
     </>
   )
 }
