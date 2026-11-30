@@ -42,7 +42,7 @@ function StoreHero({
   };
 
   return (
-    <section className={`bg-[#eef6f8] py-8 sm:py-10 lg:py-12 ${className}`}>
+    <section className={`bg-bg py-8 sm:py-10 lg:py-12 ${className}`}>
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Split Row in RTL: Right = Badge, Title & Subtitle | Left = Search Pill */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-10">

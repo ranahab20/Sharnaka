@@ -92,7 +92,7 @@ function ProductsSection({
   }, [products, activeFilter]);
 
   return (
-    <section className="bg-bg py-16 lg:py-24">
+    <section className="bg-surface py-16 lg:py-24">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Header Row: Heading on Right, Filter Pills on Left in RTL */}
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

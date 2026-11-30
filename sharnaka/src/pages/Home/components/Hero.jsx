@@ -13,7 +13,7 @@ import childPlayingImg from "../../../assets/Container (2).png";
 
 function Hero({ heroImage = childPlayingImg }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-l from-[#eaf7fc] via-[#f1f9fc] to-[#e4f3f9] py-16 lg:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-l bg-bg py-16 lg:py-24">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Right Column: Content */}

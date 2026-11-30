@@ -1,17 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Marhey:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --color-bg: #E6F6FF;
-    --color-surface: #e3f4fa;
+    --color-bg: #EFF5F1;
+    --color-surface: #F7FAF8;
     --color-surface-alt: #f2f7f8;
-    --color-bg2:#F3FAFF;
+    --color-bg2: #F7FAF8;
     --color-text: #1c2e2a;
     --color-muted: #5a6d68;
     --color-border: #dce8e4;
-    --color-primary: #486358;
+    --color-primary: #1E8349;
     /* Sage green from primary button */
     --color-primary-deep: #374e44;
     /* Darker sage for hover */
@@ -27,8 +27,8 @@
     --radius: 22px;
     --container: 1216px;
 
-    --font-baloo: "Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif;
-    --font-title: "Marhey", "Baloo Bhaijaan 2", sans-serif;
+    --font-baloo: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+    --font-title: "El Messiri", "Tajawal", sans-serif;
 }
 
 @layer base {

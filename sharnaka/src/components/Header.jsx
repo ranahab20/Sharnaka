@@ -56,7 +56,7 @@ function Header() {
         <span>ضمان النظافة والتعقيم</span>
       </div>
 
-      <header className="relative bg-bg shadow-sm border-b border-border transition-colors w-full">
+      <header className="relative bg-white shadow-sm border-b border-border transition-colors w-full">
         <div
           className="container mx-auto px-4 md:px-6 grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center h-[73px]"
           dir="rtl"
