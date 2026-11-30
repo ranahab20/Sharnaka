@@ -3,7 +3,7 @@ import { CiHeart } from "react-icons/ci";
 import { FaHeart, FaArrowLeft } from "react-icons/fa";
 import { MdAddShoppingCart } from "react-icons/md";
 import { SlCalender } from "react-icons/sl";
-import Button from "../../../components/Button";
+import Button from "./Button";
 
 function ProductCard({
   product,

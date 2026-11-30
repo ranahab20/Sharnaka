@@ -11,7 +11,7 @@ import { CiSearch } from "react-icons/ci";
 function Header() {
   const [isDark, setIsDark] = useState(false);
   const [isToggled, setToggle] = useState(false);
-  //   const [user, setUser] = useState(getUser());
+    // const [user, setUser] = useState(getUser());
 
   const navigate = useNavigate();
   const location = useLocation();

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import SectionHeading from "../../../components/SectionHeading";
-import ProductCard, { BrowseStoreButton } from "./ProductCard";
+import ProductCard, { BrowseStoreButton } from "../../../components/ProductCard";
 import cloth1 from "../../../assets/cloth1.png";
 import cloth2 from "../../../assets/cloth2.png";
 import cloth3 from "../../../assets/cloth3.png";
