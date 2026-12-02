@@ -56,7 +56,7 @@ const STEPS = [
   },
 ];
 
-function How({ steps = STEPS, className = "" }) {
+function How({ steps = STEPS, className = ""}) {
   return (
     <section className={`bg-bg py-16 lg:py-24 ${className}`}>
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">

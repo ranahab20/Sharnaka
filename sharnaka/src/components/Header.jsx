@@ -105,7 +105,7 @@ function Header() {
               اشتراكات الصناديق
             </NavLink>
             <NavLink
-              to="/company"
+              to="/products"
               className={({ isActive }) =>
                 isActive
                   ? "text-text border-b-2 border-b-primary font-bold text-[13px] pb-1"
