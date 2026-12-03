@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
 import { FaHeart } from "react-icons/fa";
 import { HiOutlineShoppingBag } from "react-icons/hi2";
@@ -29,6 +30,8 @@ function ProductCard2({
     currency = "ل.س",
   } = product;
 
+  const detailsPath = `/productdetails/${id}`;
+
   const handleHeartClick = (e) => {
     e.stopPropagation();
     const nextState = !liked;
@@ -43,18 +46,20 @@ function ProductCard2({
       <div>
         {/* Full-Bleed Image Container */}
         <div className="relative mb-3 overflow-hidden bg-[#f5f6f4]">
-          <img
-            src={image}
-            alt={title}
-            className="aspect-[4/3.6] w-full object-cover transition-transform duration-300 group-hover:scale-103"
-          />
+          <Link to={detailsPath} className="block">
+            <img
+              src={image}
+              alt={title}
+              className="aspect-[4/3.6] w-full object-cover transition-transform duration-300 group-hover:scale-103"
+            />
+          </Link>
 
-          {/* Top-Right Heart Button */}
+          {/* Top-Left Heart Button */}
           <button
             type="button"
             onClick={handleHeartClick}
             aria-label="إضافة إلى المفضلة"
-            className="absolute top-2.5 left-2.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-text shadow-2xs transition-transform hover:scale-105"
+            className="absolute top-2.5 left-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-text shadow-2xs transition-transform hover:scale-105"
           >
             {liked ? (
               <FaHeart className="h-4 w-4 text-[#d96b43]" aria-hidden="true" />
@@ -63,8 +68,8 @@ function ProductCard2({
             )}
           </button>
 
-          {/* Top-Left Stacked Badges (Condition + Size/Spec) */}
-          <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1.5">
+          {/* Top-Right Stacked Badges (Condition + Size/Spec) */}
+          <div className="pointer-events-none absolute top-2.5 right-2.5 z-10 flex flex-col items-end gap-1.5">
             {conditionBadge && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#dff1e6]/95 px-2.5 py-1 text-[10px] font-extrabold text-[#1f5c3e] backdrop-blur-xs">
                 <LuCircleCheck
@@ -83,23 +88,26 @@ function ProductCard2({
           </div>
         </div>
 
-        {/* Brand (Right) & Age Group (Left) */}
-        <div className="mb-1 flex items-center justify-between gap-2 px-3.5 text-[11px] font-semibold">
-          <span className="truncate text-muted">{brand}</span>
-          {ageGroup && (
-            <span className="shrink-0 font-bold text-text/75">{ageGroup}</span>
-          )}
-        </div>
+        {/* Brand, Age Group & Title Link */}
+        <Link to={detailsPath} className="block">
+          <div className="mb-1 flex items-center justify-between gap-2 px-3.5 text-[11px] font-semibold">
+            <span className="truncate text-muted">{brand}</span>
+            {ageGroup && (
+              <span className="shrink-0 font-bold text-text/75">
+                {ageGroup}
+              </span>
+            )}
+          </div>
 
-        {/* Title */}
-        <h3 className="font-title mb-3 line-clamp-1 px-3.5 text-sm font-bold text-text">
-          {title}
-        </h3>
+          <h3 className="font-title mb-3 line-clamp-1 px-3.5 text-sm font-bold text-text transition-colors group-hover:text-[#1E8349]">
+            {title}
+          </h3>
+        </Link>
       </div>
 
       {/* Price Block + Full-Width Add to Cart Button */}
       <div className="space-y-3 px-3.5 pb-3.5">
-        <div>
+        <Link to={detailsPath} className="block">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1">
               <span className="font-title text-base font-bold text-text">
@@ -122,7 +130,7 @@ function ProductCard2({
               {oldPrice} {currency}
             </p>
           )}
-        </div>
+        </Link>
 
         <Button
           type="button"

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FaRegMoon, FaRegSun, FaUser } from "react-icons/fa";
 import Button from "./Button";
 import { CiSearch } from "react-icons/ci";
-
+import sharn from "../assets/sharn.png"
 // import { getUser, logout } from "../../utiles/token-storage";
 
 function Header() {
@@ -64,10 +64,10 @@ function Header() {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="w-10 h-10 md:w-12 md:h-12 bg-primary rounded-2xl flex items-center justify-center shadow-md shrink-0"
+              className="w-10 h-10 md:w-12 md:h-12  rounded-2xl flex items-center justify-center shadow-md shrink-0"
             >
               <img
-                // src={logo}
+                 src={sharn}
                 alt="سيرنا"
                 className="w-full h-full object-contain"
               />
@@ -75,11 +75,7 @@ function Header() {
 
             <Link to="/" className="flex flex-col justify-center no-underline">
               <span className="text-2xl font-black text-text leading-none">
-                ماكبرت<span className="text-primary">.</span>
-              </span>
-              <span className="text-[9px] font-bold text-muted mt-1 leading-none">
-                رحلتك بتبلش من هون
-              </span>
+                شرنقة </span>
             </Link>
           </div>
 
@@ -95,7 +91,7 @@ function Header() {
               الرئيسية
             </NavLink>
             <NavLink
-              to="/booking"
+              to="/sub"
               className={({ isActive }) =>
                 isActive
                   ? "text-text border-b-2 border-b-primary font-bold text-[13px] pb-1"

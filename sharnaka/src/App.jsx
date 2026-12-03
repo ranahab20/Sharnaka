@@ -5,6 +5,8 @@ import Home from "./pages/Home/Home";
 import ProductsPage from "./pages/Products/ProductsPage";
 import LoginPage from "./pages/Auth/Login";
 import RegisterPage from "./pages/Auth/Register";
+import ProductDetails from "./pages/ProductDetails/ProductDetails";
+import Subsicriptions from "./pages/SubsiciptionsPage/Subsicriptions";
 
 function App() {
   return (
@@ -12,9 +14,11 @@ function App() {
       <Routes>
         <Route element={<MainLayout />} path="/">
           <Route index element={<Home />} />
-          <Route element={<ProductsPage/>} path="products"/>
-          <Route element={<LoginPage/>} path="login"/>
-          <Route element={<RegisterPage/>} path="register"/>
+          <Route element={<ProductsPage />} path="products" />
+          <Route element={<LoginPage />} path="login" />
+          <Route element={<RegisterPage />} path="register" />
+          <Route element={<ProductDetails />} path="productdetails" />
+          <Route element={<Subsicriptions />} path="sub" />
         </Route>
       </Routes>
     </>
