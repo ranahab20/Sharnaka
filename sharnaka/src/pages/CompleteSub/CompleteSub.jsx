@@ -16,6 +16,8 @@ import {
   LuWallet,
 } from "react-icons/lu";
 import Button from "../../components/Button";
+import { useNavigate } from "react-router-dom";
+
 
 const INITIAL_CHILDREN = [
   {
@@ -125,6 +127,7 @@ function CompleteSub() {
   const [useWallet, setUseWallet] = useState(false);
   const [promoInput, setPromoInput] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
+  const navigate = useNavigate();
 
   const selectedCycle = useMemo(
     () =>
@@ -151,6 +154,7 @@ function CompleteSub() {
 
   const handleAddChildClick = () => {
     // Open add-child modal or navigate to child profile form
+    navigate("/")
     console.log("Add new child");
   };
 

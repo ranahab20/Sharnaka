@@ -8,6 +8,9 @@ import RegisterPage from "./pages/Auth/Register";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Subsicriptions from "./pages/SubsiciptionsPage/Subsicriptions";
 import CompleteSub from "./pages/CompleteSub/CompleteSub";
+import ConfirmSub from "./pages/ConfirmSub/ConfirmSub";
+import Account from "./pages/Account/Account";
+import AddChild from "./pages/AddChild/AddChild";
 
 function App() {
   return (
@@ -19,8 +22,11 @@ function App() {
           <Route element={<LoginPage />} path="login" />
           <Route element={<RegisterPage />} path="register" />
           <Route element={<ProductDetails />} path="productdetails" />
-          <Route element={<Subsicriptions />} path="sub" />
+          <Route element={<Subsicriptions/>} path="sub" />
           <Route element={<CompleteSub/>} path="completesub"/>
+          <Route element={<ConfirmSub/>} path="confirmsub"/>
+          <Route element={<Account/>} path="account"/>
+          <Route element={<AddChild/>} path="addchild"/>
         </Route>
       </Routes>
     </>
