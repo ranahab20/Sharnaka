@@ -2,9 +2,12 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import { LuShieldCheck,LuLogIn } from "react-icons/lu";
+import { LuShieldCheck, LuLogIn } from "react-icons/lu";
 import Button from "../../components/Button";
 import login from "../../assets/login.png";
+import { setToken, setUser } from "../../utils/token-storage";
+import { useLogin } from "../../hooks/use-auth";
+import { useNavigate } from "react-router-dom";
 
 function getPasswordStrengthLabel(password) {
   if (!password) return null;
@@ -32,13 +35,23 @@ function LoginPage({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { mutate: loginMutate, isPending } = useLogin();
 
   const isAccountVerified =
     identifier.trim().includes("@") || /^\+?\d{8,15}$/.test(identifier.trim());
   const passwordStrength = getPasswordStrengthLabel(password);
 
-  const handleSubmit = async (e) => {
+  const navigate = useNavigate();
+
+  const handleRegisterNavigate = () => {
+    if (onRegisterClick) {
+      onRegisterClick();
+    } else {
+      navigate("/register");
+    }
+  };
+  const handleSubmit = (e) => {
     e.preventDefault();
     setErrorMessage("");
 
@@ -49,20 +62,38 @@ function LoginPage({
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await onLoginSuccess?.({
-        identifier: identifier.trim(),
-        password,
-        rememberMe,
-      });
-    } catch (err) {
-      setErrorMessage(
-        err?.message || "تعذر تسجيل الدخول، يرجى التحقق من البيانات.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    const payload = {
+      identifier: identifier.trim(),
+      password,
+    };
+
+    loginMutate(payload, {
+      onSuccess: (responseData) => {
+        const result = responseData?.data ?? responseData;
+        if (result?.accessToken) {
+          setToken(result.accessToken);
+        }
+        if (result?.user) {
+          setUser(result.user);
+        }
+        onLoginSuccess?.({
+          ...result,
+          rememberMe,
+        });
+      },
+      onError: (err) => {
+        const apiMessage = err?.response?.data?.message;
+        const formattedApiMessage = Array.isArray(apiMessage)
+          ? apiMessage.join("، ")
+          : apiMessage;
+
+        setErrorMessage(
+          formattedApiMessage ||
+            err?.message ||
+            "تعذر تسجيل الدخول، يرجى التحقق من البيانات.",
+        );
+      },
+    });
   };
 
   return (
@@ -161,12 +192,6 @@ function LoginPage({
                   placeholder="nour.alzahra@example.com"
                   className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-9 pl-3 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:border-primary focus:bg-white focus:outline-none"
                 />
-                {isAccountVerified && (
-                  <LuCheckCircle2
-                    className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                )}
               </div>
               {isAccountVerified && (
                 <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#1E8349]">
@@ -251,14 +276,12 @@ function LoginPage({
             {/* Submit Button */}
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isPending}
               radius="rounded-xl"
               className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-[#1E8349] text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-60"
             >
               <LuLogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {isSubmitting ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-              </span>
+              <span>{isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}</span>
             </Button>
           </form>
 
@@ -268,7 +291,7 @@ function LoginPage({
               ليس لديك حساب بعد؟{" "}
               <button
                 type="button"
-                onClick={() => onRegisterClick?.()}
+                onClick={handleRegisterNavigate}
                 className="cursor-pointer font-extrabold text-[#1E8349] hover:underline"
               >
                 أنشئي حساباً جديداً مجاناً

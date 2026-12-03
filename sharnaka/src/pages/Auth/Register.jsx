@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff, FiUser, FiMail } from "react-icons/fi";
-import { LuRefreshCw, LuShieldCheck } from "react-icons/lu";
 import Button from "../../components/Button";
 import motherChildImg from "../../assets/mother.png";
 import leave from "../../assets/Container.png";
+import { useRegister } from "../../hooks/use-auth";
+import { setToken, setUser } from "../../utils/token-storage"; // adjust path if needed
 
 function getPasswordStrength(password) {
   if (!password) return { score: 0, label: "" };
@@ -36,14 +37,15 @@ function RegisterPage({
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isPhoneValid = /^\+?\d{8,15}$/.test(phone.trim());
   const passwordStrength = getPasswordStrength(password);
   const passwordsMismatch =
     confirmPassword.length > 0 && password !== confirmPassword;
 
-  const handleSubmit = async (e) => {
+  const { mutate: registerMutate, isPending } = useRegister();
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     setErrorMessage("");
 
@@ -62,22 +64,38 @@ function RegisterPage({
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await onRegisterSuccess?.({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-        password,
-        agreedToTerms,
-      });
-    } catch (err) {
-      setErrorMessage(
-        err?.message || "تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    const payload = {
+      name: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      password,
+      confirmPassword,
+    };
+
+    registerMutate(payload, {
+      onSuccess: (responseData) => {
+        const result = responseData?.data ?? responseData;
+        if (result?.accessToken) {
+          setToken(result.accessToken);
+        }
+        if (result?.user) {
+          setUser(result.user);
+        }
+        onRegisterSuccess?.(result);
+      },
+      onError: (err) => {
+        const apiMessage = err?.response?.data?.message;
+        const formattedApiMessage = Array.isArray(apiMessage)
+          ? apiMessage.join("، ")
+          : apiMessage;
+
+        setErrorMessage(
+          formattedApiMessage ||
+            err?.message ||
+            "تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى.",
+        );
+      },
+    });
   };
 
   return (
@@ -184,12 +202,7 @@ function RegisterPage({
                   placeholder="0933456789"
                   className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                 />
-                {isPhoneValid && (
-                  <LuCheckCircle2
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                )}
+               
               </div>
             </div>
 
@@ -289,19 +302,14 @@ function RegisterPage({
                   dir="ltr"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Password999"
+                  placeholder="Password123!"
                   className={`h-10 w-full rounded-xl border bg-white pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:outline-none ${
                     passwordsMismatch
                       ? "border-[#c25934]"
                       : "border-border/90 bg-[#f8faf9] focus:border-[#1E8349]"
                   }`}
                 />
-                {passwordsMismatch && (
-                  <LuAlertCircle
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#c25934]"
-                    aria-hidden="true"
-                  />
-                )}
+                
               </div>
               {passwordsMismatch && (
                 <p className="mt-1 text-[10px] font-bold text-[#c25934]">
@@ -326,12 +334,12 @@ function RegisterPage({
             {/* Submit Button */}
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isPending}
               radius="rounded-xl"
               className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-[#1E8349] text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-60"
             >
               <span>
-                {isSubmitting ? "جاري إنشاء الحساب..." : "إنشاء الحساب ←"}
+                {isPending ? "جاري إنشاء الحساب..." : "إنشاء الحساب ←"}
               </span>
             </Button>
           </form>
@@ -351,7 +359,7 @@ function RegisterPage({
       </section>
 
       {/* Left Column in RTL: Brand Panel (#0F3B25 + #BFEECD33 Blur 128px) */}
-      <aside className="relative flex flex-col rounded-3xl my-3.5 justify-between overflow-hidden bg-[#0F3B25] p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
+      <aside className="relative my-3.5 flex flex-col justify-between overflow-hidden rounded-3xl bg-[#0F3B25] p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
         {/* Ambient Glow Layer */}
         <div
           aria-hidden="true"
@@ -365,12 +373,14 @@ function RegisterPage({
         {/* Top Brand Header (PNG Logo from assets) */}
         <header className="relative z-10 flex items-center justify-end gap-3 text-right">
           <div>
-            <p className="font-title text-lg leading-tight font-bold text-[#97F7B1]">شرنقة</p>
+            <p className="font-title text-lg leading-tight font-bold text-[#97F7B1]">
+              شرنقة
+            </p>
             <p className="text-[11px] font-medium text-white/75">
               ملابس أطفال دائرية ومستدامة
             </p>
           </div>
-          <div className="p-1 bg-white/5 h-[40px] rounded-2xl ">
+          <div className="h-[40px] rounded-2xl bg-white/5 p-1">
             <img
               src={leave}
               alt="شرنقة"
@@ -379,14 +389,12 @@ function RegisterPage({
           </div>
         </header>
 
-        {/* Center Content: Mother & Child Image + Two Feature Cards */}
+        {/* Center Content: Mother & Child Image */}
         <img
           src={motherChildImg}
           alt="أم وطفلها في منصة شرنقة"
-          className=" aspect-[16/10] w-full object-cover object-top"
+          className="aspect-[16/10] w-full object-cover object-top"
         />
-
-        {/* Two Feature Cards Below Image */}
 
         {/* Footer */}
         <footer className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-white/70">
