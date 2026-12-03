@@ -4,7 +4,6 @@ import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff, FiUser, FiMail } from "react-icons/fi";
 import { LuRefreshCw, LuShieldCheck } from "react-icons/lu";
 import Button from "../../components/Button";
-import logoPng from "../../assets/Frame 38.png";
 import motherChildImg from "../../assets/mother.png";
 import leave from "../../assets/Container.png";
 

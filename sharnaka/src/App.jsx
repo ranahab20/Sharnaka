@@ -7,6 +7,7 @@ import LoginPage from "./pages/Auth/Login";
 import RegisterPage from "./pages/Auth/Register";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Subsicriptions from "./pages/SubsiciptionsPage/Subsicriptions";
+import CompleteSub from "./pages/CompleteSub/CompleteSub";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route element={<RegisterPage />} path="register" />
           <Route element={<ProductDetails />} path="productdetails" />
           <Route element={<Subsicriptions />} path="sub" />
+          <Route element={<CompleteSub/>} path="completesub"/>
         </Route>
       </Routes>
     </>
