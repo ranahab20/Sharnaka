@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import SectionHeading from "../../../components/SectionHeading";
-import ProductCard, { BrowseStoreButton } from "../../../components/ProductCard";
+import ProductCard, {
+  BrowseStoreButton,
+} from "../../../components/ProductCard";
 import cloth1 from "../../../assets/cloth1.png";
 import cloth2 from "../../../assets/cloth2.png";
 import cloth3 from "../../../assets/cloth3.png";
@@ -85,11 +88,28 @@ function ProductsSection({
   onBrowseAll,
 }) {
   const [activeFilter, setActiveFilter] = useState("all");
+  const navigate = useNavigate();
 
   const filteredProducts = useMemo(() => {
     if (activeFilter === "all") return products;
     return products.filter((item) => item.categoryId === activeFilter);
   }, [products, activeFilter]);
+
+  const handleBrowseAll = () => {
+    if (onBrowseAll) {
+      onBrowseAll();
+    } else {
+      navigate("/products");
+    }
+  };
+
+  const handleProductAction = (product) => {
+    if (onProductAction) {
+      onProductAction(product);
+    } else if (product?.id) {
+      navigate(`/products/${product.id}`, { state: { product } });
+    }
+  };
 
   return (
     <section className="bg-surface py-16 lg:py-24">
@@ -141,13 +161,13 @@ function ProductsSection({
               key={product.id}
               product={product}
               onToggleFavorite={onToggleFavorite}
-              onAction={onProductAction}
+              onAction={() => handleProductAction(product)}
             />
           ))}
         </div>
 
         {/* Bottom Centered Store CTA */}
-        <BrowseStoreButton onClick={onBrowseAll} />
+        <BrowseStoreButton onClick={handleBrowseAll} />
       </div>
     </section>
   );

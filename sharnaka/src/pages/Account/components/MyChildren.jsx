@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { LuPlus, LuSlidersHorizontal } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import ChildCard from "./ChildCard";
+import ChangeSizeModel from "../../../components/ChangeSizeModel"; // adjust path if needed
 
 const DEFAULT_CHILDREN = [
   {
@@ -42,6 +43,8 @@ function MyChildren({
   onBrowseWardrobe,
   className = "",
 }) {
+  const [isChangeSizeOpen, setIsChangeSizeOpen] = useState(false);
+
   return (
     <section
       dir="rtl"
@@ -63,7 +66,7 @@ function MyChildren({
 
         <button
           type="button"
-          onClick={onUpdateMeasurements}
+          onClick={() => setIsChangeSizeOpen(true)}
           className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
         >
           <LuSlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,6 +106,21 @@ function MyChildren({
           </span>
         </button>
       </div>
+
+      {/* ChangeSizeModel Overlay */}
+      {isChangeSizeOpen && (
+        <ChangeSizeModel
+          childName={childrenProfiles[0]?.name}
+          onClose={() => setIsChangeSizeOpen(false)}
+          onSaveMeasurements={async (updatedMeasurements) => {
+            await onUpdateMeasurements?.(
+              childrenProfiles[0]?.id,
+              updatedMeasurements,
+            );
+            setIsChangeSizeOpen(false);
+          }}
+        />
+      )}
     </section>
   );
 }

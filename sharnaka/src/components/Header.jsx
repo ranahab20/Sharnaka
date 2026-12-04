@@ -107,7 +107,7 @@ function Header() {
             <NavLink to="/products" className={desktopNavLinkClass}>
               شراء مستعمل ممتاز
             </NavLink>
-            <NavLink to="/exchange" className={desktopNavLinkClass}>
+            <NavLink to="/sell" className={desktopNavLinkClass}>
               بيع واستبدال
             </NavLink>
             <NavLink to="/rent" className={desktopNavLinkClass}>

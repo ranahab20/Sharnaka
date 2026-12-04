@@ -13,6 +13,7 @@ import Account from "./pages/Account/Account";
 import AddChild from "./pages/AddChild/AddChild";
 import Cart from "./pages/Cart/Cart";
 import CompletePurchase from "./pages/CompletePurchase/CompletePurchase";
+import Sell from "./pages/Sell/Sell";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
           <Route element={<AddChild/>} path="addchild"/>
           <Route element={<Cart/>} path="cart"/>
           <Route element={<CompletePurchase/>} path="completepur"/>
+          <Route element={<Sell/>} path="sell"/>
         </Route>
       </Routes>
     </>
