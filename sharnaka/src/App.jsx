@@ -11,6 +11,8 @@ import CompleteSub from "./pages/CompleteSub/CompleteSub";
 import ConfirmSub from "./pages/ConfirmSub/ConfirmSub";
 import Account from "./pages/Account/Account";
 import AddChild from "./pages/AddChild/AddChild";
+import Cart from "./pages/Cart/Cart";
+import CompletePurchase from "./pages/CompletePurchase/CompletePurchase";
 
 function App() {
   return (
@@ -27,6 +29,8 @@ function App() {
           <Route element={<ConfirmSub/>} path="confirmsub"/>
           <Route element={<Account/>} path="account"/>
           <Route element={<AddChild/>} path="addchild"/>
+          <Route element={<Cart/>} path="cart"/>
+          <Route element={<CompletePurchase/>} path="completepur"/>
         </Route>
       </Routes>
     </>
