@@ -3,24 +3,56 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+    --sharnaqa-bg: #EFF5F1;
+    --sharnaqa-surface: #F7FAF8;
+    --sharnaqa-surface-alt: #f2f7f8;
+    --sharnaqa-bg2: #F7FAF8;
+    --sharnaqa-text: #1c2e2a;
+    --sharnaqa-muted: #5a6d68;
+    --sharnaqa-border: #dce8e4;
+    --sharnaqa-primary: #1E8349;
+    --sharnaqa-primary-deep: #374e44;
+    --sharnaqa-mint-frame: #cbe5db;
+    --sharnaqa-dark: #103a4e;
+    --sharnaqa-dark-deep: #0a2c3e;
+    --sharnaqa-soft-teal: #ffffff;
+}
+
+.dark {
+    --sharnaqa-bg: #0c1613;
+    --sharnaqa-surface: #13221d;
+    --sharnaqa-surface-alt: #182b25;
+    --sharnaqa-bg2: #12201b;
+    --sharnaqa-text: rgb(95, 95, 95);
+    --sharnaqa-muted: #9eb3ac;
+    --sharnaqa-border: #243b33;
+    --sharnaqa-primary: #27a45c;
+    --sharnaqa-primary-deep: #1b6e3e;
+    --sharnaqa-mint-frame: #1f3f34;
+    --sharnaqa-dark: #0a1411;
+    --sharnaqa-dark-deep: #070e0c;
+    --sharnaqa-soft-teal: #1b3129;
+}
+
 @theme {
-    --color-bg: #EFF5F1;
-    --color-surface: #F7FAF8;
-    --color-surface-alt: #f2f7f8;
-    --color-bg2: #F7FAF8;
-    --color-text: #1c2e2a;
-    --color-muted: #5a6d68;
-    --color-border: #dce8e4;
-    --color-primary: #1E8349;
+    --color-bg: var(--sharnaqa-bg);
+    --color-surface: var(--sharnaqa-surface);
+    --color-surface-alt: var(--sharnaqa-surface-alt);
+    --color-bg2: var(--sharnaqa-bg2);
+    --color-text: var(--sharnaqa-text);
+    --color-muted: var(--sharnaqa-muted);
+    --color-border: var(--sharnaqa-border);
+    --color-primary: var(--sharnaqa-primary);
     /* Sage green from primary button */
-    --color-primary-deep: #374e44;
+    --color-primary-deep: var(--sharnaqa-primary-deep);
     /* Darker sage for hover */
-    --color-mint-frame: #cbe5db;
+    --color-mint-frame: var(--sharnaqa-mint-frame);
     /* Mint frame around the image */
-    --color-dark: #103a4e;
-    --color-dark-deep: #0a2c3e;
-    --color-soft-teal: #ffffff;
-    /* White pill background for eyebrow */
+    --color-dark: var(--sharnaqa-dark);
+    --color-dark-deep: var(--sharnaqa-dark-deep);
+    --color-soft-teal: var(--sharnaqa-soft-teal);
+    /* Pill background for eyebrow */
 
     --shadow-sm: 0 15px 55px rgba(19, 54, 72, .065);
     --shadow-md: 0 22px 60px rgba(19, 54, 72, .11);
@@ -37,10 +69,14 @@
     }
 
     body {
-        @apply bg-bg text-text font-baloo antialiased;
+        background-color: var(--sharnaqa-bg);
+        color: var(--sharnaqa-text);
+        font-family: var(--font-baloo);
         margin: 0;
         font-size: 14px;
         line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     h1,
@@ -49,6 +85,6 @@
     h4,
     h5,
     h6 {
-        @apply font-title;
+        font-family: var(--font-title);
     }
 }
