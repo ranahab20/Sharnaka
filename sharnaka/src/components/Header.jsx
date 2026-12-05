@@ -4,7 +4,7 @@ import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { FaRegMoon, FaRegSun, FaUser } from "react-icons/fa";
 import Button from "./Button";
-import sharn from "../assets/sharn.png";
+import sharn from "../assets/sharnaka.png";
 import { getUser, logout } from "../utils/token-storage";
 import { LuShoppingBag } from "react-icons/lu";
 import { useCartStore } from "../Store/cart-store";
@@ -88,7 +88,7 @@ function Header() {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="w-10 h-10 md:w-12 md:h-12 rounded-2xl flex items-center justify-center shadow-md shrink-0"
+              className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-[#F7FAF8] flex items-center justify-center shadow-md shrink-0"
             >
               <img
                 src={sharn}

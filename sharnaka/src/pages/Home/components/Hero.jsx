@@ -1,11 +1,9 @@
 import {
   FaRocket,
   FaRegPlayCircle,
-  FaHeart,
   FaUsers,
   FaStar,
   FaShieldAlt,
-  FaPaperPlane,
 } from "react-icons/fa";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
@@ -85,7 +83,7 @@ function Hero({ heroImage = childPlayingImg }) {
             </div>
           </div>
 
-          {/* Left Column: Larger Organic Rounded-Triangle Mat & Floating Elements */}
+          {/* Left Column: Mint Rounded-Triangle Mat & Clipped Photo */}
           <div className="relative mx-auto w-full max-w-[620px] lg:col-span-6">
             {/* Large Soft Mint Background Blob (Behind Frame) */}
             <svg
@@ -97,39 +95,6 @@ function Hero({ heroImage = childPlayingImg }) {
               <path
                 d="M 48 185 C 42 78, 138 22, 265 30 C 395 38, 545 45, 578 168 C 612 292, 525 438, 375 456 C 215 475, 55 352, 48 185 Z"
                 fill="currentColor"
-              />
-            </svg>
-
-            {/* Decorative Dashed Arc & Paper Plane (Top Right) */}
-            <svg
-              className="pointer-events-none absolute -top-6 -right-4 z-0 h-36 w-36 text-muted/40"
-              viewBox="0 0 120 120"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 10 20 Q 95 15 105 105"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="5 5"
-              />
-            </svg>
-            <div className="absolute -top-2 right-12 z-20 -rotate-12 text-[#e07a5f]">
-              <FaPaperPlane className="h-5 w-5" />
-            </div>
-
-            {/* Decorative Dashed Arc (Bottom Left) */}
-            <svg
-              className="pointer-events-none absolute -bottom-8 -left-6 z-0 h-44 w-44 text-muted/40"
-              viewBox="0 0 120 120"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 15 15 Q 20 95 105 105"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeDasharray="5 5"
               />
             </svg>
 
@@ -174,16 +139,6 @@ function Hero({ heroImage = childPlayingImg }) {
                   clipPath="url(#heroInnerPhotoClip)"
                 />
               </svg>
-            </div>
-
-            {/* Floating Badge (Bottom Right) */}
-            <div className="absolute -bottom-3 right-4 z-20 flex items-center gap-2 rounded-full border border-border/80 bg-white px-5 py-2.5 shadow-md sm:right-8">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-[#e07a5f]">
-                <FaHeart className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-xs font-extrabold text-text">
-                جودة ونعومة مضمونة ✨
-              </span>
             </div>
           </div>
         </div>
