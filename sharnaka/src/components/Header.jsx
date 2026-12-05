@@ -6,6 +6,9 @@ import { FaRegMoon, FaRegSun, FaUser } from "react-icons/fa";
 import Button from "./Button";
 import sharn from "../assets/sharn.png";
 import { getUser, logout } from "../utils/token-storage";
+import { LuShoppingBag } from "react-icons/lu";
+import { useCartStore } from "../Store/cart-store";
+import { LuLogOut } from "react-icons/lu";
 
 function Header() {
   const [isDark, setIsDark] = useState(() => {
@@ -19,6 +22,11 @@ function Header() {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Inside Header():
+  const cartCount = useCartStore((state) =>
+    state.items.reduce((sum, item) => sum + (item.quantity || 1), 0),
+  );
 
   useEffect(() => {
     setUser(getUser());
@@ -113,9 +121,6 @@ function Header() {
             <NavLink to="/rent" className={desktopNavLinkClass}>
               تأجير المناسبات
             </NavLink>
-            <NavLink to="/how-it-works" className={desktopNavLinkClass}>
-              كيف نعمل
-            </NavLink>
           </nav>
 
           {/* Actions (Theme Toggle, Auth / User Pill, Mobile Menu Button) */}
@@ -133,17 +138,41 @@ function Header() {
             </Button>
 
             {user ? (
-              <Link
-                to="/account"
-                className="hidden md:flex items-center gap-2 hover:bg-surface-alt p-1.5 pr-3 rounded-full transition-colors border border-border"
-              >
-                <span className="w-7 h-7 bg-soft-teal text-primary rounded-full flex items-center justify-center text-xs font-bold">
-                  {(user?.name || "U").charAt(0).toUpperCase()}
-                </span>
-                <span className="text-[13px] font-bold text-text max-w-[100px] truncate">
-                  {(user?.name || "حسابي").split(" ")[0]}
-                </span>
-              </Link>
+              <>
+                <Link
+                  to="/cart"
+                  aria-label="سلة التسوق"
+                  className="relative w-9 h-9 md:w-10 md:h-10 rounded-[17px] border border-border flex items-center justify-center text-text hover:border-primary hover:text-primary transition-colors"
+                >
+                  <LuShoppingBag size={19} />
+
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-700 text-white text-[10px] font-extrabold flex items-center justify-center leading-none shadow-xs">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+
+                <Link
+                  to="/account"
+                  className="hidden md:flex items-center gap-2 hover:bg-surface-alt p-1.5 pr-3 rounded-full transition-colors border border-border"
+                >
+                  <span className="w-7 h-7 bg-soft-teal text-primary rounded-full flex items-center justify-center text-xs font-bold">
+                    {(user?.name || "U").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="text-[13px] font-bold text-text max-w-[100px] truncate">
+                    {(user?.name || "حسابي").split(" ")[0]}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="hidden md:flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-[12px] font-bold text-red-500 transition-colors hover:bg-red-50"
+                >
+                  <LuLogOut size={16} />
+                  تسجيل الخروج
+                </button>
+              </>
             ) : (
               <>
                 <Link to="/login" className="hidden md:flex">

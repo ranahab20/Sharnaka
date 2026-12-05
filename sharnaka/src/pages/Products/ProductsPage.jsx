@@ -3,6 +3,9 @@ import StoreHero from "./components/StoreHero";
 import OffersSection from "./components/OffersSection";
 import ProductFilterSidebar from "./components/ProductFiltersSidebar";
 import ProductsGridSection from "./components/ProductsGridSection";
+import { useCartStore } from "../../Store/cart-store";
+import { getUser } from "../../utils/token-storage";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const INITIAL_FILTERS = {
   search: "",
@@ -176,6 +179,9 @@ const MOCK_PRODUCTS = [
 function ProductsPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [favorites, setFavorites] = useState({});
+  const navigate = useNavigate();
+  const location = useLocation();
+  const addToCart = useCartStore((state) => state.addToCart);
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
@@ -186,8 +192,11 @@ function ProductsPage() {
   };
 
   const handleAddToCart = (product) => {
-    // UI placeholder until cart/order mutation is connected
-    console.log("Added to cart:", product.id, product.title);
+    if (!getUser()) {
+      navigate("/login", { state: { from: location.pathname } });
+      return;
+    }
+    addToCart(product);
   };
 
   const { paginatedProducts, filteredTotal, totalPages } = useMemo(() => {

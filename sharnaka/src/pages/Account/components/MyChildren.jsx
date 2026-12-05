@@ -2,42 +2,13 @@ import React, { useState } from "react";
 import { LuPlus, LuSlidersHorizontal } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import ChildCard from "./ChildCard";
-import ChangeSizeModel from "../../../components/ChangeSizeModel"; // adjust path if needed
-
-const DEFAULT_CHILDREN = [
-  {
-    id: "child-zain",
-    name: "زين",
-    ageLabel: "سنتان و3 أشهر",
-    currentSizeLabel: "المقاس الحالي: 92 - 98 سم",
-    avatar: "https://placehold.co/112x112/e6efe9/234b36?text=Zain",
-    isVerified: true,
-    progressLabel: "مؤشر المقاس القادم (104 سم)",
-    progressPercent: 82,
-    progressVariant: "coral",
-    recommendationText:
-      "جهزنا لك توصيات المقاس التالي تلقائياً في الصندوق القادم",
-    itemsCountLabel: "8 قطع بحوزته حالياً",
-    wardrobeLinkLabel: "تصفح خزانة زين",
-  },
-  {
-    id: "child-yara",
-    name: "يارا",
-    ageLabel: "6 أشهر",
-    currentSizeLabel: "المقاس الحالي: 68 - 74 سم",
-    avatar: "https://placehold.co/112x112/f3e8e2/5c463c?text=Yara",
-    isVerified: false,
-    progressLabel: "مؤشر المقاس القادم (80 سم)",
-    progressPercent: 35,
-    progressVariant: "green",
-    recommendationText: "القطع المنسقة تناسب حركتها الأولى ومرحلة الجلوس",
-    itemsCountLabel: "6 قطع بحوزتها حالياً",
-    wardrobeLinkLabel: "تصفح خزانة يارا",
-  },
-];
+import ChangeSizeModel from "../../../components/ChangeSizeModel";
 
 function MyChildren({
-  childrenProfiles = DEFAULT_CHILDREN,
+  childrenProfiles = [],
+  isLoading = false,
+  isError = false,
+  error,
   onUpdateMeasurements,
   onAddChild,
   onBrowseWardrobe,
@@ -45,13 +16,26 @@ function MyChildren({
 }) {
   const [isChangeSizeOpen, setIsChangeSizeOpen] = useState(false);
 
+  const firstChild = childrenProfiles[0];
+
+  const handleSaveMeasurements = async (updatedMeasurements) => {
+    if (!firstChild || !onUpdateMeasurements) return;
+
+    try {
+      await onUpdateMeasurements(firstChild.id, updatedMeasurements);
+      setIsChangeSizeOpen(false);
+    } catch (err) {
+      console.error("Failed to update measurements:", err);
+    }
+  };
+
   return (
     <section
       dir="rtl"
       aria-label="ملفات أطفالي ومتتبع النمو الدوري"
       className={`text-right ${className}`}
     >
-      {/* Section Top Header Row */}
+      {/* Section Header */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
@@ -66,23 +50,39 @@ function MyChildren({
 
         <button
           type="button"
+          disabled={!firstChild}
           onClick={() => setIsChangeSizeOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E8349] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <LuSlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
           <span>تحديث القياسات والأطوال</span>
         </button>
       </div>
 
-      {/* Cards Grid: Child Cards + Add Child Card */}
+      {/* Children Cards */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {childrenProfiles.map((child) => (
-          <ChildCard
-            key={child.id}
-            child={child}
-            onBrowseWardrobe={onBrowseWardrobe}
-          />
-        ))}
+        {isLoading ? (
+          <p className="col-span-full py-8 text-center text-sm text-muted">
+            جارٍ تحميل ملفات الأطفال...
+          </p>
+        ) : isError ? (
+          <p className="col-span-full py-8 text-center text-sm text-red-500">
+            {error?.response?.data?.message ||
+              "حدث خطأ أثناء تحميل ملفات الأطفال."}
+          </p>
+        ) : childrenProfiles.length === 0 ? (
+          <p className="col-span-full py-8 text-center text-sm text-muted">
+            لا توجد ملفات أطفال حتى الآن. أضيفي ملف طفلك للبدء!
+          </p>
+        ) : (
+          childrenProfiles.map((child) => (
+            <ChildCard
+              key={child.id}
+              child={child}
+              onBrowseWardrobe={onBrowseWardrobe}
+            />
+          ))
+        )}
 
         {/* Add New Child Card */}
         <button
@@ -97,28 +97,23 @@ function MyChildren({
           <h3 className="font-title mb-1.5 text-base font-bold text-text">
             إضافة طفل جديد
           </h3>
+
           <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-muted">
             سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
           </p>
 
           <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1E8349]">
-            <span>إضافة ملف نمو +</span>
+            إضافة ملف نمو +
           </span>
         </button>
       </div>
 
-      {/* ChangeSizeModel Overlay */}
-      {isChangeSizeOpen && (
+      {/* Change Size Modal */}
+      {isChangeSizeOpen && firstChild && (
         <ChangeSizeModel
-          childName={childrenProfiles[0]?.name}
+          childName={firstChild.name}
           onClose={() => setIsChangeSizeOpen(false)}
-          onSaveMeasurements={async (updatedMeasurements) => {
-            await onUpdateMeasurements?.(
-              childrenProfiles[0]?.id,
-              updatedMeasurements,
-            );
-            setIsChangeSizeOpen(false);
-          }}
+          onSaveMeasurements={handleSaveMeasurements}
         />
       )}
     </section>

@@ -18,7 +18,6 @@ import {
 import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
 
-
 const INITIAL_CHILDREN = [
   {
     id: "child-yara",
@@ -154,21 +153,32 @@ function CompleteSub() {
 
   const handleAddChildClick = () => {
     // Open add-child modal or navigate to child profile form
-    navigate("/")
+    navigate("/");
     console.log("Add new child");
   };
 
   const handleConfirmSubscription = () => {
-    // Submit subscription payload via mutation hook later
-    setStep(3);
-    console.log({
+    const selectedChild =
+      children.find((child) => child.id === selectedChildId) || null;
+
+    const subscriptionSummary = {
+      selectedChild,
       selectedChildId,
+      planTitle: SUBSCRIPTION_CONFIG.planTitle,
+      planSubtitle: SUBSCRIPTION_CONFIG.planSubtitle,
+      cycle: selectedCycle,
       selectedCycleId: selectedCycle.id,
       address,
       paymentMethodId,
       useWallet,
+      walletDeduction,
       promoCode: promoInput.trim() || null,
+      promoDiscount,
       totalDue,
+    };
+
+    navigate("/confirmsub", {
+      state: subscriptionSummary,
     });
   };
 

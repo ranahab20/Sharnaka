@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://sharnaqa-production.up.railway.app/';
+const BASE_URL = 'https://sharnaqa-production.up.railway.app/api';
 
 
 export const loginUser = async (credentials) => {

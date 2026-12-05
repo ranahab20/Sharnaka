@@ -16,99 +16,102 @@ import { FiCheckCircle } from "react-icons/fi";
 import SectionHeading from "../../components/SectionHeading";
 import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
-
-const INITIAL_CART_ITEMS = [
-  {
-    id: "item-1",
-    title: "أوفرول كتان عضوي بأزرار خشبية",
-    brand: "Zara Baby",
-    size: "12-18 شهر",
-    condition: "ممتاز كالجديد",
-    hygieneBadge: "تعقيم مخبري 100%",
-    price: 65000,
-    compareAtPrice: 140000,
-    quantity: 1,
-    waterSavedLiters: 450,
-    image: "https://placehold.co/180x180/f3efe8/4b3f33?text=Organic+Linen",
-  },
-  {
-    id: "item-2",
-    title: "كنزة تريكو قطنية ناعمة بلون المريمية",
-    brand: "H&M Conscious",
-    size: "2-3 سنوات",
-    condition: "جيد جداً",
-    hygieneBadge: "تعقيم مخبري 100%",
-    price: 48000,
-    compareAtPrice: 110000,
-    quantity: 1,
-    waterSavedLiters: 420,
-    image: "https://placehold.co/180x180/e7efe8/2f4c39?text=Sage+Knit",
-  },
-  {
-    id: "item-3",
-    title: "حذاء قماشي مرن للخطوات الأولى",
-    brand: "Veja Kids",
-    size: "22 (أوروبي)",
-    condition: "ممتاز كالجديد",
-    hygieneBadge: "تعقيم مخبري 100%",
-    price: 37000,
-    compareAtPrice: 85000,
-    quantity: 1,
-    waterSavedLiters: 330,
-    image: "https://placehold.co/180x180/f6ece4/9c4a27?text=First+Steps",
-  },
-];
+import { useCartStore } from "../../store/cart-store";
 
 const FREE_SHIPPING_THRESHOLD = 100000;
 const WALLET_AVAILABLE_BALANCE = 25000;
+
+function parseNumericPrice(value, fallback = 0) {
+  if (typeof value === "number" && !Number.isNaN(value)) return value;
+  if (typeof value === "string") {
+    const cleaned = Number(value.replace(/[^\d.-]/g, ""));
+    if (!Number.isNaN(cleaned)) return cleaned;
+  }
+  return fallback;
+}
 
 function formatSyp(amount) {
   return `${Number(amount || 0).toLocaleString("en-US")} ل.س`;
 }
 
 function Cart({
-  items: externalItems,
   walletBalance = WALLET_AVAILABLE_BALANCE,
-  onCheckout,
   onContinueShopping,
   className = "",
 }) {
-  const [cartItems, setCartItems] = useState(
-    externalItems?.length ? externalItems : INITIAL_CART_ITEMS,
-  );
+  const cartItems = useCartStore((state) => state.items);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const removeFromCart = useCartStore((state) => state.removeFromCart);
+
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoFeedback, setPromoFeedback] = useState("");
   const [useWalletCredit, setUseWalletCredit] = useState(false);
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-  const totalPieces = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+  const normalizedItems = useMemo(
+    () =>
+      cartItems.map((item) => {
+        const unitPrice = parseNumericPrice(
+          item.rawPrice ?? item.salePrice ?? item.price,
+          0,
+        );
+        const unitComparePrice = parseNumericPrice(
+          item.rawOldPrice ?? item.compareAtPrice ?? item.oldPrice,
+          0,
+        );
+
+        return {
+          ...item,
+          title: item.title || item.name || "قطعة ملابس أطفال",
+          brand: item.brand || "شرنقة",
+          size: item.size || item.ageGroup || "متوفر",
+          condition: item.conditionBadge || item.condition || "ممتاز",
+          hygieneBadge: item.hygieneBadge || "تعقيم مخبري 100%",
+          quantity: item.quantity || 1,
+          price: unitPrice,
+          compareAtPrice: unitComparePrice > 0 ? unitComparePrice : null,
+          waterSavedLiters: item.waterSavedLiters || 400,
+          image:
+            item.image ||
+            item.imageUrl ||
+            "https://placehold.co/180x180/e9f5ee/245c43?text=Sharnaqa",
+        };
+      }),
     [cartItems],
   );
 
+  const totalPieces = useMemo(
+    () => normalizedItems.reduce((sum, item) => sum + item.quantity, 0),
+    [normalizedItems],
+  );
+
   const subtotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cartItems],
+    () =>
+      normalizedItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      ),
+    [normalizedItems],
   );
 
   const originalSubtotal = useMemo(
     () =>
-      cartItems.reduce(
+      normalizedItems.reduce(
         (sum, item) =>
           sum + (item.compareAtPrice || item.price) * item.quantity,
         0,
       ),
-    [cartItems],
+    [normalizedItems],
   );
 
   const totalWaterSaved = useMemo(
     () =>
-      cartItems.reduce(
-        (sum, item) => sum + (item.waterSavedLiters || 400) * item.quantity,
+      normalizedItems.reduce(
+        (sum, item) => sum + item.waterSavedLiters * item.quantity,
         0,
       ),
-    [cartItems],
+    [normalizedItems],
   );
 
   const freeShippingProgress = Math.min(
@@ -138,20 +141,12 @@ function Cart({
     originalSubtotal - subtotal + promoDiscount + walletDiscount,
   );
 
-  const handleQuantityChange = (id, delta) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.id !== id) return item;
-          const nextQty = item.quantity + delta;
-          return nextQty > 0 ? { ...item, quantity: nextQty } : null;
-        })
-        .filter(Boolean),
-    );
+  const handleQuantityChange = (id, currentQty, delta) => {
+    updateQuantity(id, currentQty + delta);
   };
 
   const handleRemoveItem = (id) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
+    removeFromCart(id);
   };
 
   const handleApplyPromo = (e) => {
@@ -171,18 +166,13 @@ function Cart({
     }
   };
 
-//   const handleCheckoutClick = () => {
-//     onCheckout?.({
-//       items: cartItems,
-//       totalPieces,
-//       subtotal,
-//       promoDiscount,
-//       walletDiscount,
-//       finalTotal,
-//       freeShipping: hasFreeShipping,
-//       waterSavedLiters: totalWaterSaved,
-//     });
-//   };
+  const handleContinue = () => {
+    if (onContinueShopping) {
+      onContinueShopping();
+    } else {
+      navigate("/products");
+    }
+  };
 
   return (
     <section
@@ -236,7 +226,7 @@ function Cart({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Right Column in RTL (8 cols): Cart Items + Promo & Wallet */}
           <div className="space-y-4 lg:col-span-8">
-            {cartItems.length === 0 ? (
+            {normalizedItems.length === 0 ? (
               <div className="rounded-[24px] border border-border/80 bg-white p-8 text-center shadow-2xs">
                 <p className="font-title text-base font-bold text-text">
                   سلة التسوق فارغة حالياً
@@ -247,7 +237,7 @@ function Cart({
                 <div className="mt-4 flex justify-center">
                   <Button
                     type="button"
-                    onClick={onContinueShopping}
+                    onClick={handleContinue}
                     radius="rounded-xl"
                     className="h-10 !border-transparent !bg-[#1E8349] px-5 text-xs font-extrabold !text-white"
                   >
@@ -256,7 +246,7 @@ function Cart({
                 </div>
               </div>
             ) : (
-              cartItems.map((item) => (
+              normalizedItems.map((item) => (
                 <article
                   key={item.id}
                   className="rounded-[24px] border border-border/80 bg-white p-4 shadow-2xs sm:p-5"
@@ -303,7 +293,9 @@ function Cart({
                           <div className="inline-flex items-center rounded-xl border border-border/80 bg-[#f8faf9]">
                             <button
                               type="button"
-                              onClick={() => handleQuantityChange(item.id, 1)}
+                              onClick={() =>
+                                handleQuantityChange(item.id, item.quantity, 1)
+                              }
                               aria-label="زيادة الكمية"
                               className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
                             >
@@ -317,7 +309,9 @@ function Cart({
                             </span>
                             <button
                               type="button"
-                              onClick={() => handleQuantityChange(item.id, -1)}
+                              onClick={() =>
+                                handleQuantityChange(item.id, item.quantity, -1)
+                              }
                               aria-label="إنقاص الكمية"
                               className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
                             >
@@ -512,8 +506,8 @@ function Cart({
               {/* Checkout CTA */}
               <Button
                 type="button"
-                onClick={()=>navigate("/completepur")}
-                disabled={cartItems.length === 0}
+                onClick={() => navigate("/completepur")}
+                disabled={normalizedItems.length === 0}
                 radius="rounded-xl"
                 className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-[#1E8349] text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-50"
               >
@@ -525,7 +519,7 @@ function Cart({
               <div className="mt-3 text-center">
                 <button
                   type="button"
-                  onClick={onContinueShopping}
+                  onClick={handleContinue}
                   className="cursor-pointer text-xs font-bold text-muted transition-colors hover:text-[#1E8349]"
                 >
                   متابعة التسوق

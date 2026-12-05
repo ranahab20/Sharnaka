@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   LuCircleCheck,
   LuBaby,
@@ -81,7 +82,7 @@ const DEFAULT_PLANS = [
   },
   {
     id: "explorer",
-    topRibbon: "اختيار باقة المواليد",
+    topRibbon: "الأكثر طلباً",
     ageBadge: "من 1 إلى 4 سنوات",
     title: "باقة المستكشف الصغير",
     subtitle: "مثالية لمرحلة المشي واللعب والاستكشاف النشط والحركة الدائمة.",
@@ -105,7 +106,8 @@ const DEFAULT_PLANS = [
     id: "complete_elegance",
     ageBadge: "من 5 إلى 8 سنوات",
     title: "باقة الأناقة الكاملة",
-    subtitle: "للنمو السريع والتغيير المستمر خلال العام الأول الحساس.",
+    subtitle:
+      "إطلالات متكاملة ومريحة للمدرسة والمناسبات الخاصة والنشاط اليومي.",
     priceByCycle: {
       monthly: 240000,
       quarterly: 204000,
@@ -139,6 +141,18 @@ function SubscriptionsSection({
   className = "",
 }) {
   const [selectedCycle, setSelectedCycle] = useState("quarterly");
+  const navigate = useNavigate();
+
+  const handleChoosePlan = (plan, rawPrice) => {
+    const selectionPayload = {
+      plan,
+      billingCycle: selectedCycle,
+      price: rawPrice,
+    };
+
+    onSelectPlan?.(selectionPayload);
+    navigate("/completesub", { state: selectionPayload });
+  };
 
   return (
     <section
@@ -221,9 +235,7 @@ function SubscriptionsSection({
                 src={item.iconSrc}
                 alt=""
                 aria-hidden="true"
-                className={`h-4 w-4 shrink-0 ${
-                  item.isSvg ? "object-contain" : "object-contain"
-                }`}
+                className="h-4 w-4 shrink-0 object-contain"
               />
               <span className="text-[11px] font-bold text-text/85">
                 {item.text}
@@ -361,13 +373,7 @@ function SubscriptionsSection({
                   {/* CTA Button */}
                   <Button
                     type="button"
-                    onClick={() =>
-                      onSelectPlan?.({
-                        plan,
-                        billingCycle: selectedCycle,
-                        price: rawPrice,
-                      })
-                    }
+                    onClick={() => handleChoosePlan(plan, rawPrice)}
                     radius="rounded-xl"
                     className={`flex h-11 w-full items-center justify-center text-xs font-extrabold transition-colors ${
                       isFeatured

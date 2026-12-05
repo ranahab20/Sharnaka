@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAddChild } from "../../hooks/use-children";
 
 import {
   LuSmile,
@@ -109,6 +110,7 @@ function AddChild({
     "organic_cotton",
   ]);
   const navigate = useNavigate();
+  const addChildMutation = useAddChild();
   const computedAge = useMemo(() => formatAgeFromDate(birthDate), [birthDate]);
 
   const recommended = useMemo(
@@ -131,18 +133,34 @@ function AddChild({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onContinueToPayment?.({
-      name: displayName,
+
+    const childData = {
+      name: childName.trim(),
       birthDate,
-      ageLabel: computedAge,
       gender,
       sensitiveSkin,
-      heightCm: Number(heightCm) || null,
-      weightKg: Number(weightKg) || null,
+      height: Number(heightCm),
+      weight: Number(weightKg),
       shoeSize,
       preferredStyles: selectedStyles,
-      recommendedSizeRange: recommended.sizeRange,
-      recommendedPlan: recommended.planTitle,
+    };
+
+    console.log("Sending child data:", childData);
+
+    addChildMutation.mutate(childData, {
+      onSuccess: (response) => {
+        console.log("Child created successfully:", response);
+
+        // Navigate only after successful creation
+        navigate("/sub");
+      },
+
+      onError: (error) => {
+        console.error(
+          "Error creating child:",
+          error.response?.data || error.message,
+        );
+      },
     });
   };
 
@@ -442,16 +460,26 @@ function AddChild({
                   })}
                 </div>
               </div>
-
+              {addChildMutation.isError && (
+                <div className="rounded-xl bg-red-50 p-3 text-right text-xs font-bold text-red-600">
+                  {addChildMutation.error?.response?.data?.message ||
+                    "حدث خطأ أثناء إضافة الطفل. يرجى المحاولة مرة أخرى."}
+                </div>
+              )}
               {/* Footer Actions */}
               <div className="mt-6 flex items-center justify-between gap-4 border-t border-border/60 pt-5">
                 <Button
                   type="submit"
+                  disabled={addChildMutation.isPending}
                   radius="rounded-xl"
                   className="inline-flex h-11 items-center gap-2 !border-transparent !bg-[#1E8349] px-6 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
-                  onClick={()=>navigate("/sub")}
                 >
-                  <span>اختاري الباقة</span>
+                  <span>
+                    {addChildMutation.isPending
+                      ? "جاري حفظ البيانات..."
+                      : "اختاري الباقة"}
+                  </span>
+
                   <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </Button>
 

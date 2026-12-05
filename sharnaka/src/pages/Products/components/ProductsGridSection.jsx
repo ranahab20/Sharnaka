@@ -81,7 +81,7 @@ function ProductsGridSection({
               key={product.id}
               product={product}
               onToggleFavorite={onToggleFavorite}
-              onAction={onAddToCart}
+              onAddToCart={onAddToCart}
               className="rounded-[22px] p-3 shadow-2xs hover:translate-y-0 hover:shadow-sm [&>div:first-child>div:first-child>img]:aspect-[4/3.6] [&>div:last-child]:flex-col [&>div:last-child]:items-stretch [&>div:last-child]:gap-3 [&>div:last-child>div:first-child]:flex-row [&>div:last-child>div:first-child]:items-center [&>div:last-child>div:first-child]:justify-between [&>div:last-child>button]:h-10 [&>div:last-child>button]:w-full [&>div:last-child>button]:gap-2 [&>div:last-child>button]:!rounded-xl [&>div:last-child>button]:!bg-[#2f5d46] [&>div:last-child>button]:!text-white [&>div:last-child>button]:hover:!bg-[#244937]"
             >
               <MdAddShoppingCart className="h-4 w-4" aria-hidden="true" />

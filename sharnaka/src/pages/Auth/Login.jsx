@@ -80,6 +80,7 @@ function LoginPage({
           ...result,
           rememberMe,
         });
+        navigate("/account", { replace: true });
       },
       onError: (err) => {
         const apiMessage = err?.response?.data?.message;
