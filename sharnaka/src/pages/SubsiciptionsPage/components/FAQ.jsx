@@ -83,13 +83,13 @@ function FAQ({
     <section
       dir="ltr"
       aria-label={title}
-      className={`bg-[#f6f9f7] py-12 text-right sm:py-16 ${className}`}
+      className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
     >
       <div className="mx-auto max-w-[920px] px-4 sm:px-6 lg:px-8">
         {/* Eyebrow Pill */}
         {eyebrow && (
           <div className="mb-2 flex justify-center">
-            <span className="text-xs font-extrabold text-[#1E8349]">
+            <span className="text-xs font-extrabold text-primary">
               {eyebrow}
             </span>
           </div>
@@ -111,7 +111,7 @@ function FAQ({
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-[20px] border border-border/80 bg-white shadow-2xs transition-colors"
+                className="overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-2xs transition-colors"
               >
                 <button
                   type="button"
@@ -142,7 +142,7 @@ function FAQ({
                     id={panelId}
                     className="border-t border-border/50 px-5 pt-3 pb-5 text-right sm:px-6"
                   >
-                    <p className="text-xs leading-loose font-medium text-muted sm:text-[13px]">
+                    <p className="text-xs leading-loose font-medium text-text sm:text-[13px]">
                       {item.answer}
                     </p>
                   </div>

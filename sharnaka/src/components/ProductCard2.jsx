@@ -59,7 +59,7 @@ function ProductCard2({
             type="button"
             onClick={handleHeartClick}
             aria-label="إضافة إلى المفضلة"
-            className="absolute top-2.5 left-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-text shadow-2xs transition-transform hover:scale-105"
+            className="absolute top-2.5 left-2.5 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-card/95 text-text shadow-2xs transition-transform hover:scale-105"
           >
             {liked ? (
               <FaHeart className="h-4 w-4 text-[#d96b43]" aria-hidden="true" />
@@ -136,7 +136,9 @@ function ProductCard2({
           type="button"
           onClick={() => onAddToCart?.(product)}
           radius="rounded-xl"
-          className="flex h-10 w-full items-center justify-center gap-2 !border-transparent !bg-[#2f5d46] px-4 text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#244937]"
+          color="primary"
+          variant="primary"
+          className="flex h-10 w-full items-center justify-center gap-2 !border-transparent px-4 text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#244937]"
         >
           <HiOutlineShoppingBag
             className="h-4 w-4 shrink-0"

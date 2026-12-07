@@ -85,7 +85,7 @@ function Community({ onJoin, className = "" }) {
                   }}
                   placeholder="رقم هاتفك أو بريدك الإلكتروني"
                   aria-label="رقم هاتفك أو بريدك الإلكتروني"
-                  className="h-12 flex-1 rounded-2xl bg-white px-4 text-right text-xs font-semibold text-text placeholder:text-muted/80 shadow-xs focus:ring-2 focus:ring-white/60 focus:outline-none sm:text-sm"
+                  className="h-12 flex-1 rounded-2xl bg-white px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 shadow-xs focus:ring-2 focus:ring-white/60 focus:outline-none sm:text-sm"
                 />
 
                 <Button

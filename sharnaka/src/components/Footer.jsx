@@ -50,9 +50,9 @@ function Footer({ onSubscribe }) {
               href="/"
               className="font-title mb-3 text-2xl font-bold text-primary transition-opacity hover:opacity-90"
             >
-              ما كبرت
+              شرنقة
             </a>
-            <p className="mb-5 max-w-sm text-xs leading-relaxed font-medium text-muted sm:text-[13px]">
+            <p className="mb-5 max-w-sm text-xs leading-relaxed font-medium text-text sm:text-[13px]">
               المنصة الدائرية الأولى في سوريا لرعاية وتبادل وتأجير ملابس
               الأطفال. نضمن لطفلك أناقة مستدامة وفحصاً معقماً 100% يوفر
               ميزانيتكم ويحمي البيئة.
@@ -71,7 +71,7 @@ function Footer({ onSubscribe }) {
             <h3 className="font-title mb-4 text-sm font-bold text-text">
               الخدمات والأقسام
             </h3>
-            <ul className="space-y-2.5 text-xs font-medium text-muted sm:text-[13px]">
+            <ul className="space-y-2.5 text-xs font-medium text-text sm:text-[13px]">
               {SERVICES_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
@@ -90,7 +90,7 @@ function Footer({ onSubscribe }) {
             <h3 className="font-title mb-4 text-sm font-bold text-text">
               خدمة العملاء
             </h3>
-            <ul className="space-y-2.5 text-xs font-medium text-muted sm:text-[13px]">
+            <ul className="space-y-2.5 text-xs font-medium text-text sm:text-[13px]">
               {SUPPORT_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
@@ -109,7 +109,7 @@ function Footer({ onSubscribe }) {
             <h3 className="font-title mb-3 text-sm font-bold text-text">
               النشرة العائلية
             </h3>
-            <p className="mb-4 text-xs leading-relaxed font-medium text-muted sm:text-[13px]">
+            <p className="mb-4 text-xs leading-relaxed font-medium text-text sm:text-[13px]">
               اشتركوا لتصلكم نصائح الأمهات وأحدث القطع الواصلة لكل مرحلة عمرية.
             </p>
 

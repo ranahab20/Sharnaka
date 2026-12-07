@@ -42,7 +42,7 @@ function StoreHero({
   };
 
   return (
-    <section className={`bg-bg py-8 sm:py-10 lg:py-12 ${className}`}>
+    <section className={`bg-bg2 py-8 sm:py-10 lg:py-12 ${className}`}>
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Split Row in RTL: Right = Badge, Title & Subtitle | Left = Search Pill */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-10">
@@ -72,7 +72,7 @@ function StoreHero({
             onSubmit={handleSubmit}
             role="search"
             aria-label="البحث في القطع"
-            className="flex w-full max-w-md items-center gap-2.5 rounded-2xl border border-border/80 bg-white p-2 shadow-xs lg:w-[400px]"
+            className="flex w-full max-w-md items-center gap-2.5 rounded-2xl border border-border/80 bg-bg2 p-2 shadow-xs lg:w-[400px]"
           >
             <Button
               type="submit"
@@ -89,7 +89,7 @@ function StoreHero({
                 onChange={handleInputChange}
                 placeholder="ابحثي عن فستان، معطف، Zara Kids..."
                 aria-label="ابحثي عن فستان، معطف، Zara Kids..."
-                className="h-10 w-full rounded-xl border border-border/70 bg-[#fbfcfb] pr-3 pl-9 text-right text-xs font-medium text-text placeholder:text-muted/75 focus:border-primary focus:bg-white focus:outline-none"
+                className="h-10 w-full rounded-xl border border-border/70 bg-bg2 pr-3 pl-9 text-right text-xs font-medium text-text placeholder:text-text/75 focus:border-primary focus:bg-white focus:outline-none"
               />
               <FiSearch
                 className="pointer-events-none absolute left-3 h-4 w-4 text-muted"
@@ -118,7 +118,7 @@ function StoreHero({
                 className={`cursor-pointer rounded-full px-4 py-2 text-xs font-extrabold transition-all duration-200 ${
                   isActive
                     ? "bg-[#385447] text-white shadow-xs"
-                    : "border border-border/80 bg-white text-text/85 hover:border-primary/50 hover:text-primary"
+                    : "border border-border/80 bg-bg2 text-text/85 hover:border-primary hover:text-primary"
                 }`}
               >
                 {cat.label}

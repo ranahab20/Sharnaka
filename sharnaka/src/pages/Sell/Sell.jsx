@@ -22,7 +22,7 @@ function Sell() {
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-bg text-text">
+    <div dir="rtl" className="min-h-screen bg-bg2 text-text">
       {/* القسم العلوي */}
       <HeroSell activeStep={activeStep} onStepClick={setActiveStep} />
 

@@ -90,7 +90,7 @@ function ProductFilterSidebar({
       className={`flex flex-col gap-4 text-right ${className}`}
     >
       {/* Main Filter Card */}
-      <div className="rounded-3xl border border-border/80 bg-white p-5 shadow-2xs">
+      <div className="rounded-3xl border border-border/80 bg-[#8B967980] p-5 shadow-2xs">
         {/* Header + Reset */}
         <div className="mb-5 flex items-center justify-between border-b border-border/60 pb-3.5">
           <div className="flex items-center gap-2">
@@ -252,7 +252,7 @@ function ProductFilterSidebar({
       </div>
 
       {/* Hygiene Guarantee Box */}
-      <div className="rounded-2xl border border-[#cde6d8] bg-[#e9f5ee] p-4 text-right">
+      <div className="rounded-2xl border border-[#cde6d8] bg-[#8B9679BF] p-4 text-right">
         <div className="mb-1 flex items-center gap-2 text-xs font-extrabold text-[#245c43]">
           <LuShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>ضمان التعقيم الكامل</span>

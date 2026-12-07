@@ -24,7 +24,7 @@ function SectionHeading({
   };
 
   const titleColor = isDark ? "text-white" : "text-text";
-  const subtitleColor = isDark ? "text-[#d4edeb]" : "text-muted";
+  const subtitleColor = isDark ? "text-[#d4edeb]" : "text-text";
 
   return (
     <div

@@ -62,7 +62,7 @@ const servicesData = [
 
 function ServicesSection({ services = servicesData, onSelectService }) {
   return (
-    <section className="py-16 lg:py-20 bg-surface">
+    <section className="py-16 lg:py-20 bg-bg2">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           titleTag="h2"

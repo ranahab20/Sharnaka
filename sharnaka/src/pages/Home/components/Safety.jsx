@@ -42,7 +42,7 @@ const IMPACT_STATS = [
     id: "water",
     value: "1.8 مليون",
     label: "لتر ماء تم توفيره",
-    valueClass: "text-[#b4532a]",
+    valueClass: "text-text",
   },
   {
     id: "fabrics",
@@ -83,20 +83,20 @@ function Safety({
               {features.map((item) => (
                 <article
                   key={item.id}
-                  className="flex flex-row-reverse items-start justify-between gap-4 rounded-[22px] border border-border/80 bg-white p-5 text-right shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+                  className="flex flex-row-reverse items-start justify-between gap-4 rounded-[22px] border border-border/80 bg-card p-5 text-right shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
                 >
                   <div className="min-w-0 flex-1">
                     <h3 className="font-title mb-1.5 text-sm font-bold text-text sm:text-[15px]">
                       {item.title}
                     </h3>
-                    <p className="text-xs leading-relaxed font-medium text-muted">
+                    <p className="text-xs leading-relaxed font-medium text-text">
                       {item.description}
                     </p>
                   </div>
 
                   <div
                     style={{ boxShadow: "0 2px 4px rgba(0, 0, 0, 0.25)" }}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#C5EBDA]"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card"
                   >
                     <img
                       src={item.icon}
@@ -112,15 +112,15 @@ function Safety({
 
           {/* Left Column (5 cols): Shared Environmental Impact Card */}
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-[30px] border border-[#cde5f2] bg-[#CCEDFE] p-6 sm:p-8 shadow-sm">
+            <div className="relative overflow-hidden rounded-[30px] border border-[#cde5f2] bg-card p-6 sm:p-8 shadow-sm">
               {/* Decorative Soft Circles */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-[#c6e2f2]/70"
+                className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-border/70"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-[#c6e2f2]/60"
+                className="pointer-events-none absolute -bottom-12 -left-10 h-36 w-36 rounded-full bg-border/60"
               />
 
               {/* Top Row: Pill Badge on Right, Eco SVG Icon on Left (in RTL) */}
@@ -142,7 +142,7 @@ function Safety({
                 <h3 className="font-title mb-2 text-2xl font-bold text-text sm:text-[26px]">
                   معاً ننقذ كوكب أطفالنا
                 </h3>
-                <p className="mx-auto max-w-md text-xs leading-relaxed font-medium text-muted sm:text-[13px]">
+                <p className="mx-auto max-w-md text-xs leading-relaxed font-medium text-text sm:text-[13px]">
                   كل قطعة تتبادلونها عبر منصتنا توفر آلاف لترات المياه وتقلل
                   النفايات النسيجية في سوريا.
                 </p>
@@ -160,7 +160,7 @@ function Safety({
                     >
                       {stat.value}
                     </span>
-                    <span className="mt-1 text-[11px] font-bold text-muted">
+                    <span className="mt-1 text-[11px] font-bold text-text">
                       {stat.label}
                     </span>
                   </div>

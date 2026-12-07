@@ -4,19 +4,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    --sharnaqa-bg: #EFF5F1;
-    --sharnaqa-surface: #F7FAF8;
-    --sharnaqa-surface-alt: #f2f7f8;
-    --sharnaqa-bg2: #F7FAF8;
-    --sharnaqa-text: #1c2e2a;
-    --sharnaqa-muted: #5a6d68;
-    --sharnaqa-border: #dce8e4;
-    --sharnaqa-primary: #1E8349;
+    --sharnaqa-bg: #8B967950;
+    --sharnaqa-bg2: #EAEBE8;
+    --sharnaqa-surface: #EDE2D080;
+    --sharnaqa-surface-alt: #414937;
+    --sharnaqa-text: #414937;
+    --sharnaqa-muted: #F9F9F9;
+    --sharnaqa-border: #3D453326;
+    --sharnaqa-primary: #414937;
     --sharnaqa-primary-deep: #374e44;
-    --sharnaqa-mint-frame: #cbe5db;
+    --sharnaqa-mint-frame: #8B967934;
     --sharnaqa-dark: #103a4e;
     --sharnaqa-dark-deep: #0a2c3e;
     --sharnaqa-soft-teal: #ffffff;
+    --sharnaqa-card: #EDE2D080;
 }
 
 .dark {
@@ -44,6 +45,7 @@
     --color-muted: var(--sharnaqa-muted);
     --color-border: var(--sharnaqa-border);
     --color-primary: var(--sharnaqa-primary);
+    --color-card: var(--sharnaqa-card);
     /* Sage green from primary button */
     --color-primary-deep: var(--sharnaqa-primary-deep);
     /* Darker sage for hover */

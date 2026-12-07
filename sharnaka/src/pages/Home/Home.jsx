@@ -14,7 +14,7 @@ function Home() {
     <Hero/>
     <Stats/>
     <ServicesSection/>
-    <SubscriptionSection/>
+    {/* <SubscriptionSection/> */}
     <ProductsSection/>
     <How/>
     <Safety/>

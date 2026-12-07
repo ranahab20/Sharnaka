@@ -47,7 +47,7 @@ function Account() {
   };
 
   return (
-    <main className="bg-[#f4f8f6] py-8">
+    <main className="bg-bg2 py-8">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <WelcomeSec
           data={welcomeData}

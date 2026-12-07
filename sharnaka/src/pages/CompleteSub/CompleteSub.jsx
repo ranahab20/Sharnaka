@@ -186,11 +186,11 @@ function CompleteSub() {
     <section
       dir="rtl"
       aria-label="إتمام الاشتراك"
-      className="bg-[#f4f8f6] py-8 text-right sm:py-10"
+      className="bg-bg2 py-8 text-right sm:py-10"
     >
       <div className="mx-auto max-w-[1216px] space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Top 3-Step Progress Bar */}
-        <div className="rounded-[22px] border border-border/70 bg-white px-5 py-4 shadow-2xs sm:px-8">
+        <div className="rounded-[22px] border border-border/70 bg-card px-5 py-4 shadow-2xs sm:px-8">
           <div className="flex items-center justify-between gap-3">
             {/* Step 1 */}
             <button
@@ -202,28 +202,28 @@ function CompleteSub() {
                 <LuCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="hidden sm:block">
-                <p className="text-[10px] font-bold text-muted">الخطوة 1</p>
+                <p className="text-[10px] font-bold text-text">الخطوة 1</p>
                 <p className="text-xs font-extrabold text-text/80">
                   اختيار الباقة
                 </p>
               </div>
             </button>
 
-            <div className="h-0.5 flex-1 rounded-full bg-[#1E8349]" />
+            <div className="h-0.5 flex-1 rounded-full bg-primary" />
 
             {/* Step 2 */}
             <div className="flex items-center gap-2.5">
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                   step === 2
-                    ? "bg-[#1E8349] text-white"
-                    : "bg-[#e6f4ec] text-[#1E8349]"
+                    ? "bg-primary text-white"
+                    : "bg-[#e6f4ec] primary"
                 }`}
               >
                 2
               </span>
               <div>
-                <p className="text-[10px] font-extrabold text-[#1E8349]">
+                <p className="text-[10px] font-extrabold text-primary">
                   {step === 2 ? "الخطوة 2 (الحالية)" : "الخطوة 2"}
                 </p>
                 <p className="text-xs font-extrabold text-text sm:text-sm">
@@ -239,15 +239,15 @@ function CompleteSub() {
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   step === 3
-                    ? "bg-[#1E8349] text-white"
-                    : "border border-border bg-[#f7f9f8] text-muted"
+                    ? "bg-primary text-white"
+                    : "border border-border bg-primary text-muted"
                 }`}
               >
                 3
               </span>
               <div className="hidden sm:block">
-                <p className="text-[10px] font-bold text-muted">الخطوة 3</p>
-                <p className="text-xs font-bold text-muted">تأكيد الاشتراك</p>
+                <p className="text-[10px] font-bold text-text">الخطوة 3</p>
+                <p className="text-xs font-bold text-text">تأكيد الاشتراك</p>
               </div>
             </div>
           </div>
@@ -258,7 +258,7 @@ function CompleteSub() {
           {/* Right Column in RTL (8 cols): Child Selection + Billing Cycle + Address + Payment */}
           <div className="space-y-6 lg:col-span-8">
             {/* Beneficiary Child Selection */}
-            <div className="rounded-[24px] border border-border/70 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center justify-start gap-3 text-right">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-[#1E8349]">
@@ -277,7 +277,7 @@ function CompleteSub() {
                   type="button"
                   onClick={handleAddChildClick}
                   radius="rounded-full"
-                  className="inline-flex h-9 items-center gap-1.5 !border-[#cce5d6] !bg-[#f3faf6] px-3.5 text-xs font-extrabold !text-[#1E8349] hover:!bg-[#e7f5ed]"
+                  className="inline-flex h-9 items-center gap-1.5 !border-[#cce5d6] !bg-[#EDE2D0] px-3.5 text-xs font-extrabold !text-[#1E8349] hover:!bg-[#e7f5ed]"
                 >
                   <LuPlus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>إضافة طفل جديد</span>
@@ -296,7 +296,7 @@ function CompleteSub() {
                       onClick={() => setSelectedChildId(child.id)}
                       className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
                         isSelected
-                          ? "border-[#1E8349] bg-[#f4fbf7] ring-1 ring-[#1E8349]"
+                          ? "border-[#EDE2D0] bg-card ring-1 "
                           : "border-border/80 bg-white hover:border-[#1E8349]/40"
                       }`}
                     >
@@ -304,7 +304,7 @@ function CompleteSub() {
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                           isSelected
-                            ? "border-[#1E8349] bg-[#1E8349] text-white"
+                            ? "border-[#1E8349] bg-primary text-text"
                             : "border-border bg-white"
                         }`}
                       >
@@ -319,7 +319,7 @@ function CompleteSub() {
                           <p className="text-sm font-extrabold text-text">
                             {child.name}
                           </p>
-                          <p className="text-[11px] font-medium text-muted">
+                          <p className="text-[11px] font-medium text-text">
                             {child.ageLabel}
                           </p>
                           <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
@@ -351,24 +351,24 @@ function CompleteSub() {
             </div>
 
             {/* Plan & Billing Cycle Selection */}
-            <div className="rounded-[24px] border border-border/70 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="text-right">
                   <h2 className="font-title text-base font-bold text-text sm:text-lg">
                     تفاصيل الباقة والدورة المختارة
                   </h2>
-                  <p className="text-xs font-medium text-muted">
+                  <p className="text-xs font-medium text-text">
                     {SUBSCRIPTION_CONFIG.planTitle} (من 1 إلى 4 سنوات)
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#cce5d6] bg-[#f2faf5] px-3 py-1 text-[11px] font-extrabold text-[#1E8349]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#cce5d6] bg-[#EDE2D0] px-3 py-1 text-[11px] font-extrabold text-primary">
                   <LuCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>الأكثر طلباً للعائلات</span>
                 </span>
               </div>
 
               {/* Perks Strip */}
-              <div className="mb-5 grid grid-cols-1 gap-2.5 rounded-2xl bg-[#f5f8f6] p-3 text-xs font-bold text-text/85 sm:grid-cols-3">
+              <div className="mb-5 grid grid-cols-1 gap-2.5 rounded-2xl bg-bg2 p-3 text-xs font-bold text-text/85 sm:grid-cols-3">
                 <div className="flex items-center justify-center gap-2">
                   <span>تأمين بقع شامل 100%</span>
                   <LuShieldCheck
@@ -404,7 +404,7 @@ function CompleteSub() {
                       onClick={() => setSelectedCycleId(cycle.id)}
                       className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
                         isSelected
-                          ? "border-[#1E8349] bg-[#f4fbf7] ring-1 ring-[#1E8349]"
+                          ? "border-[#EDE2D0] bg-card ring-1"
                           : "border-border/80 bg-white hover:border-[#1E8349]/40"
                       }`}
                     >
@@ -418,7 +418,7 @@ function CompleteSub() {
                         <p className="font-title text-lg font-extrabold text-text">
                           {cycle.price.toLocaleString("en-US")}
                         </p>
-                        <p className="text-[11px] font-medium text-muted">
+                        <p className="text-[11px] font-medium text-text">
                           {cycle.unit}
                         </p>
                       </div>
@@ -427,7 +427,7 @@ function CompleteSub() {
                         <p className="text-xs font-extrabold text-text sm:text-sm">
                           {cycle.title}
                         </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-muted">
+                        <p className="mt-0.5 text-[11px] font-medium text-text">
                           {cycle.description}
                         </p>
                       </div>
@@ -438,7 +438,7 @@ function CompleteSub() {
             </div>
 
             {/* Delivery Address in Syria */}
-            <div className="rounded-[24px] border border-border/70 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
               <div className="mb-5 flex items-center justify-start gap-3 text-right">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdeae4] text-[#c25934]">
                   <LuTruck className="h-4 w-4" aria-hidden="true" />
@@ -447,7 +447,7 @@ function CompleteSub() {
                   <h2 className="font-title text-base font-bold text-text sm:text-lg">
                     عنوان التوصيل في سوريا
                   </h2>
-                  <p className="text-xs font-medium text-muted">
+                  <p className="text-xs font-medium text-text">
                     توصيل مجاني معقم لباب المنزل عبر فريق ما كبرت
                   </p>
                 </div>
@@ -474,7 +474,7 @@ function CompleteSub() {
                         }))
                       }
                       placeholder="دمشق"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-[#f4f7f5] px-4 text-right text-xs font-semibold text-text placeholder:text-muted/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text /80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -496,7 +496,7 @@ function CompleteSub() {
                         }))
                       }
                       placeholder="المالكي"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-[#f4f7f5] px-4 text-right text-xs font-semibold text-text placeholder:text-muted/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -520,7 +520,7 @@ function CompleteSub() {
                       }))
                     }
                     placeholder="شارع عبد المنعم رياض، بناء رقم 14، الطابق الثالث"
-                    className="h-11 w-full rounded-xl border border-border/70 bg-[#f4f7f5] px-4 text-right text-xs font-semibold text-text placeholder:text-muted/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -545,7 +545,7 @@ function CompleteSub() {
                         }))
                       }
                       placeholder="0933 456 789"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-[#f4f7f5] px-4 text-left text-xs font-semibold text-text placeholder:text-muted/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-left text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -567,7 +567,7 @@ function CompleteSub() {
                         }))
                       }
                       placeholder="مساءً (4:00 م - 8:00 م)"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-[#f4f7f5] px-4 text-right text-xs font-semibold text-text placeholder:text-muted/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -575,16 +575,16 @@ function CompleteSub() {
             </div>
 
             {/* Payment Method */}
-            <div className="rounded-[24px] border border-border/70 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/70 bg-card p-5 shadow-2xs sm:p-6">
               <div className="mb-5 flex items-center justify-start gap-3 text-right">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-[#1E8349]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-primary">
                   <LuBanknote className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="font-title text-base font-bold text-text sm:text-lg">
                     طريقة الدفع
                   </h2>
-                  <p className="text-xs font-medium text-muted">
+                  <p className="text-xs font-medium text-text">
                     خيارات دفع آمنة ومعتمدة تناسبكم
                   </p>
                 </div>
@@ -601,7 +601,7 @@ function CompleteSub() {
                       onClick={() => setPaymentMethodId(method.id)}
                       className={`flex w-full cursor-pointer items-center justify-start gap-3.5 rounded-2xl border p-4 text-right transition-all ${
                         isSelected
-                          ? "border-[#1E8349] bg-[#f4fbf7] ring-1 ring-[#1E8349]"
+                          ? "border-[#1E8349] bg-[#EDE2D0] ring-1 "
                           : "border-border/70 bg-[#f7faf8] hover:border-[#1E8349]/40 hover:bg-white"
                       }`}
                     >
@@ -625,7 +625,7 @@ function CompleteSub() {
           </div>
 
           {/* Sticky Summary Sidebar */}
-          <aside className="rounded-[24px] border border-border/70 bg-white p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-4">
+          <aside className="rounded-[24px] border border-border/70 bg-card p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-4">
             <h2 className="font-title mb-4 text-base font-bold text-text">
               ملخص الاشتراك
             </h2>
@@ -641,7 +641,7 @@ function CompleteSub() {
                 <p className="text-xs font-extrabold text-text sm:text-sm">
                   {SUBSCRIPTION_CONFIG.planTitle}
                 </p>
-                <p className="text-[11px] font-medium text-muted">
+                <p className="text-[11px] font-medium text-text">
                   {SUBSCRIPTION_CONFIG.planSubtitle}
                 </p>
               </div>
@@ -653,7 +653,7 @@ function CompleteSub() {
                 <span className="font-extrabold text-text">
                   {selectedCycle.price.toLocaleString("en-US")} ل.س
                 </span>
-                <span className="font-medium text-muted">
+                <span className="font-medium text-text">
                   قيمة الباقة (
                   {selectedCycle.id === "monthly" ? "شهري" : "فصلي"})
                 </span>
@@ -663,7 +663,7 @@ function CompleteSub() {
                 <span className="font-extrabold text-[#1E8349]">
                   {SUBSCRIPTION_CONFIG.shippingLabel}
                 </span>
-                <span className="font-medium text-muted">
+                <span className="font-medium text-text">
                   التوصيل والتعقيم المخبري
                 </span>
               </div>
@@ -673,13 +673,13 @@ function CompleteSub() {
                   <span className="font-extrabold text-[#1E8349]">
                     -{walletDeduction.toLocaleString("en-US")} ل.س
                   </span>
-                  <span className="font-medium text-muted">رصيد المحفظة</span>
+                  <span className="font-medium text-text">رصيد المحفظة</span>
                 </div>
               )}
             </div>
 
             {/* Wallet & Promo Box */}
-            <div className="my-4 space-y-3 rounded-2xl bg-[#f4f9f6] p-3.5">
+            <div className="my-4 space-y-3 rounded-2xl bg-card p-3.5">
               <label className="flex cursor-pointer items-center justify-between gap-2 text-right">
                 <input
                   type="checkbox"
@@ -692,7 +692,7 @@ function CompleteSub() {
                     <p className="text-xs font-extrabold text-text">
                       استخدام رصيد المحفظة
                     </p>
-                    <p className="text-[11px] font-bold text-[#1E8349]">
+                    <p className="text-[11px] font-bold text-primary">
                       {SUBSCRIPTION_CONFIG.walletBalance.toLocaleString(
                         "en-US",
                       )}{" "}
@@ -715,7 +715,7 @@ function CompleteSub() {
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
                   placeholder="أدخل كود الخصم..."
-                  className="h-9 w-full rounded-xl border border-border/80 bg-white px-3 text-right text-xs text-text placeholder:text-muted focus:border-[#1E8349] focus:outline-none"
+                  className="h-9 w-full rounded-xl border border-border/80 bg-white px-3 text-right text-xs text-text placeholder:text-text focus:border-[#1E8349] focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -728,7 +728,7 @@ function CompleteSub() {
 
             {/* Total Due */}
             <div className="mb-5 flex items-baseline justify-between pt-1">
-              <span className="font-title text-2xl font-extrabold text-[#1E8349]">
+              <span className="font-title text-2xl font-extrabold text-primary">
                 {totalDue.toLocaleString("en-US")} ل.س
               </span>
               <span className="text-xs font-extrabold text-text">
@@ -741,14 +741,14 @@ function CompleteSub() {
               type="button"
               onClick={handleConfirmSubscription}
               radius="rounded-full"
-              className="flex h-12 w-full items-center justify-center gap-2 !border-transparent !bg-[#1E8349] px-5 text-sm font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
+              className="flex h-12 w-full items-center justify-center gap-2 !border-transparent !bg-primary px-5 text-sm font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
             >
               <span>تأكيد وإتمام الاشتراك</span>
               <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
 
             {/* Footer Guarantees */}
-            <div className="mt-4 space-y-2 text-[11px] font-medium text-muted ">
+            <div className="mt-4 space-y-2 text-[11px] font-medium text-text ">
               <div className="flex items-center justify-start gap-2">
                 <LuCalendarCheck
                   className="h-3.5 w-3.5 shrink-0 text-[#1E8349]"

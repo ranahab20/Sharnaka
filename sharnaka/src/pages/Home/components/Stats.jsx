@@ -38,7 +38,7 @@ function Stats({ items = statsData, className = "" }) {
   return (
     <section
       aria-label="إحصائيات المنصة"
-      className={`relative z-20 w-full border-y border-border/80 bg-white py-7 shadow-sm ${className}`}
+      className={`relative z-20 w-full border-y text-muted border-border/80 bg-surface-alt py-7 shadow-sm ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
@@ -56,7 +56,7 @@ function Stats({ items = statsData, className = "" }) {
                   <IconComponent aria-hidden="true" />
                 </div>
                 <div className="flex flex-col items-start text-right">
-                  <span className="font-title text-2xl font-bold tracking-tight text-text sm:text-[26px]">
+                  <span className="font-title text-muted text-2xl font-bold tracking-tight sm:text-[26px]">
                     {item.value}
                   </span>
                   <span className="text-xs font-semibold text-muted sm:text-sm">

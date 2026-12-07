@@ -29,7 +29,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
     <section
       dir="rtl"
       aria-label="بيع ملابس الأطفال"
-      className={`bg-surface text-right border-b border-border/70 transition-colors ${className}`}
+      className={`bg-bg2 text-right border-b border-border/70 transition-colors ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Main Hero Grid: Right Content (7 cols) + Left Photo Card (5 cols) */}
@@ -38,9 +38,9 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
           <div className="space-y-4 lg:col-span-7">
             {/* Top Pill Badge */}
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#cce7d7] bg-[#e9f6ee] dark:bg-surface-alt px-3.5 py-1.5 text-[11px] font-extrabold text-[#156336] dark:text-[#7de2a6]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#cce7d7] bg-surface dark:bg-surface-alt px-3.5 py-1.5 text-[11px] font-extrabold text-[#156336] dark:text-[#7de2a6]">
                 <LuTruck
-                  className="h-3.5 w-3.5 text-[#1E8349]"
+                  className="h-3.5 w-3.5 text-primary"
                   aria-hidden="true"
                 />
                 <span>استلام مجاني من باب المنزل</span>
@@ -55,7 +55,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                 align="right"
                 className="space-y-0"
               />
-              <p className="max-w-[540px] text-xs leading-relaxed font-medium text-muted sm:text-sm">
+              <p className="max-w-[540px] text-xs leading-relaxed font-medium text-text sm:text-sm">
                 حوّلي القطع النظيفة والمرتبة في خزانة طفلك إلى رصيد فوري في
                 محفظتك لتجديد مقاساته، أو استلمي قيمتها نقداً بكل سهولة وأمان.
               </p>
@@ -72,7 +72,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                   <h2 className="font-title text-xs font-extrabold text-text sm:text-sm">
                     تقييم عادل وسريع
                   </h2>
-                  <p className="text-[11px] font-medium text-muted">
+                  <p className="text-[11px] font-medium text-text">
                     خلال 24 ساعة من الاستلام
                   </p>
                 </div>
@@ -87,7 +87,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                   <h2 className="font-title text-xs font-extrabold text-text sm:text-sm">
                     +15% رصيد إضافي
                   </h2>
-                  <p className="text-[11px] font-medium text-muted">
+                  <p className="text-[11px] font-medium text-text">
                     عند اختيار محفظة شرنقة
                   </p>
                 </div>
@@ -115,7 +115,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                     <p className="text-xs font-extrabold text-text">
                       أكثر من 4,200 قطعة
                     </p>
-                    <p className="text-[10px] font-medium text-muted">
+                    <p className="text-[10px] font-medium text-text">
                       تم تدويرها بأمان هذا الشهر
                     </p>
                   </div>
@@ -129,7 +129,7 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
         </div>
 
         {/* Bottom 3-Step Strip */}
-        <div className="mt-7 rounded-[22px] border border-border/80 bg-white dark:bg-surface-alt p-3 shadow-2xs sm:p-4">
+        <div className="mt-7 rounded-[22px] border border-border/80 bg-bg dark:bg-surface-alt p-3 shadow-2xs sm:p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {SELL_STEPS.map((item) => {
               const isCurrent = item.step === activeStep;
@@ -146,14 +146,14 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                     : {})}
                   className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-right transition-colors ${
                     isCurrent
-                      ? "bg-[#f3f9f5] dark:bg-surface"
-                      : "bg-[#f9fbfa] dark:bg-bg/50"
+                      ? "bg-primary dark:bg-surface"
+                      : "bg-primary dark:bg-bg/50"
                   } ${onStepClick ? "cursor-pointer hover:bg-[#eef7f2]" : ""}`}
                 >
                   <div className="space-y-0.5">
                     <p
                       className={`text-xs font-extrabold ${
-                        isCurrent ? "text-text" : "text-text/85"
+                        isCurrent ? "text-muted" : "text-muted/85"
                       }`}
                     >
                       {item.title}
@@ -166,8 +166,8 @@ function HeroSell({ activeStep = 1, onStepClick, className = "" }) {
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
                       isCurrent
-                        ? "bg-[#1E8349] text-white"
-                        : "bg-[#e3f1e8] dark:bg-surface text-[#1E8349]"
+                        ? "bg-card text-white"
+                        : "bg-card dark:bg-surface text-white"
                     }`}
                   >
                     {item.step}

@@ -7,11 +7,12 @@ import {
 } from "react-icons/fa";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
-import childPlayingImg from "../../../assets/Container (2).png";
+import childPlayingImg from "../../../assets/playing.png";
+import vector from "../../../assets/Vector.png";
 
 function Hero({ heroImage = childPlayingImg }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-l bg-bg py-16 lg:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-l  py-16 lg:py-24">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Right Column: Content */}
@@ -26,10 +27,10 @@ function Hero({ heroImage = childPlayingImg }) {
                   المنصة الأولى لتدوير ملابس الأطفال في سوريا 🌿
                 </span>
               }
-              eyebrowClass="bg-white shadow-sm border border-border/60 px-4 py-1.5"
+              eyebrowClass="bg-bg shadow-sm border border-border/60 px-4 py-1.5"
               title="ملابس تكبر مع طفلك... وتعيش أكثر"
               subtitle="اكتشفي طريقة أذكى وأسهل لتجديد خزانة طفلك، مع خدمات اشتراك وتبادل وتأجير تناسب كل طفرة نمو بدون إرهاق ميزانيتك وبأعلى معايير التعقيم السريري."
-              className="mb-8"
+              className="mb-8 text-text"
             />
 
             {/* CTA Buttons */}
@@ -68,14 +69,14 @@ function Hero({ heroImage = childPlayingImg }) {
                 <div className="flex items-center gap-1.5 text-text">
                   <FaStar className="h-4 w-4 text-amber-400" />
                   <span>4.9</span>
-                  <span className="font-medium text-muted">تقييم العائلات</span>
+                  <span className="font-medium text-text">تقييم العائلات</span>
                 </div>
 
                 <span className="h-1.5 w-1.5 rounded-full bg-muted/40" />
 
                 <div className="flex items-center gap-1.5 text-text">
                   <FaShieldAlt className="h-4 w-4 text-primary" />
-                  <span className="font-medium text-muted">
+                  <span className="font-medium text-text">
                     100% فحص وتعقيم طبي
                   </span>
                 </div>
@@ -99,7 +100,7 @@ function Hero({ heroImage = childPlayingImg }) {
             </svg>
 
             {/* Mint Rounded-Triangle Mat + Clipped Photo */}
-            <div className="relative z-10 aspect-[600/450] w-full drop-shadow-md">
+            <div className="relative md:scale-110 lg:scale-125 z-10 aspect-[600/450] w-full drop-shadow-md">
               <svg
                 viewBox="0 0 600 450"
                 className="h-full w-full overflow-visible"
@@ -122,8 +123,8 @@ function Hero({ heroImage = childPlayingImg }) {
                 <rect
                   x="0"
                   y="0"
-                  width="600"
-                  height="450"
+                  width="800"
+                  height="600"
                   className="fill-mint-frame"
                   clipPath="url(#heroMintMatClip)"
                 />
@@ -139,6 +140,12 @@ function Hero({ heroImage = childPlayingImg }) {
                   clipPath="url(#heroInnerPhotoClip)"
                 />
               </svg>
+              <div className="absolute bg-[#EDE2D0B2] rounded-2xl py-1 px-7 bottom-7 border-[#8B9679] border-1">
+                <p>جودة ونعومة مضمونة </p>
+              </div>
+              <div className="absolute py-1 px-7 top-7 ">
+                <img src={vector} />
+              </div>
             </div>
           </div>
         </div>

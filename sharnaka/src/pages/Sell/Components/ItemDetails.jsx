@@ -203,7 +203,7 @@ function ItemDetails({
     <form
       onSubmit={handleSubmit}
       dir="rtl"
-      className={`rounded-[24px] border border-border/80 bg-white dark:bg-surface p-5 text-right shadow-2xs sm:p-7 ${className}`}
+      className={`rounded-[24px] border border-border/80 bg-card dark:bg-surface p-5 text-right shadow-2xs sm:p-7 ${className}`}
     >
       {errorMessage && (
         <div
@@ -215,7 +215,7 @@ function ItemDetails({
       )}
 
       {/* Step 01: Item Details */}
-      <div className="space-y-4">
+      <div className="space-y-4 ">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#e8f6ee] dark:bg-surface-alt text-[11px] font-extrabold text-[#1E8349]">
@@ -225,14 +225,14 @@ function ItemDetails({
               تفاصيل القطعة
             </h2>
           </div>
-          <span className="text-[11px] font-medium text-muted">
+          <span className="text-[11px] font-medium text-text">
             جميع الحقول مطلوبة
           </span>
         </div>
 
         {/* Quick Child Selector */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-bold text-muted">
+          <span className="text-xs font-bold text-text">
             لمن هذه القطعة؟ (اختيار سريع من ملفات أطفالك):
           </span>
 
@@ -245,7 +245,7 @@ function ItemDetails({
                 onClick={() => handleSelectChild(child)}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold transition-colors ${
                   isSelected
-                    ? "border-[#1E8349] bg-[#1E8349] text-white"
+                    ? "border-[#1E8349] bg-primary text-white"
                     : "border-border/80 bg-white dark:bg-surface-alt text-text hover:border-[#1E8349]"
                 }`}
               >
@@ -263,7 +263,7 @@ function ItemDetails({
             className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
               manualEntry
                 ? "border-[#1E8349] bg-[#eef8f2] text-[#156336]"
-                : "border-border/80 bg-[#f8faf9] dark:bg-surface-alt text-muted hover:text-text"
+                : "border-border/80 bg-[#f8faf9] dark:bg-surface-alt text-text hover:text-text"
             }`}
           >
             <LuPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -313,7 +313,7 @@ function ItemDetails({
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
               placeholder="مثال: Carter's, Zara Kids, H&M"
-              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-medium text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
             />
           </div>
 
@@ -330,7 +330,7 @@ function ItemDetails({
               value={sizeOrAge}
               onChange={(e) => setSizeOrAge(e.target.value)}
               placeholder="2 - 3 سنوات"
-              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-bold text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
             />
           </div>
         </div>
@@ -366,7 +366,7 @@ function ItemDetails({
                       <span className="h-4 w-4 rounded-full border border-border" />
                     )}
                   </div>
-                  <p className="text-[11px] leading-relaxed font-medium text-muted">
+                  <p className="text-[11px] leading-relaxed font-medium text-text">
                     {cond.description}
                   </p>
                 </button>
@@ -387,7 +387,7 @@ function ItemDetails({
               صور القطعة
             </h2>
           </div>
-          <span className="text-[11px] font-medium text-muted">
+          <span className="text-[11px] font-medium text-text">
             اسحبي الصور وأفلتيها أو انقري للرفع
           </span>
         </div>
@@ -448,7 +448,7 @@ function ItemDetails({
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <p className="text-xs font-extrabold text-text">{title}</p>
-                    <p className="mt-1 text-[10px] font-medium text-muted">
+                    <p className="mt-1 text-[10px] font-medium text-text">
                       {subtitle}
                     </p>
                   </>
@@ -499,7 +499,7 @@ function ItemDetails({
                     <p className="text-xs font-extrabold text-text">
                       {method.title}
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed font-medium text-muted">
+                    <p className="mt-1 text-[11px] leading-relaxed font-medium text-text">
                       {method.description}
                     </p>
                   </div>
@@ -515,8 +515,8 @@ function ItemDetails({
         <Button
           type="submit"
           disabled={isSubmitting}
-          radius="rounded-xl"
-          className="flex h-11 items-center justify-center gap-2 !border-transparent !bg-[#156c3b] px-6 text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#10572f] disabled:opacity-60"
+          radius="rounded-full"
+          className="flex h-11 items-center justify-center gap-2 !border-transparent !bg- px-6 text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-card hover:!text-text disabled:opacity-60"
         >
           <span>
             {isSubmitting ? "جاري الإرسال..." : "إرسال الطلب للفحص والتقييم"}

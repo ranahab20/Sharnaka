@@ -14,7 +14,7 @@ const STEPS = [
     description:
       "سجلي عمر طفلك، مقاسه الحالي، وأسلوب ملابسه المفضل في أقل من دقيقتين لنخصص له الخزانة الأنسب.",
     footerNote: "تخصيص كامل 100%",
-    circleClass: "bg-[#cfe8da] text-[#2b6e52]",
+    circleClass: "bg-[#F3C2A7B0] text-[#2b6e52]",
     iconClass: "text-[#2b6e52]",
     footerClass: "text-[#2b6e52]",
   },
@@ -26,7 +26,7 @@ const STEPS = [
     description:
       "تصلك قطع منسقة ومغلفة طبياً بعناية حتى باب منزلك في دمشق وكافة المحافظات السورية مع شهادة فحص.",
     footerNote: "توصيل سريع ومغلق",
-    circleClass: "bg-[#cde8f6] text-[#267396]",
+    circleClass: "bg-[#F3C2A7B0] text-[#267396]",
     iconClass: "text-[#267396]",
     footerClass: "text-[#267396]",
   },
@@ -38,7 +38,7 @@ const STEPS = [
     description:
       "كبر قياس طفلك؟ اضغطي زراً واحداً بالتطبيق لنرسل المقاس الجديد ونستلم المقاس الأصغر بنفس اللحظة.",
     footerNote: "تبادل سلس وبلا عناء",
-    circleClass: "bg-[#f6d5cf] text-[#9e472a]",
+    circleClass: "bg-[#F3C2A7B0] text-[#9e472a]",
     iconClass: "text-[#9e472a]",
     footerClass: "text-[#9e472a]",
   },
@@ -50,7 +50,7 @@ const STEPS = [
     description:
       "أعيدي الملابس التي زادت عن حاجتك واحصلي على رصيد فوري لمحفظتك لشراء أو استئجار ملابس جديدة.",
     footerNote: "دورة مستدامة مريحة",
-    circleClass: "bg-[#f8dfb7] text-[#9a6b1f]",
+    circleClass: "bg-[#F3C2A7B0] text-[#9a6b1f]",
     iconClass: "text-[#9a6b1f]",
     footerClass: "text-[#9a6b1f]",
   },
@@ -58,7 +58,7 @@ const STEPS = [
 
 function How({ steps = STEPS, className = ""}) {
   return (
-    <section className={`bg-bg py-16 lg:py-24 ${className}`}>
+    <section className={`bg-bg2 py-16 lg:py-24 ${className}`}>
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           titleTag="h2"
@@ -66,7 +66,7 @@ function How({ steps = STEPS, className = ""}) {
           align="center"
           eyebrow="بساطة لا مثيل لها"
           eyebrowClass="bg-transparent text-muted px-0 py-0 text-xs font-bold"
-          title='كيف تعمل منصة "ما كبرت"؟'
+          title='كيف تعمل منصة "شرنقة"؟'
           subtitle="أربع خطوات بسيطة تضمن لطفلك دوام التجدد وتمنحك راحة البال الكاملة من مشاوير التسوق المرهقة."
           className="mb-14 [&_p]:max-w-2xl"
         />
@@ -78,7 +78,7 @@ function How({ steps = STEPS, className = ""}) {
             return (
               <article
                 key={step.id}
-                className="relative flex h-full flex-col justify-between rounded-[26px] border border-border/80 bg-white px-6 pt-8 pb-6 text-right shadow-sm transition-transform duration-200 hover:-translate-y-1"
+                className="relative flex h-full flex-col justify-between rounded-[26px] border border-border/80 bg-card px-6 pt-8 pb-6 text-right shadow-sm transition-transform duration-200 hover:-translate-y-1"
               >
                 {/* Step Number Circle on Left Edge */}
                 <div

@@ -68,21 +68,21 @@ function WelcomeSec({
       aria-label={`ترحيب ${userName || "بالحساب"}`}
       className={`text-right ${className}`}
     >
-      <div className="relative overflow-hidden rounded-[26px] border border-border/70 bg-white p-5 shadow-2xs sm:p-7">
+      <div className="relative overflow-hidden rounded-[26px] border border-border/70 bg-card p-5 shadow-2xs sm:p-7">
         {/* Subtle Decorative Corner Glow */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-[#eef7f2]"
+          className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-[#EDE2D0]"
         />
 
         <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           {/* Left Column: Wallet Card */}
-          <div className="relative overflow-hidden rounded-[22px] border border-[#dceee4] bg-gradient-to-br from-[#e7f4ec] via-[#eef8f3] to-[#f4faf7] p-5 lg:col-span-5">
+          <div className="relative overflow-hidden rounded-[22px] border border-[#dceee4] bg-card p-5 lg:col-span-5">
             <div className="relative z-10">
               {/* Wallet Header + Status */}
               <div className="mb-3 flex items-center justify-between gap-2">
                 {wallet?.statusBadge && (
-                  <span className="rounded-full bg-[#68be8b] px-3 py-1 text-[10px] font-extrabold text-white shadow-2xs">
+                  <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-extrabold text-white shadow-2xs">
                     {wallet.statusBadge}
                   </span>
                 )}
@@ -101,18 +101,18 @@ function WelcomeSec({
 
               {/* Balance Amount */}
               <div className="mb-2 flex items-baseline justify-end gap-1.5">
-                <span className="font-title text-3xl font-extrabold text-[#1E8349] sm:text-[34px]">
+                <span className="font-title text-3xl font-extrabold text-primary sm:text-[34px]">
                   {formattedBalance}
                 </span>
 
-                <span className="text-xs font-extrabold text-[#1E8349]/85">
+                <span className="text-xs font-extrabold text-primary/85">
                   {wallet?.currency || "ل.س"}
                 </span>
               </div>
 
               {/* Return Credit Source Note */}
               {wallet?.sourceNote && (
-                <div className="mb-5 flex items-center justify-end gap-1.5 text-[11px] font-semibold text-muted">
+                <div className="mb-5 flex items-center justify-end gap-1.5 text-[11px] font-semibold text-text">
                   <span>{wallet.sourceNote}</span>
 
                   <LuRefreshCw
@@ -128,7 +128,7 @@ function WelcomeSec({
                   type="button"
                   onClick={() => onWalletAction?.(wallet)}
                   radius="rounded-xl"
-                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 !border-border/80 !bg-white px-4 text-xs font-extrabold !text-text/85 transition-colors hover:!bg-[#f4f9f6]"
+                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 !border-border/80 !bg-card px-4 text-xs font-extrabold !text-text/85 transition-colors hover:!bg-[#f4f9f6]"
                 >
                   <LuArrowLeftRight
                     className="h-3.5 w-3.5 shrink-0 text-text/75"
@@ -177,7 +177,7 @@ function WelcomeSec({
                   <span>{activePlanBadge}</span>
 
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-[#1E8349]"
+                    className="h-1.5 w-1.5 rounded-full bg-primary"
                     aria-hidden="true"
                   />
                 </span>

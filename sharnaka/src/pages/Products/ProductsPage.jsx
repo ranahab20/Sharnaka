@@ -274,7 +274,7 @@ function ProductsPage() {
   }, [filters, favorites]);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#fbfcfb]">
+    <div dir="rtl" className="min-h-screen bg-bg2">
       <StoreHero
         searchValue={filters.search}
         onSearchChange={(value) =>
@@ -289,9 +289,9 @@ function ProductsPage() {
         }
       />
 
-      <OffersSection />
+      {/* <OffersSection /> */}
 
-      <div className="mx-auto max-w-[1216px] px-4 py-8 sm:px-6 lg:px-8 bg-surface">
+      <div className="mx-auto max-w-[1216px] px-4 py-8 sm:px-6 lg:px-8 bg-bg2">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Right Column in RTL: Filter Sidebar */}
           <div className="lg:col-span-3">
@@ -303,7 +303,7 @@ function ProductsPage() {
           </div>
 
           {/* Left Column in RTL: Toolbar + Grid + Pagination */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 ">
             <ProductsGridSection
               products={paginatedProducts}
               totalCount={filteredTotal}

@@ -112,7 +112,7 @@ function ProductsSection({
   };
 
   return (
-    <section className="bg-surface py-16 lg:py-24">
+    <section className="bg-bg2 py-16 lg:py-24">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Header Row: Heading on Right, Filter Pills on Left in RTL */}
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -144,7 +144,7 @@ function ProductsSection({
                   className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 ${
                     isActive
                       ? "bg-primary text-white shadow-xs"
-                      : "border border-border/80 bg-white text-muted hover:border-primary/50 hover:text-text"
+                      : "border border-border/80 bg-bg2 text-text hover:border-primary/50 hover:text-text"
                   }`}
                 >
                   {filter.label}

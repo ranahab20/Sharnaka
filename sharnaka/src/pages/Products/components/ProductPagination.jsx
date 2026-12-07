@@ -61,7 +61,7 @@ function ProductsPagination({
         onClick={() => goToPage(currentPage - 1)}
         disabled={!canPrev}
         aria-label="الصفحة السابقة"
-        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-white text-text transition-colors hover:border-[#2f5d46] hover:text-[#2f5d46] disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card text-text transition-colors hover:border-[#2f5d46] hover:text-[#2f5d46] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <HiChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -90,8 +90,8 @@ function ProductsPagination({
             aria-current={isActive ? "page" : undefined}
             className={`h-9 min-w-9 cursor-pointer rounded-xl px-2.5 text-xs font-extrabold transition-all ${
               isActive
-                ? "bg-[#2f5d46] text-white shadow-2xs"
-                : "border border-border/80 bg-white text-text/85 hover:border-[#2f5d46] hover:text-[#2f5d46]"
+                ? "bg-[#414937] text-white shadow-2xs"
+                : "border border-border/80 bg-bg2 text-text/85 hover:border-[#2f5d46] hover:text-[#2f5d46]"
             }`}
           >
             {item}
@@ -105,7 +105,7 @@ function ProductsPagination({
         onClick={() => goToPage(currentPage + 1)}
         disabled={!canNext}
         aria-label="الصفحة التالية"
-        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-white text-text transition-colors hover:border-[#2f5d46] hover:text-[#2f5d46] disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card text-text transition-colors hover:border-[#2f5d46] hover:text-[#2f5d46] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <HiChevronLeft className="h-4 w-4" aria-hidden="true" />
       </button>

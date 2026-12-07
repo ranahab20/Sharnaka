@@ -33,7 +33,7 @@ function Standars({ className = "" }) {
     <aside
       dir="rtl"
       aria-label="معايير القبول والفحص"
-      className={`rounded-[24px] border border-border/80 bg-white dark:bg-surface p-5 text-right shadow-2xs sm:p-6 ${className}`}
+      className={`rounded-[24px] border border-border/80 bg-card dark:bg-surface p-5 text-right shadow-2xs sm:p-6 ${className}`}
     >
       {/* العنوان الرئيسي وأيقونة الدرع */}
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -46,7 +46,7 @@ function Standars({ className = "" }) {
       </div>
 
       {/* النص التمهيدي */}
-      <p className="mb-4 text-[11px] leading-relaxed font-medium text-muted">
+      <p className="mb-4 text-[11px] leading-relaxed font-medium text-text">
         نحرص في ما كبرت على تقديم قطع تليق بأطفالنا، لذا تخضع كل قطعة لفحص دقيق
         لضمان أعلى جودة.
       </p>
@@ -56,11 +56,11 @@ function Standars({ className = "" }) {
         {ACCEPTANCE_CRITERIA.map(({ id, title, description, Icon }) => (
           <div
             key={id}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-[#e3f0e8] dark:border-border/70 bg-[#f4faf6] dark:bg-surface-alt p-3.5"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-[#e3f0e8] dark:border-border/70 bg-[#E8DBC980] dark:bg-surface-alt p-3.5"
           >
             <div className="space-y-0.5">
               <h3 className="text-xs font-extrabold text-text">{title}</h3>
-              <p className="text-[11px] leading-relaxed font-medium text-muted">
+              <p className="text-[11px] leading-relaxed font-medium text-text">
                 {description}
               </p>
             </div>

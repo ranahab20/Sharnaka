@@ -90,17 +90,17 @@ function ConfirmSub({ confirmationData }) {
     <section
       dir="ltr"
       aria-label="تأكيد تفعيل الاشتراك"
-      className="bg-[#f4f8f6] py-8 text-right sm:py-10"
+      className="bg-bg2 py-8 text-right sm:py-10"
     >
       <div className="mx-auto max-w-[1216px] space-y-6 px-4 sm:px-6 lg:px-8">
         {/* Top Hero Confirmation Card */}
-        <div className="rounded-[26px] border border-border/70 bg-white px-5 py-8 text-center shadow-2xs sm:px-8">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#e3f3ea] text-[#1E8349]">
+        <div className="rounded-[26px] border border-border/70 bg-card px-5 py-8 text-center shadow-2xs sm:px-8">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EDE2D0] text-primary">
             <LuCheck className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#eef8f2] px-3.5 py-1 text-[11px] font-extrabold text-[#1E8349]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#1E8349]" />
+          <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#eef8f2] px-3.5 py-1 text-[11px] font-extrabold text-[#EDE2D0]">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             <span>تم تأكيد الحجز بنجاح</span>
           </span>
 
@@ -108,20 +108,20 @@ function ConfirmSub({ confirmationData }) {
             مبارك! تم تفعيل اشتراكك بنجاح
           </h1>
 
-          <p className="mx-auto mb-5 max-w-2xl text-xs leading-relaxed font-medium text-muted sm:text-sm">
+          <p className="mx-auto mb-5 max-w-2xl text-xs leading-relaxed font-medium text-text sm:text-sm">
             أهلاً بعائلة{" "}
             <strong className="font-extrabold text-text">
               {data.familyName}
             </strong>{" "}
             في رحلة أناقة مستدامة لطفلك{" "}
-            <strong className="font-extrabold text-[#1E8349]">
+            <strong className="font-extrabold text-primary">
               {data.childName}
             </strong>
             . بدأ فريقنا الآن بتجهيز صندوقك الأول بعناية.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce5d6] bg-[#f3faf6] px-3.5 py-2 text-[#1E8349]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#cce5d6] bg-[#EDE2D0] px-3.5 py-2 text-[#1E8349]">
               <span>رقم الاشتراك: {data.subscriptionNumber}</span>
               <LuHash className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -129,7 +129,7 @@ function ConfirmSub({ confirmationData }) {
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-[#f8faf9] px-3.5 py-2 text-text/80">
               <span>تاريخ التفعيل: {data.activationDate}</span>
               <LuCalendar
-                className="h-3.5 w-3.5 text-[#1E8349]"
+                className="h-3.5 w-3.5 text-primary"
                 aria-hidden="true"
               />
             </span>
@@ -203,9 +203,9 @@ function ConfirmSub({ confirmationData }) {
           </div>
 
           {/* Subscription & Child Summary Card */}
-          <div className="rounded-[26px] border border-border/70 bg-white p-6 shadow-2xs lg:col-span-7">
+          <div className="rounded-[26px] border border-border/70 bg-bg2 p-6 shadow-2xs lg:col-span-7">
             <div className="mb-5 flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#eef8f2] px-3 py-1 text-[11px] font-extrabold text-[#1E8349]">
+              <span className="rounded-full bg-primary px-3 py-1 text-[11px] font-extrabold text-primary">
                 نشط
               </span>
 
@@ -214,7 +214,7 @@ function ConfirmSub({ confirmationData }) {
                   <h2 className="font-title text-base font-bold text-text sm:text-lg">
                     ملخص الاشتراك والطفل
                   </h2>
-                  <p className="text-xs font-medium text-muted">
+                  <p className="text-xs font-medium text-text">
                     تفاصيل الباقة ومعلومات التوصيل المعتمدة
                   </p>
                 </div>
@@ -227,7 +227,7 @@ function ConfirmSub({ confirmationData }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-stretch">
               {/* Mini Grid of 4 Info Tiles */}
               <div className="grid grid-cols-1 gap-3 sm:col-span-7 sm:grid-cols-2">
-                <div className="rounded-2xl bg-[#f5f8f6] p-3.5">
+                <div className="rounded-2xl bg-card p-3.5">
                   <div className="mb-1 flex items-center justify-end gap-1.5 text-[11px] font-bold text-[#1E8349]">
                     <span>الباقة المختارة</span>
                     <LuPackageCheck
@@ -238,12 +238,12 @@ function ConfirmSub({ confirmationData }) {
                   <p className="text-xs font-extrabold text-text">
                     {data.planTitle}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-muted">
+                  <p className="mt-0.5 text-[11px] font-medium text-text">
                     {data.planFeatures}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#f5f8f6] p-3.5">
+                <div className="rounded-2xl bg-card p-3.5">
                   <div className="mb-1 flex items-center justify-end gap-1.5 text-[11px] font-bold text-[#c27a2c]">
                     <span>الطفل المستفيد</span>
                     <LuBaby className="h-3.5 w-3.5" aria-hidden="true" />
@@ -251,12 +251,12 @@ function ConfirmSub({ confirmationData }) {
                   <p className="text-xs font-extrabold text-text">
                     {data.childName}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-muted">
+                  <p className="mt-0.5 text-[11px] font-medium text-text">
                     {data.childAge} • {data.childSize}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#f5f8f6] p-3.5">
+                <div className="rounded-2xl bg-card p-3.5">
                   <div className="mb-1 flex items-center justify-end gap-1.5 text-[11px] font-bold text-[#c27a2c]">
                     <span>دورة الفوترة</span>
                     <LuCreditCard className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,27 +264,27 @@ function ConfirmSub({ confirmationData }) {
                   <p className="text-xs font-extrabold text-text">
                     {data.billingSummary}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-muted">
+                  <p className="mt-0.5 text-[11px] font-medium text-text">
                     {data.paymentLabel}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#f5f8f6] p-3.5">
-                  <div className="mb-1 flex items-center justify-end gap-1.5 text-[11px] font-bold text-[#1E8349]">
+                <div className="rounded-2xl bg-card p-3.5">
+                  <div className="mb-1 flex items-center justify-end gap-1.5 text-[11px] font-bold text-primary">
                     <span>عنوان التوصيل</span>
                     <LuMapPin className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                   <p className="text-xs font-extrabold text-text">
                     {data.deliveryLocation}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-muted">
+                  <p className="mt-0.5 text-[11px] font-medium text-text">
                     {data.deliveryMode}
                   </p>
                 </div>
               </div>
 
               {/* Box Preview Image */}
-              <div className="relative overflow-hidden rounded-2xl bg-[#f5f6f4] sm:col-span-5">
+              <div className="relative overflow-hidden rounded-2xl bg-card sm:col-span-5">
                 <img
                   src={data.planImage}
                   alt={data.planTitle}
@@ -299,9 +299,9 @@ function ConfirmSub({ confirmationData }) {
         </div>
 
         {/* Timeline Section Using StepCard */}
-        <div className="rounded-[26px] border border-border/70 bg-white p-6 shadow-2xs ">
+        <div className="rounded-[26px] border border-border/70 bg-bg2 p-6 shadow-2xs ">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef8f2] px-3.5 py-1 text-[11px] font-extrabold text-[#1E8349]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDE2D0] px-3.5 py-1 text-[11px] font-extrabold text-primary">
               <span>{data.estimatedDelivery}</span>
               <LuCalendar className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -311,12 +311,12 @@ function ConfirmSub({ confirmationData }) {
                 <h2 className="font-title text-base font-bold text-text sm:text-lg">
                   الجدول الزمني لتجهيز الصندوق الأول
                 </h2>
-                <p className="text-xs font-medium text-muted">
+                <p className="text-xs font-medium text-text">
                   نتابع معك خطوة بخطوة حتى وصول صندوق {data.childName} إلى باب
                   منزلك
                 </p>
               </div>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdeae4] text-[#c25934]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-card text-[#c25934]">
                 <LuTruck className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
@@ -338,7 +338,7 @@ function ConfirmSub({ confirmationData }) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1E8349] px-6 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#186b3b]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#186b3b]"
             >
               <LuLayoutGrid className="h-4 w-4" aria-hidden="true" />
               <span>الانتقال إلى الشاشة الرئيسية</span>

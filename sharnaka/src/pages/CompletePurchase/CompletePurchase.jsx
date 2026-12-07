@@ -183,13 +183,13 @@ function CompletePurchase({
     <section
       dir="rtl"
       aria-label="إتمام الطلب والشراء"
-      className={`bg-[#f6f9f7] py-8 text-right sm:py-10 ${className}`}
+      className={`bg-bg2 py-8 text-right sm:py-10 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Header Row: Title on Right, Security & Hygiene Badges on Left */}
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1">
-            <p className="text-[11px] font-extrabold text-[#1E8349]">
+            <p className="text-[11px] font-extrabold text-primary">
               الخطوة الأخيرة من التسوق الآمن
             </p>
             <SectionHeading
@@ -201,16 +201,16 @@ function CompletePurchase({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ece0] bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#156336] shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ece0] bg-bg2 px-3.5 py-1.5 text-[11px] font-extrabold text-primary shadow-2xs">
               <LuLock
-                className="h-3.5 w-3.5 text-[#1E8349]"
+                className="h-3.5 w-3.5 text-primary"
                 aria-hidden="true"
               />
               <span>دفع آمن 100%</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ece0] bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#156336] shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ece0] bg-bg2 px-3.5 py-1.5 text-[11px] font-extrabold text-primary shadow-2xs">
               <LuShieldCheck
-                className="h-3.5 w-3.5 text-[#1E8349]"
+                className="h-3.5 w-3.5 text-primary"
                 aria-hidden="true"
               />
               <span>تعقيم معتمد</span>
@@ -234,11 +234,11 @@ function CompletePurchase({
           {/* Right Column in RTL (8 cols): Shipping Info + Payment Method */}
           <div className="space-y-6 lg:col-span-8">
             {/* Shipping Information Card */}
-            <div className="rounded-[24px] border border-border/80 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/80 bg-bg2 p-5 shadow-2xs sm:p-6">
               <div className="mb-5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <LuTruck
-                    className="h-5 w-5 text-[#1E8349]"
+                    className="h-5 w-5 text-primary"
                     aria-hidden="true"
                   />
                   <h2 className="font-title text-base font-bold text-text sm:text-lg">
@@ -249,7 +249,7 @@ function CompletePurchase({
                   <button
                     type="button"
                     onClick={onBackToCart}
-                    className="cursor-pointer text-xs font-bold text-[#1E8349] hover:underline"
+                    className="cursor-pointer text-xs font-bold text-primary hover:underline"
                   >
                     تعديل السلة
                   </button>
@@ -270,7 +270,7 @@ function CompletePurchase({
                       id="checkout-governorate"
                       value={governorate}
                       onChange={handleGovernorateChange}
-                      className="h-11 w-full appearance-none rounded-xl border border-border/90 bg-white pr-3.5 pl-9 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full appearance-none rounded-xl border border-border/90 bg-bg2 pr-3.5 pl-9 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
                     >
                       {Object.keys(GOVERNORATE_AREAS).map((gov) => (
                         <option key={gov} value={gov}>
@@ -279,7 +279,7 @@ function CompletePurchase({
                       ))}
                     </select>
                     <LuChevronDown
-                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text"
                       aria-hidden="true"
                     />
                   </div>
@@ -301,7 +301,7 @@ function CompletePurchase({
                       value={area}
                       onChange={(e) => setArea(e.target.value)}
                       placeholder="المالكي"
-                      className="h-11 w-full rounded-xl border border-border/90 bg-white px-3.5 text-right text-xs font-bold text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/90 bg-bg2 px-3.5 text-right text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
                     />
                     <datalist id="checkout-area-list">
                       {areaOptions.map((itemArea) => (
@@ -325,7 +325,7 @@ function CompletePurchase({
                     value={detailedAddress}
                     onChange={(e) => setDetailedAddress(e.target.value)}
                     placeholder="شارع عبد المنعم رياض، بناء رقم 14، الطابق الثالث"
-                    className="h-11 w-full rounded-xl border border-border/90 bg-white px-3.5 text-right text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-border/90 bg-bg2 px-3.5 text-right text-xs font-medium text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
                   />
                 </div>
 
@@ -344,7 +344,7 @@ function CompletePurchase({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="0933456789"
-                    className="h-11 w-full rounded-xl border border-border/90 bg-white px-3.5 text-left text-xs font-bold text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-border/90 bg-bg2 px-3.5 text-left text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
                   />
                 </div>
 
@@ -361,7 +361,7 @@ function CompletePurchase({
                       id="checkout-delivery-time"
                       value={deliveryTime}
                       onChange={(e) => setDeliveryTime(e.target.value)}
-                      className="h-11 w-full appearance-none rounded-xl border border-border/90 bg-white pr-3.5 pl-9 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full appearance-none rounded-xl border border-border/90 bg-bg2 pr-3.5 pl-9 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
                     >
                       {DELIVERY_TIME_SLOTS.map((slot) => (
                         <option key={slot} value={slot}>
@@ -370,7 +370,7 @@ function CompletePurchase({
                       ))}
                     </select>
                     <LuChevronDown
-                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                      className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text"
                       aria-hidden="true"
                     />
                   </div>
@@ -379,10 +379,10 @@ function CompletePurchase({
             </div>
 
             {/* Payment Method Card */}
-            <div className="rounded-[24px] border border-border/80 bg-white p-5 shadow-2xs sm:p-6">
+            <div className="rounded-[24px] border border-border/80 bg-bg2 p-5 shadow-2xs sm:p-6">
               <div className="mb-4 flex items-center gap-2">
                 <LuBanknote
-                  className="h-5 w-5 text-[#1E8349]"
+                  className="h-5 w-5 text-primary"
                   aria-hidden="true"
                 />
                 <h2 className="font-title text-base font-bold text-text sm:text-lg">
@@ -401,25 +401,25 @@ function CompletePurchase({
                       aria-pressed={isSelected}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
                         isSelected
-                          ? "border-[#1E8349] bg-[#f4fbf7] ring-1 ring-[#1E8349]/30"
+                          ? "border-[#1E8349] bg-bg2 ring-1 ring-[#1E8349]/30"
                           : "border-border/80 bg-white hover:border-[#b7d9c4]"
                       }`}
                     >
                       {/* Right Side: Selection Indicator + Title & Subtitle */}
                       <div className="flex items-center gap-3">
                         {isSelected ? (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1E8349] text-white">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                             <LuCheck className="h-3 w-3" aria-hidden="true" />
                           </span>
                         ) : (
-                          <span className="h-5 w-5 shrink-0 rounded-full border border-border bg-white" />
+                          <span className="h-5 w-5 shrink-0 rounded-full border border-border bg-bg2" />
                         )}
 
                         <div>
                           <p className="text-xs font-extrabold text-text">
                             {method.title}
                           </p>
-                          <p className="mt-0.5 text-[11px] font-medium text-muted">
+                          <p className="mt-0.5 text-[11px] font-medium text-text">
                             {method.subtitle}
                           </p>
                         </div>
@@ -433,7 +433,7 @@ function CompletePurchase({
                           {method.badge}
                         </span>
                       ) : (
-                        <span className="rounded-lg bg-[#f3f6f5] px-2.5 py-1 text-[11px] font-bold text-muted">
+                        <span className="rounded-lg bg-[#f3f6f5] px-2.5 py-1 text-[11px] font-bold text-text">
                           {method.tag}
                         </span>
                       )}
@@ -446,7 +446,7 @@ function CompletePurchase({
 
           {/* Left Column in RTL (4 cols): Order Summary + Environmental Impact */}
           <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-4">
-            <div className="rounded-[24px] border border-border/80 bg-white p-5 shadow-2xs">
+            <div className="rounded-[24px] border border-border/80 bg-bg2 p-5 shadow-2xs">
               <h2 className="font-title mb-4 text-base font-bold text-text">
                 ملخص الطلب
               </h2>
@@ -468,7 +468,7 @@ function CompletePurchase({
                         <p className="text-xs font-extrabold text-text">
                           {item.title}
                         </p>
-                        <p className="text-[11px] font-medium text-muted">
+                        <p className="text-[11px] font-medium text-text">
                           المقاس: {item.size}
                         </p>
                         <p className="text-xs font-extrabold text-[#1E8349]">
@@ -482,12 +482,12 @@ function CompletePurchase({
 
               {/* Price Breakdown */}
               <div className="space-y-2.5 border-b border-border/60 py-4 text-xs">
-                <div className="flex items-center justify-between font-bold text-muted">
+                <div className="flex items-center justify-between font-bold text-text">
                   <span>مجموع المنتجات</span>
                   <span>{formatSyp(itemsSubtotal)}</span>
                 </div>
 
-                <div className="flex items-center justify-between font-bold text-muted">
+                <div className="flex items-center justify-between font-bold text-text">
                   <span>التوصيل</span>
                   <span className="font-extrabold text-[#1E8349]">
                     {shippingFee === 0 ? "مجاني" : formatSyp(shippingFee)}
@@ -495,7 +495,7 @@ function CompletePurchase({
                 </div>
 
                 {discount > 0 && (
-                  <div className="flex items-center justify-between font-bold text-[#1E8349]">
+                  <div className="flex items-center justify-between font-bold text-primary">
                     <span>الخصم</span>
                     <span>- {formatSyp(discount)}</span>
                   </div>
@@ -507,7 +507,7 @@ function CompletePurchase({
                 <span className="text-xs font-extrabold text-text">
                   الإجمالي النهائي
                 </span>
-                <span className="font-title text-lg font-extrabold text-[#1E8349]">
+                <span className="font-title text-lg font-extrabold text-primary">
                   {formatSyp(finalTotal)}
                 </span>
               </div>
@@ -517,7 +517,7 @@ function CompletePurchase({
                 type="submit"
                 disabled={isSubmitting || checkoutItems.length === 0}
                 radius="rounded-xl"
-                className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-[#156c3b] text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#10572f] disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-primary text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#10572f] disabled:opacity-50"
               >
                 <span>
                   {isSubmitting ? "جاري تأكيد الطلب..." : "تأكيد وإتمام الطلب"}
@@ -526,36 +526,36 @@ function CompletePurchase({
               </Button>
 
               {/* Environmental Impact Box */}
-              <div className="mt-4 rounded-2xl border border-[#d6ede0] bg-[#eef8f2] p-3.5 text-center">
+              <div className="mt-4 rounded-2xl border border-[#d6ede0] bg-card p-3.5 text-center">
                 <div className="mb-2.5 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-[#156336]">
                   <LuLeaf
-                    className="h-3.5 w-3.5 text-[#1E8349]"
+                    className="h-3.5 w-3.5 text-primary"
                     aria-hidden="true"
                   />
                   <span>أثرك البيئي في هذا الطلب:</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl bg-white px-2.5 py-2 shadow-2xs">
-                    <p className="font-title text-sm font-extrabold text-[#156336]">
+                  <div className="rounded-xl bg-bg2 px-2.5 py-2 shadow-2xs">
+                    <p className="font-title text-sm font-extrabold text-primary">
                       {Number(waterSavedLiters).toLocaleString("en-US")}
                     </p>
-                    <p className="text-[10px] font-bold text-muted">
+                    <p className="text-[10px] font-bold text-text">
                       لتر ماء تم توفيرها
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-white px-2.5 py-2 shadow-2xs">
-                    <p className="font-title text-sm font-extrabold text-[#156336]">
+                  <div className="rounded-xl bg-bg2 px-2.5 py-2 shadow-2xs">
+                    <p className="font-title text-sm font-extrabold text-primary">
                       {carbonSavedKg}
                     </p>
-                    <p className="text-[10px] font-bold text-muted">
+                    <p className="text-[10px] font-bold text-text">
                       كغ تخفيض الكربون
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-2.5 text-[10px] font-medium text-[#2d6a46]">
+                <p className="mt-2.5 text-[10px] font-medium text-primary">
                   جميع القطع معقمة بأعلى معايير الأمان الطبي للأطفال.
                 </p>
               </div>

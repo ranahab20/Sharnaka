@@ -90,7 +90,7 @@ function MyChildren({
           onClick={onAddChild}
           className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-[#c7ddd1] bg-[#f4f8f6] p-6 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef7f2]"
         >
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#1E8349] shadow-2xs">
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
             <LuPlus className="h-5 w-5" aria-hidden="true" />
           </span>
 
@@ -102,7 +102,7 @@ function MyChildren({
             سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
           </p>
 
-          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1E8349]">
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
             إضافة ملف نمو +
           </span>
         </button>

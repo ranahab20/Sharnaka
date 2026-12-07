@@ -72,7 +72,7 @@ const DEFAULT_READY_BOX = {
 function getStageBarClass(state) {
   switch (state) {
     case "done":
-      return "bg-[#1E8349]";
+      return "bg-primary";
     case "active":
       return "bg-gradient-to-l from-[#1E8349] via-[#1E8349] to-[#d9ece2]";
     case "upcoming":
@@ -84,12 +84,12 @@ function getStageBarClass(state) {
 function getStageTextClass(state) {
   switch (state) {
     case "active":
-      return "font-extrabold text-[#1E8349]";
+      return "font-extrabold text-[primary]";
     case "done":
       return "font-bold text-text/80";
     case "upcoming":
     default:
-      return "font-medium text-muted";
+      return "font-medium text-primary";
   }
 }
 
@@ -131,18 +131,18 @@ function ReadyBox({
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="h-6 w-1 rounded-full bg-[#1E8349]"
+            className="h-6 w-1 rounded-full bg-primary"
           />
           <SectionHeading title={sectionTitle} align="right" />
         </div>
 
         {cycleLabel && (
-          <span className="text-xs font-semibold text-muted">{cycleLabel}</span>
+          <span className="text-xs font-semibold text-text">{cycleLabel}</span>
         )}
       </div>
 
       {/* Main Ready Box Card */}
-      <div className="rounded-[26px] border border-border/70 bg-white p-5 shadow-2xs sm:p-7">
+      <div className="rounded-[26px] border border-border/70 bg-card p-5 shadow-2xs sm:p-7">
         {/* Card Header: Plan Pill, Box Title & Expected Shipping Date */}
         <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
@@ -171,7 +171,7 @@ function ReadyBox({
                   {expectedShippingLabel}
                 </p>
               )}
-              <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E8349] sm:text-sm">
+              <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-extrabold text-primary sm:text-sm">
                 <LuTruck className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{expectedShippingDate}</span>
               </div>
@@ -180,18 +180,18 @@ function ReadyBox({
         </div>
 
         {/* Status & 4-Stage Progress Bar Box */}
-        <div className="mb-6 rounded-2xl border border-[#e3efe8] bg-[#f4f9f6] p-4 sm:p-5">
+        <div className="mb-6 rounded-2xl border border-[#e3efe8]  p-4 sm:p-5">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center justify-start gap-2">
               <LuPackageCheck
-                className="h-4 w-4 shrink-0 text-[#1E8349]"
+                className="h-4 w-4 shrink-0 text-primary"
                 aria-hidden="true"
               />
               <span className="font-extrabold text-text">{statusText}</span>
             </div>
 
             {stageLabel && (
-              <span className="font-extrabold text-[#1E8349]">
+              <span className="font-extrabold text-primary">
                 {stageLabel}
               </span>
             )}
@@ -239,10 +239,10 @@ function ReadyBox({
             {/* "+7 قطع أخرى" Tile */}
             {extraPiecesCount > 0 && (
               <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#d6eadf] bg-[#ebf6ef] p-3 text-center">
-                <span className="font-title text-lg font-extrabold text-[#1E8349]">
+                <span className="font-title text-lg font-extrabold text-primary">
                   +{extraPiecesCount}
                 </span>
-                <span className="mt-0.5 text-[11px] font-bold text-[#1f6b43]">
+                <span className="mt-0.5 text-[11px] font-bold text-primary">
                   {extraPiecesLabel}
                 </span>
               </div>
@@ -256,7 +256,7 @@ function ReadyBox({
             type="button"
             onClick={() => onPreviewAndCustomize?.(box)}
             radius="rounded-xl"
-            className="inline-flex h-11 items-center gap-2 !border-transparent !bg-[#1E8349] px-5 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
+            className="inline-flex h-11 items-center gap-2 !border-transparent !bg-primary px-5 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
           >
             <LuEye className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{previewCtaLabel}</span>

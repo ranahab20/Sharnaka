@@ -38,7 +38,7 @@ function ProductCard({
 
   return (
     <article
-      className={`group flex h-full flex-col justify-between rounded-[24px] border border-border/80 bg-white p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${className}`}
+      className={`group flex h-full flex-col justify-between rounded-[24px] border border-border/80 bg-card p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${className}`}
     >
       <div>
         {/* Image Frame + Top-Right Heart + Bottom-Left Badges */}
@@ -141,10 +141,9 @@ export function BrowseStoreButton({ label = "تصفحي آلاف القطع ال
       <Button
         type="button"
         variant="outline"
-        color="secondary"
         onClick={onClick}
         radius="rounded-full"
-        className="flex items-center gap-2.5 !border-border/90 !bg-white px-7 py-3 text-xs font-extrabold text-text shadow-xs hover:!border-primary hover:!text-primary sm:text-sm"
+        className="flex items-center gap-2.5 !border-border/90 !bg-text px-7 py-3 text-xs font-extrabold text-white shadow-xs hover:!border-primary hover:!text-primary sm:text-sm"
       >
         <span>{label}</span>
         <FaArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

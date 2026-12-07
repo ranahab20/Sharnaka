@@ -17,7 +17,7 @@ function Button({
     },
     outline: {
       primary: "bg-white text-primary border-primary hover:bg-primary/10",
-      secondary: "bg-white text-text border-grey hover:bg-primary/10 hover:text-primary",
+      secondary: "bg-bg2 text-text border-grey hover:bg-primary/10 hover:text-primary",
     },
   };
 

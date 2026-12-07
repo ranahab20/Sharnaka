@@ -158,12 +158,12 @@ function SubscriptionsSection({
     <section
       dir="rtl"
       aria-label="باقات الاشتراك"
-      className={`bg-[#f6f9f7] py-12 text-right sm:py-16 ${className}`}
+      className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Eyebrow Pill */}
         <div className="mb-4 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e8de] bg-white px-4 py-1.5 text-[11px] font-bold text-[#1E8349] shadow-2xs">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e8de] bg-card px-4 py-1.5 text-[11px] font-bold text-text shadow-2xs">
             <span>نظام الاشتراك الذكي للملابس الدائرية</span>
             <span className="text-muted">•</span>
             <span className="text-text/80">سورية • دمشق وباقي المحافظات</span>
@@ -189,7 +189,7 @@ function SubscriptionsSection({
           <div
             role="tablist"
             aria-label="مدة الاشتراك"
-            className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-border/80 bg-[#edf2ef] p-1.5"
+            className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-border/80 bg-bg2 p-1.5"
           >
             {BILLING_CYCLES.map((cycle) => {
               const isActive = selectedCycle === cycle.id;
@@ -202,7 +202,7 @@ function SubscriptionsSection({
                   onClick={() => setSelectedCycle(cycle.id)}
                   className={`flex cursor-pointer flex-col items-center justify-center rounded-xl px-3 py-2 text-center transition-all ${
                     isActive
-                      ? "bg-[#1E8349] text-white shadow-xs"
+                      ? "bg-primary text-white shadow-xs"
                       : "text-text/80 hover:bg-white/60"
                   }`}
                 >
@@ -229,7 +229,7 @@ function SubscriptionsSection({
           {TRUST_STRIP_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-center gap-2 rounded-xl border border-border/70 bg-white px-3 py-2.5 text-center shadow-2xs"
+              className="flex items-center justify-center gap-2 rounded-xl border border-border/70 bg-card px-3 py-2.5 text-center shadow-2xs"
             >
               <img
                 src={item.iconSrc}
@@ -262,7 +262,7 @@ function SubscriptionsSection({
               <div key={plan.id} className="flex flex-col">
                 {/* Optional Top Ribbon Above Featured Card */}
                 {isFeatured && plan.topRibbon && (
-                  <div className="mx-auto -mb-2 z-10 rounded-t-xl bg-[#b83b3b] px-4 py-1 text-[11px] font-extrabold text-white">
+                  <div className="mx-auto -mb-2 z-10 rounded-t-xl bg-[#E07A5F] px-4 py-1 text-[11px] font-extrabold text-white">
                     {plan.topRibbon}
                   </div>
                 )}
@@ -270,15 +270,15 @@ function SubscriptionsSection({
                 <article
                   className={`relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] p-6 transition-all sm:p-7 ${
                     isFeatured
-                      ? "bg-[#197a43] text-white shadow-md ring-2 ring-[#197a43]"
-                      : "border border-border/80 bg-white text-text shadow-2xs"
+                      ? "bg-primary text-white shadow-md ring-2 ring-[#197a43]"
+                      : "border border-border/80 bg-[#F3C2A763] text-text shadow-2xs"
                   }`}
                 >
                   {/* Top Decorative Ribbon Corner Accent */}
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute top-0 left-5 h-9 w-7 rounded-b-md ${
-                      isFeatured ? "bg-[#b83b3b]/90" : "bg-[#9e2a2b]"
+                      isFeatured ? "bg-[#E07A5F]/90" : "bg-[#E07A5F]"
                     }`}
                   />
 
@@ -300,7 +300,7 @@ function SubscriptionsSection({
                         className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                           isFeatured
                             ? "bg-white/15 text-white"
-                            : "bg-[#f2f6f4] text-muted"
+                            : "bg-card text-muted"
                         }`}
                       >
                         {plan.ageBadge}
@@ -317,7 +317,7 @@ function SubscriptionsSection({
                     </h3>
                     <p
                       className={`mb-5 text-xs leading-relaxed font-medium ${
-                        isFeatured ? "text-white/80" : "text-muted"
+                        isFeatured ? "text-white/80" : "text-text"
                       }`}
                     >
                       {plan.subtitle}
@@ -331,7 +331,7 @@ function SubscriptionsSection({
                     >
                       <span
                         className={`text-xs font-bold ${
-                          isFeatured ? "text-white/80" : "text-muted"
+                          isFeatured ? "text-white/80" : "text-text"
                         }`}
                       >
                         {plan.unitLabel || "ل.س / شهرياً"}
@@ -377,8 +377,8 @@ function SubscriptionsSection({
                     radius="rounded-xl"
                     className={`flex h-11 w-full items-center justify-center text-xs font-extrabold transition-colors ${
                       isFeatured
-                        ? "!border-transparent !bg-white !text-[#197a43] hover:!bg-[#f1f8f4]"
-                        : "!border-border/90 !bg-[#f6f9f7] !text-text hover:!bg-[#eaf2ed]"
+                        ? "!border-transparent !bg-white !text-primary hover:!bg-[#f1f8f4]"
+                        : "!border-border/90 !bg-card !text-text hover:!bg-[#eaf2ed]"
                     }`}
                   >
                     {plan.ctaLabel}

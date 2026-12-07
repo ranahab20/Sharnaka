@@ -109,7 +109,7 @@ function ComparisonCell({ cell }) {
     <span
       className={`inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] ${
         cell.highlight
-          ? "font-extrabold text-[#1E8349]"
+          ? "font-extrabold text-primary"
           : "font-semibold text-muted"
       }`}
     >
@@ -131,7 +131,7 @@ function ComparisonSection({
     <section
       dir="ltr"
       aria-label="مقارنة تفصيلية بين مزايا الباقات"
-      className={`bg-[#f6f9f7] py-12 text-right sm:py-16 ${className}`}
+      className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -144,14 +144,14 @@ function ComparisonSection({
         <div className="overflow-x-auto rounded-[24px] border border-border/80 bg-white shadow-2xs">
           <table className="w-full min-w-[760px] border-collapse text-center">
             <thead>
-              <tr className="border-b border-border/80 bg-[#f2f7f4]">
+              <tr className="border-b border-border/80 bg-[#EDE2D0]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     scope="col"
                     className={`px-4 py-4 text-xs font-extrabold sm:text-sm ${
                       col.featured
-                        ? "bg-[#e7f4ec] text-[#1E8349]"
+                        ? "bg-[#EDE2D0] text-text"
                         : "text-text/80"
                     }`}
                   >
@@ -172,20 +172,20 @@ function ComparisonSection({
               {rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="transition-colors hover:bg-[#fafdfb]"
+                  className="transition-colors hover:bg-card"
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={`px-4 py-4 ${
-                        col.featured ? "bg-[#f2faf5]/70" : "bg-white"
+                        col.featured ? "bg-[#f2faf5]/70" : "bg-card"
                       }`}
                     >
                       <ComparisonCell cell={row[col.key]} />
                     </td>
                   ))}
 
-                  <td className="bg-white px-5 py-4 text-right">
+                  <td className="bg-card px-5 py-4 text-right">
                     <div className="flex items-center justify-end gap-2.5">
                       <span className="text-xs font-bold text-text sm:text-[13px]">
                         {row.criterion}

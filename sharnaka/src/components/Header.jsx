@@ -55,7 +55,7 @@ function Header() {
   const desktopNavLinkClass = ({ isActive }) =>
     isActive
       ? "text-text border-b-2 border-b-primary font-bold text-[13px] pb-1"
-      : "text-muted font-bold text-[13px] hover:text-text transition-colors pb-1";
+      : "text-text font-bold text-[13px] hover:text-text transition-colors pb-1";
 
   const mobileNavLinkClass = ({ isActive }) =>
     isActive
@@ -65,7 +65,7 @@ function Header() {
   return (
     <>
       {/* الشريط العلوي */}
-      <div className="flex justify-center items-center gap-[9px] min-h-[32px] text-[10px] bg-surface text-text px-2 py-1">
+      <div className="flex justify-center items-center gap-[9px] min-h-[32px] text-[10px] bg-surface-alt text-muted px-2 py-1">
         <span>
           <LuCircleDot color="#58d7bb" />
         </span>
@@ -79,7 +79,7 @@ function Header() {
         <span>ضمان النظافة والتعقيم</span>
       </div>
 
-      <header className="relative bg-white dark:bg-surface shadow-sm border-b border-border transition-colors w-full">
+      <header className="relative bg-bg2 dark:bg-surface shadow-sm border-b border-border transition-colors w-full">
         <div
           className="container mx-auto px-4 md:px-6 grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center h-[73px]"
           dir="rtl"
@@ -88,7 +88,7 @@ function Header() {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-[#F7FAF8] flex items-center justify-center shadow-md shrink-0"
+              className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-bg2 flex items-center justify-center shadow-md shrink-0"
             >
               <img
                 src={sharn}
