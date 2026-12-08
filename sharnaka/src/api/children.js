@@ -1,36 +1,26 @@
 
-import axios from "axios";
-import { getToken } from "../utils/token-storage";
+import api from "./axios"; // Adjust this path to your Axios file
 
-const BASE_URL = "https://sharnaqa-production.up.railway.app/api";
-
+// GET all children belonging to the logged-in parent
 export const getChildren = async () => {
-  const token = getToken();
-
-  const response = await axios.get(`${BASE_URL}/children`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },  
-  });
-console.log("Full Axios response:", response);
-  console.log("Response data:", response.data);
-  console.log("Children array:", response.data.data);
-
+  const response = await api.get("/children");
   return response.data;
 };
 
+// POST - Add a child
 export const addChild = async (childData) => {
-  const token = getToken();
+  const response = await api.post("/children", childData);
+  return response.data;
+};
 
-  const response = await axios.post(
-    `${BASE_URL}/children`,
-    childData,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+// PATCH - Update a child
+export const updateChild = async ({ childId, childData }) => {
+  const response = await api.patch(`/children/${childId}`, childData);
+  return response.data;
+};
 
+// DELETE - Delete a child
+export const deleteChild = async (childId) => {
+  const response = await api.delete(`/children/${childId}`);
   return response.data;
 };

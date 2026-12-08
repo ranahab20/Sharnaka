@@ -1,29 +1,51 @@
 import React from "react";
-import { LuCheck, LuChevronLeft } from "react-icons/lu";
+import { LuChevronLeft, LuRuler, LuSlidersHorizontal } from "react-icons/lu";
 
-function ChildCard({ child, onBrowseWardrobe, className = "" }) {
+function calculateAge(birthDate) {
+  if (!birthDate) return "";
+
+  const birth = new Date(birthDate);
+  const today = new Date();
+
+  if (Number.isNaN(birth.getTime()) || birth > today) return "";
+
+  let years = today.getFullYear() - birth.getFullYear();
+  let months = today.getMonth() - birth.getMonth();
+
+  if (today.getDate() < birth.getDate()) {
+    months--;
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  if (years > 0) {
+    return months > 0 ? `${years} سنة و ${months} شهر` : `${years} سنة`;
+  }
+
+  return `${Math.max(0, months)} شهر`;
+}
+
+function ChildCard({
+  child,
+  onBrowseWardrobe,
+  onUpdateMeasurements,
+  className = "",
+}) {
   if (!child) return null;
 
-  const {
-    id,
-    name,
-    ageLabel,
-    currentSizeLabel,
-    avatar,
-    isVerified = false,
-    progressLabel,
-    progressPercent = 0,
-    progressVariant = "green", // "green" | "coral"
-    recommendationText,
-    itemsCountLabel,
-    wardrobeLinkLabel,
-  } = child;
+  const { name, birthDate, height } = child;
 
-  const clampedPercent = Math.max(
-    0,
-    Math.min(100, Number(progressPercent) || 0),
-  );
-  const isCoral = progressVariant === "coral";
+  const ageLabel = calculateAge(birthDate);
+
+  const heightLabel =
+    height !== null && height !== undefined && Number.isFinite(Number(height))
+      ? `${Number(height)} سم`
+      : "غير محدد";
+
+  const initials = name?.charAt(0) || "؟";
 
   return (
     <article
@@ -31,87 +53,55 @@ function ChildCard({ child, onBrowseWardrobe, className = "" }) {
       className={`flex h-full flex-col justify-between rounded-[24px] border border-border/70 bg-white p-5 text-right shadow-2xs transition-all hover:border-[#1E8349]/40 ${className}`}
     >
       <div>
-        {/* Header: Avatar + Name, Age & Current Size Pill */}
-        <div className="mb-4 flex items-start justify-start gap-3.5">
-          <div className="relative shrink-0">
-            <img
-              src={avatar}
-              alt={name}
-              className="h-14 w-14 rounded-full object-cover ring-2 ring-[#eef7f2]"
-            />
-            {isVerified && (
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-0.5 -left-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#1E8349] text-white"
-              >
-                <LuCheck className="h-3 w-3" />
-              </span>
-            )}
+        {/* Avatar + Name + Age */}
+        <div className="mb-4 flex items-start gap-3.5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#eef7f2] text-xl font-bold text-[#1E8349]">
+            {initials}
           </div>
 
           <div className="flex-1 text-right">
             <h3 className="font-title text-base font-bold text-text">{name}</h3>
-            {ageLabel && (
-              <p className="text-xs font-medium text-muted">{ageLabel}</p>
-            )}
-            {currentSizeLabel && (
-              <div className="mt-2">
-                <span className="inline-flex items-center rounded-lg bg-[#eef8f2] px-2.5 py-1 text-[11px] font-bold text-[#1f6b43]">
-                  {currentSizeLabel}
-                </span>
-              </div>
-            )}
+
+            <p className="mt-1 text-xs font-medium text-text">
+              {ageLabel ? `العمر: ${ageLabel}` : "العمر غير محدد"}
+            </p>
           </div>
         </div>
 
-        {/* Growth Indicator & Recommendation Box */}
+        {/* Height */}
         <div className="mb-4 rounded-2xl bg-[#f4f8f6] p-3.5">
-          {progressLabel && (
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-text/90">
-                {progressLabel}
-              </span>
-              <span
-                className={`text-xs font-extrabold ${
-                  isCoral ? "text-[#c85a3a]" : "text-[#1E8349]"
-                }`}
-              >
-                {clampedPercent}% من المدة
-              </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <LuRuler className="h-4 w-4 text-[#1E8349]" />
+              <span className="text-xs font-bold text-text">الطول الحالي</span>
             </div>
-          )}
 
-          <div className="mb-2.5 h-2 w-full overflow-hidden rounded-full bg-[#e3ece7]">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                isCoral ? "bg-[#df6d4a]" : "bg-[#1E8349]"
-              }`}
-              style={{ width: `${clampedPercent}%` }}
-            />
+            <span className="text-sm font-extrabold text-[#1E8349]">
+              {heightLabel}
+            </span>
           </div>
-
-          {recommendationText && (
-            <p className="text-[11px] leading-relaxed font-medium text-muted">
-              {recommendationText}
-            </p>
-          )}
         </div>
       </div>
 
-      {/* Footer: Browse Wardrobe Link + Current Items Count */}
-      <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3 text-xs">
+      {/* Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3 text-xs">
         <button
           type="button"
           onClick={() => onBrowseWardrobe?.(child)}
           className="inline-flex cursor-pointer items-center gap-1 font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
         >
-          <span>{wardrobeLinkLabel || `تصفح خزانة ${name}`}</span>
-          <LuChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>تصفح خزانة {name}</span>
+          <LuChevronLeft className="h-3.5 w-3.5" />
         </button>
 
-        {itemsCountLabel && (
-          <span className="font-semibold text-muted">{itemsCountLabel}</span>
-        )}
+        <button
+          type="button"
+          onClick={onUpdateMeasurements}
+          className="inline-flex cursor-pointer items-center gap-1.5 font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
+        >
+          <LuSlidersHorizontal className="h-3.5 w-3.5" />
+          <span>تحديث القياسات</span>
+        </button>
       </div>
     </article>
   );

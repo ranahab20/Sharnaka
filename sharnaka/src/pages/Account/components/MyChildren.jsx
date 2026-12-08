@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LuPlus, LuSlidersHorizontal } from "react-icons/lu";
+import { LuPlus } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import ChildCard from "./ChildCard";
 import ChangeSizeModel from "../../../components/ChangeSizeModel";
@@ -14,18 +14,27 @@ function MyChildren({
   onBrowseWardrobe,
   className = "",
 }) {
-  const [isChangeSizeOpen, setIsChangeSizeOpen] = useState(false);
-
-  const firstChild = childrenProfiles[0];
+  const [selectedChild, setSelectedChild] = useState(null);
 
   const handleSaveMeasurements = async (updatedMeasurements) => {
-    if (!firstChild || !onUpdateMeasurements) return;
+    if (!selectedChild || !onUpdateMeasurements) return;
+
+    const height = Number(updatedMeasurements.heightCm);
+
+    if (!Number.isFinite(height) || height < 0) {
+      throw new Error("يرجى إدخال طول صحيح.");
+    }
 
     try {
-      await onUpdateMeasurements(firstChild.id, updatedMeasurements);
-      setIsChangeSizeOpen(false);
+      await onUpdateMeasurements(selectedChild.id, {
+        ...updatedMeasurements,
+        heightCm: height,
+      });
+
+      setSelectedChild(null);
     } catch (err) {
       console.error("Failed to update measurements:", err);
+      throw err;
     }
   };
 
@@ -36,27 +45,16 @@ function MyChildren({
       className={`text-right ${className}`}
     >
       {/* Section Header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="h-6 w-1 rounded-full bg-[#1E8349]"
-          />
-          <SectionHeading
-            title="ملفات أطفالي ومتتبع النمو الدوري"
-            align="right"
-          />
-        </div>
+      <div className="mb-5 flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="h-6 w-1 rounded-full bg-[#1E8349]"
+        />
 
-        <button
-          type="button"
-          disabled={!firstChild}
-          onClick={() => setIsChangeSizeOpen(true)}
-          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E8349] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <LuSlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>تحديث القياسات والأطوال</span>
-        </button>
+        <SectionHeading
+          title="ملفات أطفالي ومتتبع النمو الدوري"
+          align="right"
+        />
       </div>
 
       {/* Children Cards */}
@@ -80,39 +78,55 @@ function MyChildren({
               key={child.id}
               child={child}
               onBrowseWardrobe={onBrowseWardrobe}
+              onUpdateMeasurements={() => setSelectedChild(child)}
             />
           ))
         )}
 
         {/* Add New Child Card */}
-        <button
-          type="button"
-          onClick={onAddChild}
-          className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-[#c7ddd1] bg-[#f4f8f6] p-6 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef7f2]"
-        >
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
-            <LuPlus className="h-5 w-5" aria-hidden="true" />
-          </span>
+        {!isLoading && !isError && (
+          <button
+            type="button"
+            onClick={onAddChild}
+            className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-[#c7ddd1] bg-[#f4f8f6] p-6 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef7f2]"
+          >
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
+              <LuPlus className="h-5 w-5" aria-hidden="true" />
+            </span>
 
-          <h3 className="font-title mb-1.5 text-base font-bold text-text">
-            إضافة طفل جديد
-          </h3>
+            <h3 className="font-title mb-1.5 text-base font-bold text-text">
+              إضافة طفل جديد
+            </h3>
 
-          <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-muted">
-            سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
-          </p>
+            <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-muted">
+              سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
+            </p>
 
-          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
-            إضافة ملف نمو +
-          </span>
-        </button>
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
+              إضافة ملف نمو +
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Change Size Modal */}
-      {isChangeSizeOpen && firstChild && (
+      {selectedChild && (
         <ChangeSizeModel
-          childName={firstChild.name}
-          onClose={() => setIsChangeSizeOpen(false)}
+          key={selectedChild.id}
+          childName={selectedChild.name}
+          previousMeasurements={{
+            heightCm: Number(selectedChild.height ?? 0),
+            weightKg: 12.8,
+            shoeSizeEu: "23",
+          }}
+          initialValues={{
+            heightCm: Number(selectedChild.height ?? 0),
+            weightKg: 13.1,
+            shoeSizeEu: "23",
+            measuredDate: new Date().toISOString().slice(0, 10),
+            selectedNotes: [],
+          }}
+          onClose={() => setSelectedChild(null)}
           onSaveMeasurements={handleSaveMeasurements}
         />
       )}

@@ -91,7 +91,7 @@ function ProductCard2({
         {/* Brand, Age Group & Title Link */}
         <Link to={detailsPath} className="block">
           <div className="mb-1 flex items-center justify-between gap-2 px-3.5 text-[11px] font-semibold">
-            <span className="truncate text-muted">{brand}</span>
+            <span className="truncate text-text">{brand}</span>
             {ageGroup && (
               <span className="shrink-0 font-bold text-text/75">
                 {ageGroup}
@@ -113,7 +113,7 @@ function ProductCard2({
               <span className="font-title text-base font-bold text-text">
                 {price}
               </span>
-              <span className="text-[11px] font-bold text-muted">
+              <span className="text-[11px] font-bold text-text">
                 {currency}
               </span>
             </div>
@@ -126,7 +126,7 @@ function ProductCard2({
           </div>
 
           {oldPrice && (
-            <p className="mt-0.5 text-[11px] font-medium text-muted line-through">
+            <p className="mt-0.5 text-[11px] font-medium text-text line-through">
               {oldPrice} {currency}
             </p>
           )}

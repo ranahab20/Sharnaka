@@ -16,8 +16,18 @@ import {
 import Button from "../../../components/Button";
 
 const DEFAULT_CHILDREN_OPTIONS = [
-  { id: "child-zain", name: "زين", ageShort: "3 سنوات", defaultSize: "2 - 3 سنوات" },
-  { id: "child-kareem", name: "كريم", ageShort: "9 أشهر", defaultSize: "6 - 9 أشهر" },
+  {
+    id: "child-zain",
+    name: "زين",
+    ageShort: "3 سنوات",
+    defaultSize: "2 - 3 سنوات",
+  },
+  {
+    id: "child-kareem",
+    name: "كريم",
+    ageShort: "9 أشهر",
+    defaultSize: "6 - 9 أشهر",
+  },
 ];
 
 const ITEM_TYPES = [
@@ -188,14 +198,16 @@ function ItemDetails({
       return;
     }
 
+    const description = [
+      `نوع القطعة: ${ITEM_TYPES.find((item) => item.id === itemType)?.label}`,
+      `الماركة: ${brand.trim()}`,
+      `المقاس: ${sizeOrAge.trim()}`,
+      `الحالة: ${ITEM_CONDITIONS.find((item) => item.id === condition)?.title}`,
+      `طريقة استلام الرصيد: ${payoutMethod === "WALLET" ? "المحفظة" : "نقداً"}`,
+    ].join(" | ");
+
     onSubmitSellRequest?.({
-      childId: manualEntry ? null : selectedChildId,
-      itemType,
-      brand: brand.trim(),
-      sizeOrAge: sizeOrAge.trim(),
-      condition,
-      photos,
-      payoutMethod,
+      description,
     });
   };
 

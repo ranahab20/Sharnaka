@@ -5,7 +5,6 @@ import Home from "./pages/Home/Home";
 import ProductsPage from "./pages/Products/ProductsPage";
 import LoginPage from "./pages/Auth/Login";
 import RegisterPage from "./pages/Auth/Register";
-import ProductDetails from "./pages/ProductDetails/ProductDetails";
 import Subsicriptions from "./pages/SubsiciptionsPage/Subsicriptions";
 import CompleteSub from "./pages/CompleteSub/CompleteSub";
 import ConfirmSub from "./pages/ConfirmSub/ConfirmSub";
@@ -14,6 +13,7 @@ import AddChild from "./pages/AddChild/AddChild";
 import Cart from "./pages/Cart/Cart";
 import CompletePurchase from "./pages/CompletePurchase/CompletePurchase";
 import Sell from "./pages/Sell/Sell";
+import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
 
 function App() {
   return (
@@ -24,15 +24,15 @@ function App() {
           <Route element={<ProductsPage />} path="products" />
           <Route element={<LoginPage />} path="login" />
           <Route element={<RegisterPage />} path="register" />
-          <Route element={<ProductDetails />} path="productdetails" />
-          <Route element={<Subsicriptions/>} path="sub" />
-          <Route element={<CompleteSub/>} path="completesub"/>
-          <Route element={<ConfirmSub/>} path="confirmsub"/>
-          <Route element={<Account/>} path="account"/>
-          <Route element={<AddChild/>} path="addchild"/>
-          <Route element={<Cart/>} path="cart"/>
-          <Route element={<CompletePurchase/>} path="completepur"/>
-          <Route element={<Sell/>} path="sell"/>
+          <Route element={<ProductDetailsPage />} path="productdetails/:id" />
+          <Route element={<Subsicriptions />} path="sub" />
+          <Route element={<CompleteSub />} path="completesub" />
+          <Route element={<ConfirmSub />} path="confirmsub" />
+          <Route element={<Account />} path="account" />
+          <Route element={<AddChild />} path="addchild" />
+          <Route element={<Cart />} path="cart" />
+          <Route element={<CompletePurchase />} path="completepur" />
+          <Route element={<Sell />} path="sell" />
         </Route>
       </Routes>
     </>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   LuCheck,
   LuPlus,
@@ -17,25 +17,27 @@ import {
 } from "react-icons/lu";
 import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useChildren } from "../../hooks/use-children";
 
-const INITIAL_CHILDREN = [
-  {
-    id: "child-yara",
-    name: "يارا",
-    ageLabel: "6 أشهر",
-    sizeLabel: "مقاس 68-74 سم",
-    genderLabel: "إناث",
-    avatar: "https://placehold.co/96x96/f3e8e2/5c463c?text=Y",
-  },
-  {
-    id: "child-zain",
-    name: "زين",
-    ageLabel: "سنتان و3 أشهر",
-    sizeLabel: "مقاس 92-98 سم",
-    genderLabel: "ذكور",
-    avatar: "https://placehold.co/96x96/e6efe9/234b36?text=Z",
-  },
-];
+// const INITIAL_CHILDREN = [
+//   {
+//     id: "child-yara",
+//     name: "يارا",
+//     ageLabel: "6 أشهر",
+//     sizeLabel: "مقاس 68-74 سم",
+//     genderLabel: "إناث",
+//     avatar: "https://placehold.co/96x96/f3e8e2/5c463c?text=Y",
+//   },
+//   {
+//     id: "child-zain",
+//     name: "زين",
+//     ageLabel: "سنتان و3 أشهر",
+//     sizeLabel: "مقاس 92-98 سم",
+//     genderLabel: "ذكور",
+//     avatar: "https://placehold.co/96x96/e6efe9/234b36?text=Z",
+//   },
+// ];
 
 const SUBSCRIPTION_CONFIG = {
   planTitle: "باقة المستكشف الصغير",
@@ -110,10 +112,87 @@ function PaymentMethodIcon({ type }) {
   }
 }
 
+const calculateAge = (birthDate) => {
+  if (!birthDate) return "العمر غير محدد";
+
+  const birth = new Date(birthDate);
+  const today = new Date();
+
+  if (Number.isNaN(birth.getTime())) {
+    return "العمر غير محدد";
+  }
+
+  let months =
+    (today.getFullYear() - birth.getFullYear()) * 12 +
+    today.getMonth() -
+    birth.getMonth();
+
+  if (today.getDate() < birth.getDate()) {
+    months--;
+  }
+
+  if (months < 0) return "العمر غير محدد";
+
+  const years = Math.floor(months / 12);
+  const remainingMonths = months % 12;
+
+  if (years === 0) {
+    return `${remainingMonths} أشهر`;
+  }
+
+  if (remainingMonths === 0) {
+    return `${years} سنوات`;
+  }
+
+  return `${years} سنوات و ${remainingMonths} أشهر`;
+};
+
 function CompleteSub() {
+  // const [step, setStep] = useState(2);
+  // const [children, setChildren] = useState(INITIAL_CHILDREN);
+  // const [selectedChildId, setSelectedChildId] = useState("child-zain");
+
   const [step, setStep] = useState(2);
-  const [children, setChildren] = useState(INITIAL_CHILDREN);
-  const [selectedChildId, setSelectedChildId] = useState("child-zain");
+  const [selectedChildId, setSelectedChildId] = useState("");
+
+  const { data: childrenResponse, isLoading, isError, error } = useChildren();
+
+  const children = useMemo(() => {
+    const data = childrenResponse?.data;
+
+    if (!Array.isArray(data)) return [];
+
+    return data.map((child) => ({
+      ...child,
+      ageLabel: calculateAge(child.birthDate),
+      sizeLabel: child.height
+        ? `الطول ${child.height} سم`
+        : "لم يتم تحديد الطول",
+      genderLabel:
+        child.gender === "female"
+          ? "إناث"
+          : child.gender === "male"
+            ? "ذكور"
+            : "",
+    }));
+  }, [childrenResponse]);
+
+  // Automatically select the first child
+  useEffect(() => {
+    if (children.length === 0) {
+      setSelectedChildId("");
+      return;
+    }
+
+    const selectedExists = children.some(
+      (child) => String(child.id) === String(selectedChildId),
+    );
+
+    if (!selectedExists) {
+      setSelectedChildId(children[0].id);
+    }
+  }, [children, selectedChildId]);
+
   const [selectedCycleId, setSelectedCycleId] = useState("monthly");
   const [address, setAddress] = useState({
     governorate: "",
@@ -159,11 +238,17 @@ function CompleteSub() {
 
   const handleConfirmSubscription = () => {
     const selectedChild =
-      children.find((child) => child.id === selectedChildId) || null;
+      children.find((child) => String(child.id) === String(selectedChildId)) ||
+      null;
+
+    if (!selectedChild) {
+      alert("يرجى اختيار الطفل المستفيد.");
+      return;
+    }
 
     const subscriptionSummary = {
       selectedChild,
-      selectedChildId,
+      selectedChildId: selectedChild.id,
       planTitle: SUBSCRIPTION_CONFIG.planTitle,
       planSubtitle: SUBSCRIPTION_CONFIG.planSubtitle,
       cycle: selectedCycle,
@@ -215,9 +300,7 @@ function CompleteSub() {
             <div className="flex items-center gap-2.5">
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                  step === 2
-                    ? "bg-primary text-white"
-                    : "bg-[#e6f4ec] primary"
+                  step === 2 ? "bg-primary text-white" : "bg-[#e6f4ec] primary"
                 }`}
               >
                 2
@@ -240,7 +323,7 @@ function CompleteSub() {
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   step === 3
                     ? "bg-primary text-white"
-                    : "border border-border bg-primary text-muted"
+                    : "border border-border bg-primary text-text"
                 }`}
               >
                 3
@@ -268,7 +351,7 @@ function CompleteSub() {
                     <h2 className="font-title text-base font-bold text-text sm:text-lg">
                       اختيار الطفل المستفيد
                     </h2>
-                    <p className="text-xs font-medium text-muted">
+                    <p className="text-xs font-medium text-text">
                       اختر الطفل لتخصيص المقاسات والألوان الموسمية المناسبة له
                     </p>
                   </div>
@@ -285,68 +368,99 @@ function CompleteSub() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {children.map((child) => {
-                  const isSelected = child.id === selectedChildId;
-                  const isFemale = child.genderLabel === "إناث";
+                {isLoading ? (
+                  <p className="col-span-2 py-6 text-center text-sm text-text">
+                    جاري تحميل الأطفال...
+                  </p>
+                ) : isError ? (
+                  <div className="col-span-2 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+                    {error?.response?.data?.message ||
+                      "حدث خطأ أثناء تحميل بيانات الأطفال."}
+                  </div>
+                ) : children.length === 0 ? (
+                  <div className="col-span-2 rounded-xl bg-card p-5 text-center">
+                    <p className="mb-3 text-sm font-bold text-text">
+                      لا يوجد أطفال مسجلون في حسابك.
+                    </p>
+                    <p className="text-xs text-text/70">
+                      أضيفي طفلاً جديداً للمتابعة.
+                    </p>
+                  </div>
+                ) : (
+                  children.map((child) => {
+                    const isSelected =
+                      String(child.id) === String(selectedChildId);
 
-                  return (
-                    <button
-                      key={child.id}
-                      type="button"
-                      onClick={() => setSelectedChildId(child.id)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
-                        isSelected
-                          ? "border-[#EDE2D0] bg-card ring-1 "
-                          : "border-border/80 bg-white hover:border-[#1E8349]/40"
-                      }`}
-                    >
-                      {/* Selection Indicator */}
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                    const isFemale = child.genderLabel === "إناث";
+
+                    return (
+                      <button
+                        key={child.id}
+                        type="button"
+                        onClick={() => setSelectedChildId(child.id)}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
                           isSelected
-                            ? "border-[#1E8349] bg-primary text-text"
-                            : "border-border bg-white"
+                            ? "border-[#1E8349] bg-card ring-1 ring-[#1E8349]"
+                            : "border-border/80 bg-white hover:border-[#1E8349]/40"
                         }`}
                       >
-                        {isSelected && (
-                          <LuCheck className="h-3 w-3" aria-hidden="true" />
-                        )}
-                      </span>
+                        {/* Selection Indicator */}
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            isSelected
+                              ? "border-[#1E8349] bg-primary text-white"
+                              : "border-border bg-white"
+                          }`}
+                        >
+                          {isSelected && <LuCheck className="h-3 w-3" />}
+                        </span>
 
-                      {/* Child Info + Avatar */}
-                      <div className="flex flex-1 items-center justify-end gap-3">
-                        <div>
-                          <p className="text-sm font-extrabold text-text">
-                            {child.name}
-                          </p>
-                          <p className="text-[11px] font-medium text-text">
-                            {child.ageLabel}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                isFemale
-                                  ? "bg-[#fdecea] text-[#c45b4b]"
-                                  : "bg-[#e7f3ec] text-[#266444]"
-                              }`}
-                            >
-                              {child.genderLabel}
-                            </span>
-                            <span className="rounded-full bg-[#f3f5f4] px-2.5 py-0.5 text-[10px] font-bold text-text/80">
-                              {child.sizeLabel}
-                            </span>
+                        {/* Child Information */}
+                        <div className="flex flex-1 items-center justify-end gap-3">
+                          <div>
+                            <p className="text-sm font-extrabold text-text">
+                              {child.name}
+                            </p>
+
+                            <p className="text-[11px] font-medium text-text">
+                              {child.ageLabel}
+                            </p>
+
+                            <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
+                              {child.genderLabel && (
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                    isFemale
+                                      ? "bg-[#fdecea] text-[#c45b4b]"
+                                      : "bg-[#e7f3ec] text-[#266444]"
+                                  }`}
+                                >
+                                  {child.genderLabel}
+                                </span>
+                              )}
+
+                              <span className="rounded-full bg-[#f3f5f4] px-2.5 py-0.5 text-[10px] font-bold text-text/80">
+                                {child.sizeLabel}
+                              </span>
+                            </div>
                           </div>
-                        </div>
 
-                        <img
-                          src={child.avatar}
-                          alt={child.name}
-                          className="h-12 w-12 shrink-0 rounded-full object-cover"
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
+                          {child.avatar ? (
+                            <img
+                              src={child.avatar}
+                              alt={child.name}
+                              className="h-12 w-12 shrink-0 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-lg font-extrabold text-[#1E8349]">
+                              {child.name?.charAt(0)}
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
 

@@ -101,7 +101,7 @@ function RegisterPage({
   return (
     <div
       dir="ltr"
-      className="grid min-h-screen w-full grid-cols-1 bg-white text-text lg:grid-cols-12"
+      className="grid min-h-screen w-full grid-cols-1 bg-bg2 text-text lg:grid-cols-12"
     >
       {/* Right Column in RTL: Registration Form */}
       <section className="flex flex-col justify-center px-5 py-8 sm:px-10 lg:col-span-6 xl:px-16">
@@ -111,7 +111,7 @@ function RegisterPage({
             <h1 className="font-title mb-1 text-2xl font-bold text-text">
               إنشاء حساب جديد
             </h1>
-            <p className="text-xs font-medium text-muted">
+            <p className="text-xs font-medium text-text">
               انضمي إلينا اليوم وابدئي رحلة الاستدامة لملابس أطفالك
             </p>
           </div>
@@ -121,7 +121,7 @@ function RegisterPage({
             <button
               type="button"
               onClick={() => onOAuthRegister?.("google")}
-              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-white px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
+              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-bg px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
             >
               <FcGoogle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>جوجل</span>
@@ -130,7 +130,7 @@ function RegisterPage({
             <button
               type="button"
               onClick={() => onOAuthRegister?.("apple")}
-              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-white px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
+              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-bg px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
             >
               <FaApple
                 className="h-4 w-4 shrink-0 text-text"
@@ -143,7 +143,7 @@ function RegisterPage({
           {/* Divider */}
           <div className="relative my-4 flex items-center justify-center">
             <span className="w-full border-t border-border/80" />
-            <span className="bg-white px-3 text-[11px] font-medium whitespace-nowrap text-muted">
+            <span className="bg-bg px-3 text-[11px] font-medium whitespace-nowrap text-primary">
               أو التسجيل بالبريد الإلكتروني
             </span>
             <span className="w-full border-t border-border/80" />
@@ -175,10 +175,10 @@ function RegisterPage({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="سارة المحمود"
-                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-right text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-right text-xs font-medium text-text placeholder:text-primary/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                 />
                 <FiUser
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-primary"
                   aria-hidden="true"
                 />
               </div>
@@ -200,7 +200,7 @@ function RegisterPage({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0933456789"
-                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-primary/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                 />
                
               </div>
@@ -222,10 +222,10 @@ function RegisterPage({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="sarah.mahmoud@example.com"
-                  className="h-10 w-full rounded-xl border border-[#1E8349] bg-white pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#1E8349] bg-white pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-primary/60 focus:border-[#1E8349] focus:outline-none"
                 />
                 <FiMail
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-primary"
                   aria-hidden="true"
                 />
               </div>
@@ -247,7 +247,7 @@ function RegisterPage({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password123!"
-                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-primary/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                 />
                 <button
                   type="button"
@@ -255,7 +255,7 @@ function RegisterPage({
                   aria-label={
                     showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
                   }
-                  className="absolute top-1/2 left-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center text-muted hover:text-text"
+                  className="absolute top-1/2 left-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center text-primary hover:text-text"
                 >
                   {showPassword ? (
                     <FiEyeOff className="h-4 w-4" aria-hidden="true" />
@@ -280,7 +280,7 @@ function RegisterPage({
                   ))}
                 </div>
                 {passwordStrength.label && (
-                  <p className="mt-1 text-[10px] font-bold text-muted">
+                  <p className="mt-1 text-[10px] font-bold text-primary">
                     {passwordStrength.label}
                   </p>
                 )}
@@ -303,7 +303,7 @@ function RegisterPage({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Password123!"
-                  className={`h-10 w-full rounded-xl border bg-white pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-muted/60 focus:outline-none ${
+                  className={`h-10 w-full rounded-xl border bg-white pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-primary/60 focus:outline-none ${
                     passwordsMismatch
                       ? "border-[#c25934]"
                       : "border-border/90 bg-[#f8faf9] focus:border-[#1E8349]"
@@ -336,7 +336,7 @@ function RegisterPage({
               type="submit"
               disabled={isPending}
               radius="rounded-xl"
-              className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-[#1E8349] text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-primary text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-60"
             >
               <span>
                 {isPending ? "جاري إنشاء الحساب..." : "إنشاء الحساب ←"}
@@ -345,12 +345,12 @@ function RegisterPage({
           </form>
 
           {/* Login Link */}
-          <p className="mt-4 text-center text-xs font-medium text-muted">
+          <p className="mt-4 text-center text-xs font-medium text-primary">
             لديك حساب؟{" "}
             <button
               type="button"
               onClick={() => onLoginClick?.()}
-              className="cursor-pointer font-extrabold text-[#1E8349] hover:underline"
+              className="cursor-pointer font-extrabold text-primary hover:underline"
             >
               تسجيل الدخول
             </button>
@@ -359,7 +359,7 @@ function RegisterPage({
       </section>
 
       {/* Left Column in RTL: Brand Panel (#0F3B25 + #BFEECD33 Blur 128px) */}
-      <aside className="relative my-3.5 flex flex-col justify-between overflow-hidden rounded-3xl bg-[#0F3B25] p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
+      <aside className="relative my-3.5 flex flex-col justify-between overflow-hidden rounded-3xl bg-primary p-6 text-white sm:p-8 lg:col-span-6 lg:p-10">
         {/* Ambient Glow Layer */}
         <div
           aria-hidden="true"
@@ -373,10 +373,10 @@ function RegisterPage({
         {/* Top Brand Header (PNG Logo from assets) */}
         <header className="relative z-10 flex items-center justify-end gap-3 text-right">
           <div>
-            <p className="font-title text-lg leading-tight font-bold text-[#97F7B1]">
+            <p className="font-title text-lg leading-tight font-bold text-card">
               شرنقة
             </p>
-            <p className="text-[11px] font-medium text-white/75">
+            <p className="text-[11px] font-medium text-card/75">
               ملابس أطفال دائرية ومستدامة
             </p>
           </div>
@@ -393,7 +393,7 @@ function RegisterPage({
         <img
           src={motherChildImg}
           alt="أم وطفلها في منصة شرنقة"
-          className="aspect-[16/10] w-full object-cover object-top"
+          className="aspect-[16/8] w-full object-cover object-top"
         />
 
         {/* Footer */}

@@ -144,7 +144,7 @@ function WelcomeSec({
                   type="button"
                   onClick={() => onUseInStore?.(wallet)}
                   radius="rounded-xl"
-                  className="flex h-10 flex-1 items-center justify-center gap-2 !border-transparent !bg-[#1E8349] px-4 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
+                  className="flex h-10 flex-1 items-center justify-center gap-2 !border-transparent !bg-primary px-4 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
                 >
                   <LuShoppingBag
                     className="h-4 w-4 shrink-0"

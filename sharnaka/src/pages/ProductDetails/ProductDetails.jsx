@@ -155,7 +155,7 @@ function ProductDetails({
               {title}
             </h1>
             {description && (
-              <p className="max-w-2xl text-xs leading-relaxed font-medium text-muted sm:text-sm">
+              <p className="max-w-2xl text-xs leading-relaxed font-medium text-text sm:text-sm">
                 {description}
               </p>
             )}
@@ -179,19 +179,19 @@ function ProductDetails({
                   <span className="font-title text-2xl font-bold text-text sm:text-[28px]">
                     {formattedPrice}
                   </span>
-                  <span className="text-xs font-extrabold text-muted">
+                  <span className="text-xs font-extrabold text-text">
                     {currency}
                   </span>
                 </div>
 
                 {formattedOldPrice && (
-                  <p className="mt-0.5 text-xs font-medium text-muted line-through">
+                  <p className="mt-0.5 text-xs font-medium text-text line-through">
                     {formattedOldPrice} {currency}
                   </p>
                 )}
 
                 {taxNote && (
-                  <p className="mt-1.5 text-[11px] font-medium text-muted">
+                  <p className="mt-1.5 text-[11px] font-medium text-text">
                     {taxNote}
                   </p>
                 )}
@@ -235,7 +235,7 @@ function ProductDetails({
               <button
                 type="button"
                 onClick={handleOpenGuideTab}
-                className="mt-3 inline-flex cursor-pointer items-center justify-center gap-1.5 text-[11px] font-bold text-muted transition-colors hover:text-text"
+                className="mt-3 inline-flex cursor-pointer items-center justify-center gap-1.5 text-[11px] font-bold text-text transition-colors hover:text-text"
               >
                 <LuRuler className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>جدول القياسات الدقيقة</span>
@@ -287,7 +287,7 @@ function ProductDetails({
                 <p className="text-[11px] font-extrabold text-text">
                   توصيل سريع
                 </p>
-                <p className="text-[10px] font-medium text-muted">
+                <p className="text-[10px] font-medium text-text">
                   لجميع المحافظات
                 </p>
               </div>
@@ -302,7 +302,7 @@ function ProductDetails({
                 <p className="text-[11px] font-extrabold text-text">
                   تعقيم بالبخار
                 </p>
-                <p className="text-[10px] font-medium text-muted">
+                <p className="text-[10px] font-medium text-text">
                   خالي من المواد الكيميائية
                 </p>
               </div>
@@ -317,7 +317,7 @@ function ProductDetails({
                 <p className="text-[11px] font-extrabold text-text">
                   إرجاع مرن
                 </p>
-                <p className="text-[10px] font-medium text-muted">
+                <p className="text-[10px] font-medium text-text">
                   خلال 7 أيام من الاستلام
                 </p>
               </div>
@@ -403,7 +403,7 @@ function ProductDetails({
                 className={`cursor-pointer rounded-full px-5 py-2.5 text-xs font-extrabold transition-all sm:text-sm ${
                   isActive
                     ? "bg-[#1E8349] text-white shadow-2xs"
-                    : "border border-border/80 bg-white text-muted hover:border-[#1E8349]/40 hover:text-text"
+                    : "border border-border/80 bg-white text-text hover:border-[#1E8349]/40 hover:text-text"
                 }`}
               >
                 {tab.label}
@@ -445,7 +445,7 @@ function ProductDetails({
                   {detailsTitle}
                 </h2>
 
-                <p className="text-xs leading-loose font-medium text-muted sm:text-sm">
+                <p className="text-xs leading-loose font-medium text-text sm:text-sm">
                   {detailsBody}
                 </p>
 
@@ -473,7 +473,7 @@ function ProductDetails({
                 </h2>
                 <LuShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
               </div>
-              <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
+              <p className="text-xs leading-relaxed font-medium text-text sm:text-sm">
                 {inspectionReport.summary}
               </p>
               <ul className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
@@ -512,7 +512,7 @@ function ProductDetails({
                     key={row.label}
                     className="rounded-2xl border border-border/70 bg-[#f8fbf9] p-4"
                   >
-                    <p className="text-xs font-medium text-muted">
+                    <p className="text-xs font-medium text-text">
                       {row.label}
                     </p>
                     <p className="mt-1 text-sm font-extrabold text-text">
@@ -532,7 +532,7 @@ function ProductDetails({
                 </h2>
                 <LuRefreshCw className="h-5 w-5 shrink-0" aria-hidden="true" />
               </div>
-              <p className="text-xs leading-relaxed font-medium text-muted sm:text-sm">
+              <p className="text-xs leading-relaxed font-medium text-text sm:text-sm">
                 {returnPolicy.summary}
               </p>
               <ul className="space-y-2 pt-1">

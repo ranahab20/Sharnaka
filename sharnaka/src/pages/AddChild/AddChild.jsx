@@ -137,13 +137,9 @@ function AddChild({
     const childData = {
       name: childName.trim(),
       birthDate,
-      gender,
-      sensitiveSkin,
       height: Number(heightCm),
-      weight: Number(weightKg),
-      shoeSize,
-      preferredStyles: selectedStyles,
-    };
+      stylePrefs: selectedStyles,
+    };  
 
     console.log("Sending child data:", childData);
 

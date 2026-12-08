@@ -1,157 +1,73 @@
-import React, { useState } from "react";
+
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LuCircleCheck,
-  LuBaby,
-  LuFootprints,
   LuSparkles,
 } from "react-icons/lu";
+
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
+
 import busIcon from "../../../assets/bus.png";
 import icon4Svg from "../../../assets/icon4.svg";
 import replaceIcon from "../../../assets/replace.png";
 import fileIcon from "../../../assets/file.png";
 
-const BILLING_CYCLES = [
-  {
-    id: "monthly",
-    label: "شهري (مرن)",
-    badge: null,
-  },
-  {
-    id: "quarterly",
-    label: "فصلي (3 أشهر)",
-    badge: "خصم 15% + قطعة هدية",
-  },
-  {
-    id: "annual_newborn",
-    label: "سنوي للمواليد",
-    badge: "توفير 25%",
-  },
-];
+import { useSubscriptionPlans } from "../../../hooks/use-subscription";
 
 const TRUST_STRIP_ITEMS = [
   {
     id: "shipping",
     text: "شحن واسترجاع مجاني 100%",
     iconSrc: busIcon,
-    isSvg: false,
   },
   {
     id: "sterilization",
     text: "تعقيم هيبوالرجينيك 7 مراحل",
     iconSrc: icon4Svg,
-    isSvg: true,
   },
   {
     id: "swap",
     text: "استبدال مقاس فوري بضغطة زر",
     iconSrc: replaceIcon,
-    isSvg: false,
   },
   {
     id: "insurance",
     text: "تأمين كامل للبقع العادية",
     iconSrc: fileIcon,
-    isSvg: false,
   },
 ];
-
-const DEFAULT_PLANS = [
-  {
-    id: "newborn",
-    ageBadge: "من عمر 0 إلى 12 شهر",
-    title: "باقة المواليد الجدد",
-    subtitle: "للنمو السريع والتغيير المستمر خلال العام الأول الحساس.",
-    priceByCycle: {
-      monthly: 140000,
-      quarterly: 119000,
-      annual_newborn: 105000,
-    },
-    unitLabel: "ل.س / شهرياً",
-    ctaLabel: "اختيار باقة المواليد",
-    featured: false,
-    iconType: "baby",
-    features: [
-      "8 قطع قطنية عضوية في كل شحنة",
-      "تبديل مقاس مجاني مرتين بالموسم",
-      "تعقيم طبي لطيف على بشرة الرضيع",
-      "تأمين البقع العادية مشمول بالكامل",
-    ],
-  },
-  {
-    id: "explorer",
-    topRibbon: "الأكثر طلباً",
-    ageBadge: "من 1 إلى 4 سنوات",
-    title: "باقة المستكشف الصغير",
-    subtitle: "مثالية لمرحلة المشي واللعب والاستكشاف النشط والحركة الدائمة.",
-    priceByCycle: {
-      monthly: 195000,
-      quarterly: 165000,
-      annual_newborn: 146000,
-    },
-    unitLabel: "ل.س / شهرياً",
-    ctaLabel: "ابدأي اشتراك المستكشف",
-    featured: true,
-    iconType: "explorer",
-    features: [
-      "12 قطعة متنوعة ومريحة للألعاب اليومية",
-      "تبديل مقاسات فوري غير محدود",
-      "توصيل واسترجاع مجاني من الباب",
-      "خصم 20% دائم على متجر المستعمل",
-    ],
-  },
-  {
-    id: "complete_elegance",
-    ageBadge: "من 5 إلى 8 سنوات",
-    title: "باقة الأناقة الكاملة",
-    subtitle:
-      "إطلالات متكاملة ومريحة للمدرسة والمناسبات الخاصة والنشاط اليومي.",
-    priceByCycle: {
-      monthly: 240000,
-      quarterly: 204000,
-      annual_newborn: 180000,
-    },
-    unitLabel: "ل.س / شهرياً",
-    ctaLabel: "اختيار باقة الأناقة",
-    featured: false,
-    iconType: "elegance",
-    features: [
-      "15 قطعة متكاملة مع إكسسوارات موسمية",
-      "تشمل قطعة مناسبة فاخرة شهرياً",
-      "أولوية الحجز لأزياء العيد والاحتفالات",
-      "إمكانية الاحتفاظ بأي قطعة بسعر رمزي",
-    ],
-  },
-];
-
-function PlanBadgeIcon({ type, featured }) {
-  const iconClass = featured ? "h-4 w-4 text-white" : "h-4 w-4 text-[#1E8349]";
-  if (type === "baby")
-    return <LuBaby className={iconClass} aria-hidden="true" />;
-  if (type === "explorer")
-    return <LuFootprints className={iconClass} aria-hidden="true" />;
-  return <LuSparkles className={iconClass} aria-hidden="true" />;
-}
 
 function SubscriptionsSection({
-  plans = DEFAULT_PLANS,
   onSelectPlan,
   className = "",
 }) {
-  const [selectedCycle, setSelectedCycle] = useState("quarterly");
   const navigate = useNavigate();
 
-  const handleChoosePlan = (plan, rawPrice) => {
+  const {
+    data: plansResponse,
+    isLoading,
+    isError,
+    error,
+  } = useSubscriptionPlans();
+
+  // The API returns { success, message, data: [...] }
+  const plans = plansResponse?.data ?? [];
+
+  const handleChoosePlan = (plan) => {
     const selectionPayload = {
       plan,
-      billingCycle: selectedCycle,
-      price: rawPrice,
+      planId: plan.id,
+      billingCycle: "monthly",
+      price: Number(plan.monthlyPrice),
     };
 
     onSelectPlan?.(selectionPayload);
-    navigate("/completesub", { state: selectionPayload });
+
+    navigate("/completesub", {
+      state: selectionPayload,
+    });
   };
 
   return (
@@ -161,12 +77,15 @@ function SubscriptionsSection({
       className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
+
         {/* Top Eyebrow Pill */}
         <div className="mb-4 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e8de] bg-card px-4 py-1.5 text-[11px] font-bold text-text shadow-2xs">
             <span>نظام الاشتراك الذكي للملابس الدائرية</span>
             <span className="text-muted">•</span>
-            <span className="text-text/80">سورية • دمشق وباقي المحافظات</span>
+            <span className="text-text/80">
+              سورية • دمشق وباقي المحافظات
+            </span>
           </span>
         </div>
 
@@ -184,47 +103,7 @@ function SubscriptionsSection({
           className="mx-auto mb-7 max-w-2xl"
         />
 
-        {/* Billing Cycle Segmented Switcher */}
-        <div className="mx-auto mb-6 flex max-w-xl justify-center">
-          <div
-            role="tablist"
-            aria-label="مدة الاشتراك"
-            className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-border/80 bg-bg2 p-1.5"
-          >
-            {BILLING_CYCLES.map((cycle) => {
-              const isActive = selectedCycle === cycle.id;
-              return (
-                <button
-                  key={cycle.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setSelectedCycle(cycle.id)}
-                  className={`flex cursor-pointer flex-col items-center justify-center rounded-xl px-3 py-2 text-center transition-all ${
-                    isActive
-                      ? "bg-primary text-white shadow-xs"
-                      : "text-text/80 hover:bg-white/60"
-                  }`}
-                >
-                  <span className="text-xs font-extrabold sm:text-sm">
-                    {cycle.label}
-                  </span>
-                  {cycle.badge && (
-                    <span
-                      className={`mt-0.5 text-[10px] font-bold ${
-                        isActive ? "text-white/90" : "text-[#1E8349]"
-                      }`}
-                    >
-                      {cycle.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 4-Item Trust Strip Using Custom Icons */}
+        {/* Trust Strip */}
         <div className="mb-10 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {TRUST_STRIP_ITEMS.map((item) => (
             <div
@@ -244,150 +123,105 @@ function SubscriptionsSection({
           ))}
         </div>
 
-        {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-          {plans.map((plan) => {
-            const rawPrice =
-              plan.priceByCycle?.[selectedCycle] ??
-              plan.priceByCycle?.monthly ??
-              plan.price;
-            const formattedPrice =
-              typeof rawPrice === "number"
-                ? rawPrice.toLocaleString("en-US")
-                : rawPrice;
+        {/* Loading */}
+        {isLoading && (
+          <div className="py-12 text-center text-sm font-bold text-text">
+            جاري تحميل الباقات...
+          </div>
+        )}
 
-            const isFeatured = Boolean(plan.featured);
+        {/* Error */}
+        {isError && (
+          <div className="rounded-xl bg-red-50 p-4 text-center text-sm font-bold text-red-600">
+            {error?.response?.data?.message ||
+              "حدث خطأ أثناء تحميل الباقات."}
+          </div>
+        )}
 
-            return (
-              <div key={plan.id} className="flex flex-col">
-                {/* Optional Top Ribbon Above Featured Card */}
-                {isFeatured && plan.topRibbon && (
-                  <div className="mx-auto -mb-2 z-10 rounded-t-xl bg-[#E07A5F] px-4 py-1 text-[11px] font-extrabold text-white">
-                    {plan.topRibbon}
-                  </div>
-                )}
+        {/* Empty State */}
+        {!isLoading && !isError && plans.length === 0 && (
+          <div className="py-12 text-center text-sm font-bold text-text">
+            لا توجد باقات متاحة حالياً.
+          </div>
+        )}
 
+        {/* Pricing Cards */}
+        {!isLoading && !isError && plans.length > 0 && (
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+            {plans.map((plan) => {
+              const formattedPrice = Number(
+                plan.monthlyPrice
+              ).toLocaleString("en-US");
+
+              return (
                 <article
-                  className={`relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] p-6 transition-all sm:p-7 ${
-                    isFeatured
-                      ? "bg-primary text-white shadow-md ring-2 ring-[#197a43]"
-                      : "border border-border/80 bg-[#F3C2A763] text-text shadow-2xs"
-                  }`}
+                  key={plan.id}
+                  className="flex flex-col justify-between rounded-[26px] border border-border/80 bg-[#F3C2A763] p-6 shadow-2xs sm:p-7"
                 >
-                  {/* Top Decorative Ribbon Corner Accent */}
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-0 left-5 h-9 w-7 rounded-b-md ${
-                      isFeatured ? "bg-[#E07A5F]/90" : "bg-[#E07A5F]"
-                    }`}
-                  />
-
                   <div>
-                    {/* Plan Icon + Age Group Badge */}
+                    {/* Plan Icon */}
                     <div className="mb-4 flex items-center justify-start gap-2.5">
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                          isFeatured ? "bg-white/15" : "bg-[#eef8f2]"
-                        }`}
-                      >
-                        <PlanBadgeIcon
-                          type={plan.iconType}
-                          featured={isFeatured}
-                        />
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#eef8f2]">
+                        <LuSparkles className="h-4 w-4 text-[#1E8349]" />
                       </span>
 
-                      <span
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                          isFeatured
-                            ? "bg-white/15 text-white"
-                            : "bg-card text-muted"
-                        }`}
-                      >
-                        {plan.ageBadge}
+                      <span className="rounded-full bg-card px-3 py-1 text-[11px] font-bold text-muted">
+                        باقة اشتراك شهرية
                       </span>
                     </div>
 
-                    {/* Title & Subtitle */}
-                    <h3
-                      className={`font-title mb-1.5 text-xl font-bold ${
-                        isFeatured ? "text-white" : "text-text"
-                      }`}
-                    >
-                      {plan.title}
+                    {/* Plan Name */}
+                    <h3 className="mb-2 font-title text-xl font-bold text-text">
+                      {plan.name}
                     </h3>
-                    <p
-                      className={`mb-5 text-xs leading-relaxed font-medium ${
-                        isFeatured ? "text-white/80" : "text-text"
-                      }`}
-                    >
-                      {plan.subtitle}
+
+                    <p className="mb-5 text-xs leading-relaxed font-medium text-text">
+                      باقة ملابس مختارة بعناية لتواكب نمو طفلك.
                     </p>
 
-                    {/* Price Block */}
-                    <div
-                      className={`mb-5 flex items-baseline justify-end gap-2 border-b pb-5 ${
-                        isFeatured ? "border-white/15" : "border-border/70"
-                      }`}
-                    >
-                      <span
-                        className={`text-xs font-bold ${
-                          isFeatured ? "text-white/80" : "text-text"
-                        }`}
-                      >
-                        {plan.unitLabel || "ل.س / شهرياً"}
+                    {/* Price */}
+                    <div className="mb-5 flex items-baseline justify-end gap-2 border-b border-border/70 pb-5">
+                      <span className="text-xs font-bold text-text">
+                        ل.س / شهرياً
                       </span>
-                      <span
-                        className={`font-title text-3xl font-bold sm:text-[32px] ${
-                          isFeatured ? "text-white" : "text-text"
-                        }`}
-                      >
+
+                      <span className="font-title text-3xl font-bold text-text">
                         {formattedPrice}
                       </span>
                     </div>
 
-                    {/* Features Checklist */}
+                    {/* Features */}
                     <ul className="mb-7 space-y-3">
-                      {plan.features?.map((feature) => (
-                        <li
-                          key={feature}
-                          className="flex items-center justify-end gap-2.5 text-xs font-bold"
-                        >
-                          <span
-                            className={
-                              isFeatured ? "text-white/95" : "text-text/85"
-                            }
-                          >
-                            {feature}
-                          </span>
-                          <LuCircleCheck
-                            className={`h-4 w-4 shrink-0 ${
-                              isFeatured ? "text-[#9be7bc]" : "text-[#1E8349]"
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </li>
-                      ))}
+                      <li className="flex items-center justify-end gap-2.5 text-xs font-bold text-text">
+                        <span>
+                          {plan.itemsCount} قطع ملابس في الباقة
+                        </span>
+
+                        <LuCircleCheck className="h-4 w-4 shrink-0 text-[#1E8349]" />
+                      </li>
+
+                      <li className="flex items-center justify-end gap-2.5 text-xs font-bold text-text">
+                        <span>اشتراك شهري</span>
+
+                        <LuCircleCheck className="h-4 w-4 shrink-0 text-[#1E8349]" />
+                      </li>
                     </ul>
                   </div>
 
-                  {/* CTA Button */}
+                  {/* Choose Plan */}
                   <Button
                     type="button"
-                    onClick={() => handleChoosePlan(plan, rawPrice)}
+                    onClick={() => handleChoosePlan(plan)}
                     radius="rounded-xl"
-                    className={`flex h-11 w-full items-center justify-center text-xs font-extrabold transition-colors ${
-                      isFeatured
-                        ? "!border-transparent !bg-white !text-primary hover:!bg-[#f1f8f4]"
-                        : "!border-border/90 !bg-card !text-text hover:!bg-[#eaf2ed]"
-                    }`}
+                    className="flex h-11 w-full items-center justify-center !border-border/90 !bg-card !text-text text-xs font-extrabold hover:!bg-[#eaf2ed]"
                   >
-                    {plan.ctaLabel}
+                    اختيار هذه الباقة
                   </Button>
                 </article>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );
