@@ -5,21 +5,23 @@ import WelcomeSec from "./components/WelcomeSec";
 import MyChildren from "./components/MyChildren";
 import ReadyBox from "./components/ReadyBox";
 
-import { useProfile } from "../../hooks/use-profile";
-import {
-  useChildren,
-  useAddChild,
-  useUpdateChild,
-} from "../../hooks/use-children";
+import { useProfile, useWallet } from "../../hooks/use-profile";
 
-import { getToken } from "../../utils/token-storage";
+import { useChildren, useUpdateChild } from "../../hooks/use-children";
 
 function Account() {
   const navigate = useNavigate();
-  const token = getToken();
 
   // Profile query
-  const { data: profile, isLoading, isError, error } = useProfile(token);
+  const { data: profile, isLoading, isError, error } = useProfile();
+
+  // Wallet query
+  const {
+    data: walletResponse,
+    isLoading: isWalletLoading,
+    isError: isWalletError,
+    error: walletError,
+  } = useWallet();
 
   // Children query
   const {
@@ -29,24 +31,15 @@ function Account() {
     error: childrenError,
   } = useChildren();
 
-  // Add child mutation
-  const { mutate: addChild, isPending: isAddingChild } = useAddChild();
-
   // Update child mutation
-  const { mutateAsync: updateChild, isPending: isUpdatingChild } =
-    useUpdateChild();
+  const { mutateAsync: updateChild } = useUpdateChild();
 
-  // Children array from API response
-  const childrenProfiles = childrenResponse?.data ?? [];
-
-  console.log("Children array:", childrenProfiles);
-
-  // Profile loading state
+  // Loading profile
   if (isLoading) {
     return <div className="p-10 text-center">Loading account...</div>;
   }
 
-  // Profile error state
+  // Profile error
   if (isError) {
     return (
       <div className="p-10 text-center text-red-500">
@@ -55,13 +48,20 @@ function Account() {
     );
   }
 
-  // User information
   const user = profile?.data;
+
+  // Wallet balance
+  const walletBalance = Number(walletResponse?.data?.walletBalance ?? 0);
+
+  // Children array
+  const childrenProfiles = childrenResponse?.data ?? [];
 
   const welcomeData = {
     userName: user?.name ?? "",
     email: user?.email ?? "",
-    walletBalance: Number(user?.walletBalance ?? 0),
+    wallet: {
+      balance: walletBalance,
+    },
   };
 
   return (
@@ -70,10 +70,9 @@ function Account() {
         {/* Welcome Section */}
         <WelcomeSec
           data={welcomeData}
-          onUseInStore={() => {
-            // Navigate to products or apply wallet credit
-          }}
-          onWalletAction={() => navigate("/products")}
+          walletLoading={isWalletLoading}
+          walletError={isWalletError ? walletError : null}
+          onUseInStore={() => navigate("/products")}
         />
 
         {/* Children Section */}

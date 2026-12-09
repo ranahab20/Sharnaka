@@ -1,3 +1,5 @@
+import React, { useState } from "react";
+
 import {
   LuLeaf,
   LuWallet,
@@ -9,6 +11,7 @@ import {
 
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
+import WalletTopUpModal from "./WalletTopUpModal";
 
 const DEFAULT_ACCOUNT_WELCOME = {
   userName: "",
@@ -30,12 +33,10 @@ const DEFAULT_ACCOUNT_WELCOME = {
   },
 };
 
-function WelcomeSec({
-  data = {},
-  onUseInStore,
-  onWalletAction,
-  className = "",
-}) {
+function WelcomeSec({ data = {}, onUseInStore, className = "" }) {
+  // Modal state
+  const [isTopUpOpen, setIsTopUpOpen] = useState(false);
+
   // Merge default data with backend data
   const mergedData = {
     ...DEFAULT_ACCOUNT_WELCOME,
@@ -57,10 +58,7 @@ function WelcomeSec({
   } = mergedData;
 
   // Format wallet balance
-  const formattedBalance =
-    typeof wallet?.balance === "number"
-      ? wallet.balance.toLocaleString("en-US")
-      : (wallet?.balance ?? 0);
+  const formattedBalance = Number(wallet?.balance ?? 0).toLocaleString("en-US");
 
   return (
     <section
@@ -69,17 +67,17 @@ function WelcomeSec({
       className={`text-right ${className}`}
     >
       <div className="relative overflow-hidden rounded-[26px] border border-border/70 bg-card p-5 shadow-2xs sm:p-7">
-        {/* Subtle Decorative Corner Glow */}
+        {/* Decorative Corner Glow */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-12 -left-12 h-36 w-36 rounded-full bg-[#EDE2D0]"
         />
 
         <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-          {/* Left Column: Wallet Card */}
+          {/* Wallet Card */}
           <div className="relative overflow-hidden rounded-[22px] border border-[#dceee4] bg-card p-5 lg:col-span-5">
             <div className="relative z-10">
-              {/* Wallet Header + Status */}
+              {/* Wallet Header */}
               <div className="mb-3 flex items-center justify-between gap-2">
                 {wallet?.statusBadge && (
                   <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-extrabold text-white shadow-2xs">
@@ -99,7 +97,7 @@ function WelcomeSec({
                 </div>
               </div>
 
-              {/* Balance Amount */}
+              {/* Wallet Balance */}
               <div className="mb-2 flex items-baseline justify-end gap-1.5">
                 <span className="font-title text-3xl font-extrabold text-primary sm:text-[34px]">
                   {formattedBalance}
@@ -110,7 +108,7 @@ function WelcomeSec({
                 </span>
               </div>
 
-              {/* Return Credit Source Note */}
+              {/* Source Note */}
               {wallet?.sourceNote && (
                 <div className="mb-5 flex items-center justify-end gap-1.5 text-[11px] font-semibold text-text">
                   <span>{wallet.sourceNote}</span>
@@ -122,11 +120,12 @@ function WelcomeSec({
                 </div>
               )}
 
-              {/* Wallet Action Buttons */}
+              {/* Wallet Buttons */}
               <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+                {/* Deposit Button */}
                 <Button
                   type="button"
-                  onClick={() => onWalletAction?.(wallet)}
+                  onClick={() => setIsTopUpOpen(true)}
                   radius="rounded-xl"
                   className="flex h-10 shrink-0 items-center justify-center gap-1.5 !border-border/80 !bg-card px-4 text-xs font-extrabold !text-text/85 transition-colors hover:!bg-[#f4f9f6]"
                 >
@@ -140,6 +139,7 @@ function WelcomeSec({
                   </span>
                 </Button>
 
+                {/* Shop Button */}
                 <Button
                   type="button"
                   onClick={() => onUseInStore?.(wallet)}
@@ -157,9 +157,9 @@ function WelcomeSec({
             </div>
           </div>
 
-          {/* Right Column: User Information */}
+          {/* User Information */}
           <div className="space-y-4 lg:col-span-7">
-            {/* Top Status Badges */}
+            {/* Status Badges */}
             <div className="flex flex-wrap items-center justify-end gap-2">
               {memberTag && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-[#f5f8f6] px-3 py-1 text-[11px] font-bold text-text/75">
@@ -184,7 +184,7 @@ function WelcomeSec({
               )}
             </div>
 
-            {/* Greeting & Message */}
+            {/* Greeting */}
             <SectionHeading
               title={greeting || `أهلاً بكِ ${userName} 👋`}
               subtitle={subtitle}
@@ -192,7 +192,7 @@ function WelcomeSec({
               className="space-y-2"
             />
 
-            {/* Sterilization Verification */}
+            {/* Sterilization Note */}
             {sterilizationNote && (
               <div className="pt-1">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#d6eadf] bg-[#f4faf6] px-3.5 py-1.5 text-[11px] font-bold text-[#1E8349]">
@@ -208,6 +208,11 @@ function WelcomeSec({
           </div>
         </div>
       </div>
+
+      {/* Wallet Top-Up Modal */}
+      {isTopUpOpen && (
+        <WalletTopUpModal onClose={() => setIsTopUpOpen(false)} />
+      )}
     </section>
   );
 }
