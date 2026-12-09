@@ -8,7 +8,7 @@ import login from "../../assets/login.png";
 import { setToken, setRefreshToken, setUser } from "../../utils/token-storage";
 import { useLogin } from "../../hooks/use-auth";
 import { useNavigate } from "react-router-dom";
-
+import login22 from "../../assets/login22.png"
 function getPasswordStrengthLabel(password) {
   if (!password) return null;
   const hasMinLength = password.length >= 8;
@@ -96,15 +96,21 @@ function LoginPage({
   return (
     <div
       dir="rtl"
-      className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-[#103a4e] text-text lg:justify-start"
+      className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden bg-primary text-text lg:justify-start"
     >
       {/* Ready Background Image (Unmodified) */}
       <img
         src={login}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-contain object-left"
       />
+      {/* <img
+        src={login22}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-contain object-center"
+      /> */}
 
       {/* Form Card Over Image */}
       <main className="relative z-10 flex w-full max-w-[1216px] justify-center px-4 py-12 sm:px-6 lg:mx-auto lg:justify-start lg:px-16 lg:pt-24">

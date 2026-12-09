@@ -14,6 +14,8 @@ import Cart from "./pages/Cart/Cart";
 import CompletePurchase from "./pages/CompletePurchase/CompletePurchase";
 import Sell from "./pages/Sell/Sell";
 import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
+import RentPage from "./pages/RentPage/RentPage";
+import RentProductDetails from "./pages/RentProductDetails.jsx/RentProductDetails";
 
 function App() {
   return (
@@ -33,6 +35,10 @@ function App() {
           <Route element={<Cart />} path="cart" />
           <Route element={<CompletePurchase />} path="completepur" />
           <Route element={<Sell />} path="sell" />
+          <Route element={<RentPage />} path="rent" />
+          <Route path="/rent" element={<RentPage />} />
+
+          <Route path="/rent/product/:id" element={<RentProductDetails />} />
         </Route>
       </Routes>
     </>
