@@ -59,6 +59,7 @@ function AdminTradeIns() {
     {
       key: "description",
       header: "الوصف",
+      className: "whitespace-normal",
       render: (tradeIn) => (
         <div className="flex w-[200px] flex-col gap-0.5">
           <span className="line-clamp-2" title={tradeIn.description}>

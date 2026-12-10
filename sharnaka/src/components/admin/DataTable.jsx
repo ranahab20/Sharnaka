@@ -105,6 +105,8 @@ function getRowKey(row, rowKey, index) {
 // Admin table matching the Figma boxes/rentals tables.
 // columns: [{ key, header, render?: (row) => node, className?, headerClassName? }]
 //   (without render the cell shows row[key])
+// Cells do not wrap, so a narrow screen scrolls the table inside its card
+// instead of squeezing the columns. Pass className "whitespace-normal" to wrap.
 // rowActions: (row) => [{ label, icon?, onClick, danger?, disabled?, hidden? }]
 // States: loading -> spinner, error -> ErrorState (with onRetry), no rows -> EmptyState.
 function DataTable({
@@ -161,7 +163,7 @@ function DataTable({
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className={`border-b border-sand px-4 py-3.5 align-middle text-[15px] text-ink group-last:border-b-0 ${column.className ?? ""}`}
+                        className={`border-b border-sand px-4 py-3.5 align-middle text-[15px] whitespace-nowrap text-ink group-last:border-b-0 ${column.className ?? ""}`}
                       >
                         {column.render ? column.render(row, index) : (row?.[column.key] ?? "—")}
                       </td>
