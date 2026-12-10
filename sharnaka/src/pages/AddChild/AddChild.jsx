@@ -182,7 +182,7 @@ function ChildForm({ child, next }) {
 
   const inputClass = (key) =>
     `h-12 w-full rounded-xl border bg-white px-4 text-sm font-medium text-ink focus:outline-none ${
-      errors[key] ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+      errors[key] ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft" : "border-sand-line focus:border-olive"
     }`;
 
   const fieldError = (name) =>
@@ -222,7 +222,7 @@ function ChildForm({ child, next }) {
           className="space-y-6 rounded-[28px] border border-sand-line bg-sand-deep/70 p-5 sm:p-8 lg:col-span-8"
         >
           {serverError && (
-            <div role="alert" className="rounded-xl border border-rose bg-[#fff2f0] px-4 py-3 text-sm font-bold text-rose-ink">
+            <div role="alert" className="rounded-xl border border-rose bg-rose-soft px-4 py-3 text-sm font-bold text-rose-ink">
               {serverError}
             </div>
           )}

@@ -42,7 +42,7 @@ const DELIVERY_TIMES =["صباحاً (9:00 - 12:00)", "ظهراً (12:00 - 4:00)
 
 const inputClass = (error) =>
   `h-11 w-full rounded-xl border bg-white px-3 text-sm text-ink focus:outline-none ${
-    error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+    error ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft" : "border-sand-line focus:border-olive"
   }`;
 
 function Stepper() {
@@ -655,7 +655,7 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
               )}
 
               {formError && (
-                <div role="alert" className="mb-4 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
+                <div role="alert" className="mb-4 rounded-xl border border-rose bg-rose-soft px-3 py-2 text-xs font-bold text-rose-ink">
                   <p>{formError}</p>
                   {cartLink && (
                     <Link to="/cart" className="mt-1 inline-block underline">

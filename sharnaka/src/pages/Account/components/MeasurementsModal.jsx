@@ -133,7 +133,7 @@ function MeasurementsModal({ child, onClose }) {
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-sm font-bold text-rose-ink">
+        <p role="alert" className="mb-4 rounded-xl border border-rose bg-rose-soft px-3 py-2 text-sm font-bold text-rose-ink">
           {error}
         </p>
       )}

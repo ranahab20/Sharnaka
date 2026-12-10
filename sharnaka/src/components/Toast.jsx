@@ -3,7 +3,7 @@ import { useToastStore } from "../Store/toast-store";
 
 const STYLES = {
   success: { box: "border-[#cce7d7] bg-[#e9f6ee] text-[#156336]", Icon: LuCircleCheck },
-  error: { box: "border-rose bg-[#fff2f0] text-rose-ink", Icon: LuCircleAlert },
+  error: { box: "border-rose bg-rose-soft text-rose-ink", Icon: LuCircleAlert },
   info: { box: "border-sand bg-white text-ink", Icon: LuInfo },
 };
 

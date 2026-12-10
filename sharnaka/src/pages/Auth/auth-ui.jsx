@@ -17,7 +17,7 @@ export function FormAlert({ message }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink"
+      className="flex items-start gap-2 rounded-xl border border-rose bg-rose-soft px-3 py-2 text-xs font-bold text-rose-ink"
     >
       <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{message}</span>

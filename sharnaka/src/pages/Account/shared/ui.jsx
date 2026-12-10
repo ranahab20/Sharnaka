@@ -47,7 +47,7 @@ export function ActionButton({ tone = "outline", className = "", children, ...re
   const tones = {
     solid: "border-olive bg-olive text-white hover:bg-ink",
     outline: "border-sand-line bg-white text-olive hover:bg-cream",
-    danger: "border-rose bg-white text-rose-ink hover:bg-[#fff2f0]",
+    danger: "border-rose bg-white text-rose-ink hover:bg-rose-soft",
   };
   return (
     <button

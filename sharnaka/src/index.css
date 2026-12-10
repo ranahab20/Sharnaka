@@ -21,11 +21,13 @@
 }
 
 .dark {
+    color-scheme: dark;
     --sharnaqa-bg: #0c1613;
     --sharnaqa-surface: #13221d;
     --sharnaqa-surface-alt: #182b25;
     --sharnaqa-bg2: #12201b;
-    --sharnaqa-text: rgb(95, 95, 95);
+    --sharnaqa-card: #182a24;
+    --sharnaqa-text: #e3ebe6;
     --sharnaqa-muted: #9eb3ac;
     --sharnaqa-border: #243b33;
     --sharnaqa-primary: #27a45c;
@@ -34,6 +36,39 @@
     --sharnaqa-dark: #0a1411;
     --sharnaqa-dark-deep: #070e0c;
     --sharnaqa-soft-teal: #1b3129;
+
+    /* Dark versions of the fixed brand colours used by the shop pages.
+       The admin panel removes the .dark class (see AdminLayout), so it keeps
+       its light look. */
+    --color-cream: #1a2c26;
+    --color-sand: #2a3e36;
+    --color-sand-deep: #1f332c;
+    --color-sand-line: #30473e;
+    --color-ink: #e3ebe6;
+    --color-stone: #a3b2ab;
+    --color-olive: #4b5c3b;
+    --color-sage: #33473c;
+    --color-sage-pale: #243830;
+    --color-rose: #3d2822;
+    --color-rose-ink: #f2a891;
+    --color-rose-soft: #3a2420;
+    --color-peach: #4b3124;
+    --color-peach-ink: #f6bd9c;
+}
+
+@layer utilities {
+    /* Olive is both a button colour (with white text) and a text colour.
+       The dark olive above suits buttons; as text it needs a light tint. */
+    .dark .text-olive {
+        color: #c3d3a6;
+    }
+
+    /* White cards and panels become dark surfaces. Faint whites (/5 to /30)
+       are glass effects on dark sections and stay as they are. */
+    .dark :is(.bg-white, .bg-white\/35, .bg-white\/40, .bg-white\/45, .bg-white\/50, .bg-white\/60,
+            .bg-white\/70, .bg-white\/75, .bg-white\/80, .bg-white\/90) {
+        background-color: var(--sharnaqa-surface-alt);
+    }
 }
 
 @theme {
@@ -74,6 +109,7 @@
     --color-peach-ink: #7a3b27;
     --color-rose: #f6d3c8;
     --color-rose-ink: #a3452f;
+    --color-rose-soft: #fff2f0;
 
     --shadow-sm: 0 15px 55px rgba(19, 54, 72, .065);
     --shadow-md: 0 22px 60px rgba(19, 54, 72, .11);

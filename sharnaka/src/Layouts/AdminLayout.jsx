@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LuLogOut, LuMenu, LuX } from "react-icons/lu";
 import logo from "../assets/sharnaka.png";
@@ -63,6 +63,12 @@ function AdminLayout() {
   };
 
   const closeDrawer = () => setDrawerOpen(false);
+
+  // The admin panel has no dark theme. Drop the class the shop header may have
+  // set; the header puts it back from localStorage when it mounts again.
+  useEffect(() => {
+    document.documentElement.classList.remove("dark");
+  }, []);
 
   return (
     <div dir="rtl" className="flex min-h-screen bg-cream font-baloo text-ink">

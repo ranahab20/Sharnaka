@@ -347,7 +347,7 @@ function ItemDetails({ onSubmitted }) {
       </div>
 
       {formError && (
-        <p role="alert" className="mt-6 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
+        <p role="alert" className="mt-6 rounded-xl border border-rose bg-rose-soft px-3 py-2 text-xs font-bold text-rose-ink">
           {formError}
         </p>
       )}
