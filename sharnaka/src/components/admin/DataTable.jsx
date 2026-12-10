@@ -140,7 +140,7 @@ function DataTable({
                 </th>
               ))}
               {hasActions && (
-                <th scope="col" className="h-11 w-[66px] rounded-l-xl bg-sand-deep px-4">
+                <th scope="col" className="sticky left-0 z-[1] h-11 w-[66px] rounded-l-xl bg-sand-deep px-4">
                   <span className="sr-only">إجراءات</span>
                 </th>
               )}
@@ -168,7 +168,7 @@ function DataTable({
                     ))}
                     {hasActions && (
                       <td
-                        className="border-b border-sand px-4 py-3.5 group-last:border-b-0"
+                        className="sticky left-0 z-[1] border-b border-sand bg-white px-4 py-3.5 group-last:border-b-0"
                         onClick={(event) => event.stopPropagation()}
                       >
                         {actions.length > 0 && <RowActionsMenu actions={actions} />}

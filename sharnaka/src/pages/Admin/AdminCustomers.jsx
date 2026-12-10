@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AdminTopBar, DataTable, FilterBar, Pagination } from "../../components/admin";
 import { useAdminUsers } from "../../hooks/use-admin";
 import { useDebouncedValue } from "../../hooks/use-debounced-value";
-import { formatDate, formatNumber, formatPrice } from "../../lib/format";
+import { formatNumber, formatPrice } from "../../lib/format";
 
 const PAGE_SIZE = 10;
 
@@ -40,7 +40,7 @@ function AdminCustomers() {
       key: "address",
       header: "العنوان",
       render: (user) => (
-        <span className="block max-w-[200px] truncate" title={user.address ?? ""}>
+        <span className="block max-w-[160px] truncate" title={user.address ?? ""}>
           {user.address || "—"}
         </span>
       ),
@@ -50,7 +50,6 @@ function AdminCustomers() {
     { key: "subscriptions", header: "الاشتراكات", render: (user) => <Count value={user._count?.subscriptions} /> },
     { key: "purchases", header: "المشتريات", render: (user) => <Count value={user._count?.purchases} /> },
     { key: "rentals", header: "الإيجارات", render: (user) => <Count value={user._count?.rentals} /> },
-    { key: "createdAt", header: "تاريخ التسجيل", render: (user) => formatDate(user.createdAt) },
   ];
 
   const items = usersQuery.data?.items ?? [];
