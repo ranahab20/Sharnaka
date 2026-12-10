@@ -79,6 +79,13 @@ export function usePendingCheckout() {
 // Catalog filters kept in the URL search params.
 const FILTER_KEYS = ["search", "category", "size", "condition", "color", "minPrice", "maxPrice", "sort"];
 
+// Filters set inside the filter panel (search and category sit above it).
+const PANEL_FILTER_KEYS = ["size", "condition", "color", "minPrice", "maxPrice"];
+
+export function countPanelFilters(filters) {
+  return PANEL_FILTER_KEYS.filter((key) => filters?.[key]).length;
+}
+
 export function useCatalogUrlState({ mode = "buy", limit = 9 } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
 

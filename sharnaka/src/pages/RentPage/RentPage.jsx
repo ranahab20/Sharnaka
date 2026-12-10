@@ -17,7 +17,12 @@ import ErrorState from "../../components/ErrorState";
 import { useCatalogFacets, useCatalogItems } from "../../hooks/use-catalog";
 import { CATEGORY_LABELS, SIZE_LABELS, getLabel } from "../../lib/labels";
 import { toCardProduct } from "../../components/shop/catalog-card";
-import { useCatalogUrlState, useDebouncedUrlSearch } from "../../components/shop/use-shop";
+import CollapsibleFilters from "../../components/shop/CollapsibleFilters";
+import {
+  countPanelFilters,
+  useCatalogUrlState,
+  useDebouncedUrlSearch,
+} from "../../components/shop/use-shop";
 import RentCard from "./RentCard";
 import RentFilters from "./RentFilters";
 
@@ -358,13 +363,15 @@ function RentPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
-          <RentFilters
-            facets={facets}
-            filters={filters}
-            onChange={update}
-            onReset={handleReset}
-            hasActiveFilters={hasActiveFilters}
-          />
+          <CollapsibleFilters activeCount={countPanelFilters(filters)}>
+            <RentFilters
+              facets={facets}
+              filters={filters}
+              onChange={update}
+              onReset={handleReset}
+              hasActiveFilters={hasActiveFilters}
+            />
+          </CollapsibleFilters>
 
           <div>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

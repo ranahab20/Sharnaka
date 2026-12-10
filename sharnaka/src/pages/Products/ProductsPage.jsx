@@ -4,7 +4,9 @@ import ProductFilterSidebar from "./components/ProductFiltersSidebar";
 import ProductsGridSection from "./components/ProductsGridSection";
 import { useCatalogFacets, useCatalogItems } from "../../hooks/use-catalog";
 import { toCardProduct } from "../../components/shop/catalog-card";
+import CollapsibleFilters from "../../components/shop/CollapsibleFilters";
 import {
+  countPanelFilters,
   useAddPurchase,
   useCartItemIds,
   useCatalogUrlState,
@@ -48,12 +50,14 @@ function ProductsPage() {
       <div className="mx-auto max-w-[1216px] px-4 pb-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-3">
-            <ProductFilterSidebar
-              facets={facetsQuery.data}
-              filters={filters}
-              onChange={update}
-              onReset={handleReset}
-            />
+            <CollapsibleFilters activeCount={countPanelFilters(filters)}>
+              <ProductFilterSidebar
+                facets={facetsQuery.data}
+                filters={filters}
+                onChange={update}
+                onReset={handleReset}
+              />
+            </CollapsibleFilters>
           </div>
 
           <div className="lg:col-span-9">
