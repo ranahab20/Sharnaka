@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  LuCalendarClock,
   LuCheck,
   LuCircleCheck,
   LuEye,
@@ -25,17 +26,20 @@ import {
   useApproveExchange,
   useCompleteExchange,
   useDeliverBox,
+  usePickupRequests,
   useRejectExchange,
   useReturnBox,
   useShipBox,
 } from "../../hooks/use-admin";
 import { useDebouncedValue } from "../../hooks/use-debounced-value";
 import { statusOptions } from "../../lib/labels";
-import { ageFromBirthDate, formatDate } from "../../lib/format";
+import { ageFromBirthDate, formatDate, formatDateTime } from "../../lib/format";
 import { runMutation } from "./shared/admin-actions";
 import { boxNumber, recentMonthOptions } from "./shared/admin-format";
+import { Thumb } from "./shared/ItemCell";
 import CreateBoxModal from "./boxes/CreateBoxModal";
 import BoxDetailsModal from "./boxes/BoxDetailsModal";
+import SchedulePickupModal from "./boxes/SchedulePickupModal";
 
 const PAGE_SIZE = 10;
 const MONTH_OPTIONS = recentMonthOptions();
@@ -50,6 +54,72 @@ function useOpenExchangesByBox() {
     map.set(exchange.oldBoxId, exchange);
   });
   return map;
+}
+
+const OPEN_PICKUP = ["PENDING", "SCHEDULED"];
+
+// Open pickup requests (PENDING or SCHEDULED) by box id, plus the list itself.
+// The API returns them newest first, so the first open one per box wins.
+function useOpenPickups() {
+  const query = usePickupRequests();
+  const open = (query.data?.items ?? []).filter((request) => OPEN_PICKUP.includes(request.status));
+  const byBox = new Map();
+  open.forEach((request) => {
+    if (!byBox.has(request.boxId)) byBox.set(request.boxId, request);
+  });
+  return { open, byBox };
+}
+
+function PickupPill({ pickup }) {
+  if (pickup.status === "SCHEDULED") {
+    return <StatusPill tone="info">استلام مجدول {formatDateTime(pickup.scheduledAt)}</StatusPill>;
+  }
+  return <StatusPill tone="warning">طلب استلام بانتظار الجدولة</StatusPill>;
+}
+
+// Up to three item thumbnails; the placeholder only for items without images.
+function BoxThumbs({ items = [] }) {
+  if (items.length === 0) return <span className="text-sm text-stone">—</span>;
+  const shown = items.slice(0, 3);
+  return (
+    <div className="flex items-center gap-1">
+      {shown.map((entry) => (
+        <Thumb key={entry.id} item={entry.clothingItem} alt={entry.clothingItem?.name ?? ""} size="h-9 w-9" />
+      ))}
+      {items.length > shown.length && (
+        <span className="text-xs font-bold text-stone">+{items.length - shown.length}</span>
+      )}
+    </div>
+  );
+}
+
+// Open pickup requests with their schedule action, above the table.
+function PickupRequestsPanel({ requests, onSchedule }) {
+  if (requests.length === 0) return null;
+  return (
+    <section aria-labelledby="pickup-requests" className="mb-4 rounded-[20px] border border-sand bg-white p-4">
+      <h2 id="pickup-requests" className="mb-3 flex items-center gap-2 font-title text-lg font-bold text-olive">
+        <LuTruck className="h-5 w-5" aria-hidden="true" />
+        طلبات الاستلام المفتوحة ({requests.length})
+      </h2>
+      <ul className="flex flex-col divide-y divide-sand">
+        {requests.map((request) => (
+          <li key={request.id} className="flex flex-wrap items-center gap-3 py-2.5">
+            <span className="font-medium text-ink" dir="ltr">
+              {boxNumber(request.boxId)}
+            </span>
+            <span className="text-xs text-stone">طُلب في {formatDateTime(request.createdAt)}</span>
+            <PickupPill pickup={request} />
+            {request.status === "PENDING" && (
+              <AdminButton variant="secondary" icon={LuCalendarClock} className="mr-auto !px-4 !py-2 !text-sm" onClick={() => onSchedule(request)}>
+                جدولة
+              </AdminButton>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 // Admin boxes (Figma 1018:1329): filters, table, row menu, "إضافة بوكس".
@@ -74,6 +144,11 @@ function AdminBoxes() {
   });
   const plansQuery = useAdminPlans();
   const exchangesByBox = useOpenExchangesByBox();
+  const { open: openPickups, byBox: pickupByBox } = useOpenPickups();
+  const [scheduleTarget, setScheduleTarget] = useState(null); // { request, key }
+  const openSchedule = (request) => {
+    if (request) setScheduleTarget({ request, key: Date.now() });
+  };
 
   const shipBox = useShipBox();
   const deliverBox = useDeliverBox();
@@ -111,12 +186,21 @@ function AdminBoxes() {
     },
     return: {
       mutation: returnBox,
-      title: "إرجاع البوكس",
-      confirmLabel: "تأكيد الإرجاع",
-      message: (box) =>
-        `سيتم تسجيل إرجاع البوكس ${boxNumber(box.id)} وإرسال قطعه إلى التنظيف. يتطلب ذلك موعد استلام مجدولاً.`,
+      title: "استلام البوكس",
+      confirmLabel: "تأكيد الاستلام",
+      message: (box) => {
+        const pickup = pickupByBox.get(box.id);
+        const how =
+          pickup?.status === "SCHEDULED"
+            ? `سيتم إكمال موعد الاستلام المجدول (${formatDateTime(pickup.scheduledAt)})`
+            : pickup?.status === "PENDING"
+              ? "سيتم إغلاق طلب الاستلام المفتوح من العميلة"
+              : "سيتم تسجيل أن العميلة سلّمت البوكس يدوياً";
+        const count = box.boxItems?.length ?? 0;
+        return `${how}، ويُسجَّل البوكس ${boxNumber(box.id)} كمُرجَع. تنتقل قطعه (${count}) إلى التنظيف ولا تعود متاحة قبل إنهاء التنظيف.`;
+      },
       variables: (box) => box.id,
-      success: "تم تسجيل إرجاع البوكس.",
+      success: "تم استلام البوكس وإرسال قطعه إلى التنظيف.",
     },
     approveExchange: {
       mutation: approveExchange,
@@ -171,10 +255,16 @@ function AdminBoxes() {
     },
     { key: "plan", header: "الباقة", render: (box) => box.subscription?.plan?.name ?? "—" },
     {
+      key: "items",
+      header: "القطع",
+      render: (box) => <BoxThumbs items={box.boxItems} />,
+    },
+    {
       key: "status",
       header: "الحالة",
       render: (box) => {
         const exchange = exchangesByBox.get(box.id);
+        const pickup = pickupByBox.get(box.id);
         return (
           <div className="flex flex-wrap items-center gap-1.5">
             {box.hasOpenExchange || exchange?.status === "PENDING" ? (
@@ -183,6 +273,7 @@ function AdminBoxes() {
               <StatusPill group="box" status={box.status} />
             )}
             {exchange?.status === "APPROVED" && <StatusPill tone="info">استبدال موافق عليه</StatusPill>}
+            {pickup && <PickupPill pickup={pickup} />}
           </div>
         );
       },
@@ -196,8 +287,15 @@ function AdminBoxes() {
 
   const rowActions = (box) => {
     const exchange = exchangesByBox.get(box.id);
+    const pickup = pickupByBox.get(box.id);
     return [
       { label: "عرض القطع", icon: LuEye, onClick: () => setDetailsBox(box) },
+      {
+        label: "جدولة الاستلام",
+        icon: LuCalendarClock,
+        onClick: () => openSchedule(pickup),
+        hidden: box.status !== "DELIVERED" || pickup?.status !== "PENDING",
+      },
       { label: "شحن البوكس", icon: LuTruck, onClick: () => open("ship", box), hidden: box.status !== "PREPARING" },
       {
         label: "تسجيل التسليم",
@@ -206,7 +304,7 @@ function AdminBoxes() {
         hidden: box.status !== "SHIPPED",
       },
       {
-        label: "تسجيل الإرجاع",
+        label: "استلام البوكس",
         icon: LuRotateCcw,
         onClick: () => open("return", box),
         hidden: box.status !== "DELIVERED",
@@ -260,6 +358,8 @@ function AdminBoxes() {
         searchPlaceholder="ابحثي برقم البوكس أو اسم الأم"
       />
 
+      <PickupRequestsPanel requests={openPickups} onSchedule={openSchedule} />
+
       <DataTable
         columns={columns}
         rows={items}
@@ -274,7 +374,14 @@ function AdminBoxes() {
       <Pagination page={meta?.page ?? page} totalPages={meta?.totalPages ?? 1} onPageChange={setPage} />
 
       {createOpen && <CreateBoxModal open onClose={() => setCreateOpen(false)} />}
-      <BoxDetailsModal box={detailsBox} onClose={() => setDetailsBox(null)} />
+      <BoxDetailsModal box={detailsBox} pickup={detailsBox ? pickupByBox.get(detailsBox.id) : null} onClose={() => setDetailsBox(null)} />
+      {scheduleTarget && (
+        <SchedulePickupModal
+          key={scheduleTarget.key}
+          request={scheduleTarget.request}
+          onClose={() => setScheduleTarget(null)}
+        />
+      )}
 
       <ConfirmDialog
         open={Boolean(activeAction)}

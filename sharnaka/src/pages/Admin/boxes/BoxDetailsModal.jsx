@@ -1,5 +1,5 @@
 import { Modal, StatusPill } from "../../../components/admin";
-import { ageFromBirthDate, formatDate } from "../../../lib/format";
+import { ageFromBirthDate, formatDate, formatDateTime } from "../../../lib/format";
 import { getLabel, SIZE_LABELS } from "../../../lib/labels";
 import { boxNumber } from "../shared/admin-format";
 import ItemCell from "../shared/ItemCell";
@@ -13,8 +13,9 @@ function Detail({ label, children }) {
   );
 }
 
-// Read-only view of one box: who it is for, dates and the items inside.
-function BoxDetailsModal({ box, onClose }) {
+// Read-only view of one box: who it is for, dates, its open pickup request
+// (if any) and the items inside with their images.
+function BoxDetailsModal({ box, pickup, onClose }) {
   const subscription = box?.subscription;
   const child = subscription?.child;
   const items = box?.boxItems ?? [];
@@ -37,6 +38,12 @@ function BoxDetailsModal({ box, onClose }) {
             <Detail label="تاريخ الشحن">{formatDate(box.shippedAt)}</Detail>
             <Detail label="تاريخ التسليم">{formatDate(box.deliveredAt)}</Detail>
             <Detail label="تاريخ الإرجاع">{formatDate(box.returnedAt)}</Detail>
+            {pickup && (
+              <Detail label="طلب الاستلام">
+                <StatusPill group="pickup" status={pickup.status} />
+                {pickup.scheduledAt && <span className="mr-2 text-sm">{formatDateTime(pickup.scheduledAt)}</span>}
+              </Detail>
+            )}
           </div>
 
           <div className="flex flex-col gap-3">
