@@ -7,7 +7,7 @@ import StatusPill from "../../../components/admin/StatusPill";
 import Button from "../../../components/Button";
 import { useBoxShippingStatus, useConfirmBoxReceipt, useMyBoxes, useRequestPickup } from "../../../hooks/use-boxes";
 import { useCancelExchange, useCreateExchange, useMyExchanges } from "../../../hooks/use-exchanges";
-import { firstImageUrl, formatDate } from "../../../lib/format";
+import { firstImageUrl, formatDate, PLACEHOLDER_IMAGE } from "../../../lib/format";
 import { CONDITION_LABELS, SIZE_LABELS, getLabel, statusLabel } from "../../../lib/labels";
 import { getErrorMessage } from "../../../lib/errors";
 import { toast } from "../../../Store/toast-store";
@@ -83,8 +83,11 @@ function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExcha
             <li key={id} className="overflow-hidden rounded-xl border border-sand-line bg-cream">
               <img
                 src={firstImageUrl(clothingItem)}
-                alt=""
+                alt={clothingItem?.name ?? ""}
                 loading="lazy"
+                onError={(event) => {
+                  if (event.currentTarget.src !== PLACEHOLDER_IMAGE) event.currentTarget.src = PLACEHOLDER_IMAGE;
+                }}
                 className="aspect-square w-full bg-sand-deep object-cover"
               />
               <div className="p-2">
