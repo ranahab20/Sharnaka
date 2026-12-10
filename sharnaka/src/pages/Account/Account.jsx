@@ -1,101 +1,46 @@
-import { useNavigate } from "react-router-dom";
-
+import { useSearchParams } from "react-router-dom";
+import Spinner from "../../components/Spinner";
+import ErrorState from "../../components/ErrorState";
+import { useProfile } from "../../hooks/use-profile";
+import { useWallet } from "../../hooks/use-wallet";
+import { useSubscriptions } from "../../hooks/use-subscription";
 import WelcomeSec from "./components/WelcomeSec";
+import WalletTransactions from "./components/WalletTransactions";
 import MyChildren from "./components/MyChildren";
+import MySubscriptions from "./components/MySubscriptions";
 import ReadyBox from "./components/ReadyBox";
+import OrdersSection from "./components/OrdersSection";
+import ProfileSettings from "./components/ProfileSettings";
 
-import { useProfile, useWallet } from "../../hooks/use-profile";
-
-import { useChildren, useUpdateChild } from "../../hooks/use-children";
-
+// Parent account: profile, wallet, children, subscriptions, boxes and order history.
 function Account() {
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const profileQuery = useProfile();
+  const walletQuery = useWallet();
+  const subscriptionsQuery = useSubscriptions({ page: 1, limit: 50 });
 
-  // Profile query
-  const { data: profile, isLoading, isError, error } = useProfile();
-
-  // Wallet query
-  const {
-    data: walletResponse,
-    isLoading: isWalletLoading,
-    isError: isWalletError,
-    error: walletError,
-  } = useWallet();
-
-  // Children query
-  const {
-    data: childrenResponse,
-    isLoading: isChildrenLoading,
-    isError: isChildrenError,
-    error: childrenError,
-  } = useChildren();
-
-  // Update child mutation
-  const { mutateAsync: updateChild } = useUpdateChild();
-
-  // Loading profile
-  if (isLoading) {
-    return <div className="p-10 text-center">Loading account...</div>;
+  if (profileQuery.isLoading) {
+    return <Spinner fullPage label="جاري تحميل حسابك..." showLabel />;
+  }
+  if (profileQuery.isError) {
+    return <ErrorState error={profileQuery.error} title="تعذر تحميل الحساب" onRetry={profileQuery.refetch} className="min-h-[50vh]" />;
   }
 
-  // Profile error
-  if (isError) {
-    return (
-      <div className="p-10 text-center text-red-500">
-        {error?.response?.data?.message || "Failed to load account."}
-      </div>
-    );
-  }
-
-  const user = profile;
-
-  // Wallet balance
-  const walletBalance = Number(walletResponse?.walletBalance ?? 0);
-
-  // Children array
-  const childrenProfiles = Array.isArray(childrenResponse) ? childrenResponse : [];
-
-  const welcomeData = {
-    userName: user?.name ?? "",
-    email: user?.email ?? "",
-    wallet: {
-      balance: walletBalance,
-    },
-  };
+  const profile = profileQuery.data;
+  const subscriptions = subscriptionsQuery.data?.items ?? [];
+  const activeSubscription = subscriptions.find((sub) => sub.status === "ACTIVE");
+  const balance = Number(walletQuery.data?.walletBalance ?? profile?.walletBalance ?? 0);
 
   return (
-    <main className="bg-bg2 py-8">
+    <main className="bg-bg2 py-8 sm:py-10">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
-        {/* Welcome Section */}
-        <WelcomeSec
-          data={welcomeData}
-          walletLoading={isWalletLoading}
-          walletError={isWalletError ? walletError : null}
-          onUseInStore={() => navigate("/products")}
-        />
-
-        {/* Children Section */}
-        <MyChildren
-          childrenProfiles={childrenProfiles}
-          isLoading={isChildrenLoading}
-          isError={isChildrenError}
-          error={childrenError}
-          onAddChild={() => navigate("/addchild")}
-          onBrowseWardrobe={(child) => {
-            console.log("Selected child:", child);
-          }}
-          onUpdateMeasurements={(childId, measurements) => {
-            return updateChild({
-              childId,
-              childData: {
-                height: Number(measurements.heightCm),
-              },
-            });
-          }}
-        />
-
-        {/* Ready Box Section */}
-        <ReadyBox />
+        <WelcomeSec profile={profile} walletQuery={walletQuery} activeSubscription={activeSubscription} />
+        <MyChildren subscriptions={subscriptions} />
+        <MySubscriptions query={subscriptionsQuery} balance={balance} />
+        <ReadyBox subscriptions={subscriptions} />
+        <OrdersSection initialTab={params.get("tab") ?? "rentals"} />
+        <WalletTransactions />
+        <ProfileSettings profile={profile} />
       </div>
     </main>
   );

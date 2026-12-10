@@ -1,135 +1,107 @@
 import { useState } from "react";
-import { LuPlus } from "react-icons/lu";
-import SectionHeading from "../../../components/SectionHeading";
+import { Link } from "react-router-dom";
+import { LuPlus, LuUsers } from "react-icons/lu";
+import EmptyState from "../../../components/EmptyState";
+import ConfirmDialog from "../../../components/admin/ConfirmDialog";
+import { useChildren, useDeleteChild } from "../../../hooks/use-children";
+import { getErrorMessage } from "../../../lib/errors";
+import { toast } from "../../../Store/toast-store";
+import { Card, QueryBlock, SectionTitle } from "../shared/ui";
 import ChildCard from "./ChildCard";
-import ChangeSizeModel from "../../../components/ChangeSizeModel";
+import MeasurementsModal from "./MeasurementsModal";
 
-function MyChildren({
-  childrenProfiles = [],
-  isLoading = false,
-  isError = false,
-  error,
-  onUpdateMeasurements,
-  onAddChild,
-  onBrowseWardrobe,
-  className = "",
-}) {
-  const [selectedChild, setSelectedChild] = useState(null);
+// "ملفات أطفالي": child cards with edit, delete and measurement updates.
+function MyChildren({ subscriptions }) {
+  const query = useChildren();
+  const deleteChild = useDeleteChild();
+  const [toDelete, setToDelete] = useState(null);
+  const [measuring, setMeasuring] = useState(null);
+  const children = Array.isArray(query.data) ? query.data : [];
 
-  const handleSaveMeasurements = async (updatedMeasurements) => {
-    if (!selectedChild || !onUpdateMeasurements) return;
+  const subscriptionFor = (childId) =>
+    subscriptions.find((sub) => sub.childId === childId && ["ACTIVE", "PAUSED", "PENDING"].includes(sub.status));
 
-    const height = Number(updatedMeasurements.heightCm);
-
-    if (!Number.isFinite(height) || height < 0) {
-      throw new Error("يرجى إدخال طول صحيح.");
-    }
-
-    try {
-      await onUpdateMeasurements(selectedChild.id, {
-        ...updatedMeasurements,
-        heightCm: height,
-      });
-
-      setSelectedChild(null);
-    } catch (err) {
-      console.error("Failed to update measurements:", err);
-      throw err;
-    }
+  const confirmDelete = () => {
+    if (!toDelete) return;
+    const { id, name } = toDelete;
+    deleteChild.mutate(id, {
+      onSuccess: () => {
+        toast.success(`تم حذف ملف ${name}`);
+        setToDelete(null);
+      },
+      onError: (err) => {
+        toast.error(
+          err?.response?.status === 409
+            ? "لا يمكن حذف هذا الطفل لأنه مرتبط باشتراك أو طلب سابق."
+            : getErrorMessage(err, "تعذر حذف ملف الطفل."),
+        );
+        setToDelete(null);
+      },
+    });
   };
 
   return (
-    <section
-      dir="rtl"
-      aria-label="ملفات أطفالي ومتتبع النمو الدوري"
-      className={`text-right ${className}`}
-    >
-      {/* Section Header */}
-      <div className="mb-5 flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="h-6 w-1 rounded-full bg-[#1E8349]"
-        />
-
-        <SectionHeading
-          title="ملفات أطفالي ومتتبع النمو الدوري"
-          align="right"
-        />
-      </div>
-
-      {/* Children Cards */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading ? (
-          <p className="col-span-full py-8 text-center text-sm text-muted">
-            جارٍ تحميل ملفات الأطفال...
-          </p>
-        ) : isError ? (
-          <p className="col-span-full py-8 text-center text-sm text-red-500">
-            {error?.response?.data?.message ||
-              "حدث خطأ أثناء تحميل ملفات الأطفال."}
-          </p>
-        ) : childrenProfiles.length === 0 ? (
-          <p className="col-span-full py-8 text-center text-sm text-muted">
-            لا توجد ملفات أطفال حتى الآن. أضيفي ملف طفلك للبدء!
-          </p>
-        ) : (
-          childrenProfiles.map((child) => (
-            <ChildCard
-              key={child.id}
-              child={child}
-              onBrowseWardrobe={onBrowseWardrobe}
-              onUpdateMeasurements={() => setSelectedChild(child)}
+    <section aria-labelledby="my-children" className="mb-10">
+      <SectionTitle
+        id="my-children"
+        title="ملفات أطفالي ومتتبع النمو الدوري"
+        subtitle="المقاسات والتفضيلات التي نجهز على أساسها كل صندوق"
+      />
+      <QueryBlock query={query} loadingLabel="جاري تحميل الأطفال..." errorTitle="تعذر تحميل ملفات الأطفال">
+        {children.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon={LuUsers}
+              title="لم تضيفي أي طفل بعد"
+              description="أنشئي ملف طفلك لنقترح المقاس المناسب ونجهز صندوقه الأول."
+              action={
+                <Link
+                  to="/addchild"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-olive px-5 text-sm font-bold text-white hover:bg-ink"
+                >
+                  <LuPlus className="h-4 w-4" aria-hidden="true" />
+                  إضافة طفل
+                </Link>
+              }
             />
-          ))
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {children.map((child) => (
+              <ChildCard
+                key={child.id}
+                child={child}
+                subscription={subscriptionFor(child.id)}
+                onDelete={() => setToDelete(child)}
+                onMeasure={() => setMeasuring(child)}
+              />
+            ))}
+            <Link
+              to="/addchild"
+              className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-[24px] border-2 border-dashed border-sand-line bg-sand-deep/40 p-6 text-center transition-colors hover:bg-sand-deep/70"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-sand-line bg-white text-olive">
+                <LuPlus className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="font-title text-lg font-bold text-olive">إضافة طفل جديد</span>
+              <span className="text-xs text-stone">سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية</span>
+            </Link>
+          </div>
         )}
+      </QueryBlock>
 
-        {/* Add New Child Card */}
-        {!isLoading && !isError && (
-          <button
-            type="button"
-            onClick={onAddChild}
-            className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-[#c7ddd1] bg-[#f4f8f6] p-6 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef7f2]"
-          >
-            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
-              <LuPlus className="h-5 w-5" aria-hidden="true" />
-            </span>
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title="حذف ملف الطفل"
+        tone="danger"
+        confirmLabel="حذف"
+        loading={deleteChild.isPending}
+        message={toDelete ? `هل تريدين حذف ملف ${toDelete.name}؟ لا يمكن التراجع عن هذا الإجراء.` : ""}
+        onConfirm={confirmDelete}
+        onClose={() => setToDelete(null)}
+      />
 
-            <h3 className="font-title mb-1.5 text-base font-bold text-text">
-              إضافة طفل جديد
-            </h3>
-
-            <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-muted">
-              سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
-            </p>
-
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-primary">
-              إضافة ملف نمو +
-            </span>
-          </button>
-        )}
-      </div>
-
-      {/* Change Size Modal */}
-      {selectedChild && (
-        <ChangeSizeModel
-          key={selectedChild.id}
-          childName={selectedChild.name}
-          previousMeasurements={{
-            heightCm: Number(selectedChild.height ?? 0),
-            weightKg: 12.8,
-            shoeSizeEu: "23",
-          }}
-          initialValues={{
-            heightCm: Number(selectedChild.height ?? 0),
-            weightKg: 13.1,
-            shoeSizeEu: "23",
-            measuredDate: new Date().toISOString().slice(0, 10),
-            selectedNotes: [],
-          }}
-          onClose={() => setSelectedChild(null)}
-          onSaveMeasurements={handleSaveMeasurements}
-        />
-      )}
+      {measuring && <MeasurementsModal child={measuring} onClose={() => setMeasuring(null)} />}
     </section>
   );
 }

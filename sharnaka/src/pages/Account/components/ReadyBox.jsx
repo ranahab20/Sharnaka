@@ -1,276 +1,356 @@
-import { LuTruck, LuPackageCheck, LuEye } from "react-icons/lu";
-import SectionHeading from "../../../components/SectionHeading";
+import { useState } from "react";
+import { LuArrowLeftRight, LuPackage, LuPackageCheck, LuTruck } from "react-icons/lu";
+import EmptyState from "../../../components/EmptyState";
+import ConfirmDialog from "../../../components/admin/ConfirmDialog";
+import Modal from "../../../components/admin/Modal";
+import StatusPill from "../../../components/admin/StatusPill";
 import Button from "../../../components/Button";
+import { useBoxShippingStatus, useConfirmBoxReceipt, useMyBoxes, useRequestPickup } from "../../../hooks/use-boxes";
+import { useCancelExchange, useCreateExchange, useMyExchanges } from "../../../hooks/use-exchanges";
+import { firstImageUrl, formatDate } from "../../../lib/format";
+import { CONDITION_LABELS, SIZE_LABELS, getLabel, statusLabel } from "../../../lib/labels";
+import { getErrorMessage } from "../../../lib/errors";
+import { toast } from "../../../Store/toast-store";
+import { ActionButton, Card, QueryBlock, SectionTitle } from "../shared/ui";
 
-const DEFAULT_READY_BOX = {
-  sectionTitle: "صندوق الاشتراك الدوري الجاهز",
-  cycleLabel: "دورة كل شهرين",
-  planBadge: "باقة المستكشف الصغير",
-  boxTitle: "صندوق الربيع التجديدي",
-  piecesSummary: "(12 قطعة منسقة)",
-  expectedShippingLabel: "تاريخ الشحن المتوقع:",
-  expectedShippingDate: "2 آذار 2025 (خلال 6 أيام)",
-  statusText: "حالة الصندوق: تم اختيار القطع وبدء التعقيم المعتمد",
-  stageLabel: "المرحلة 3 من 4",
-  stages: [
-    {
-      id: "taste",
-      label: "تخصيص الذوق",
-      state: "done", // "done" | "active" | "upcoming"
-    },
-    {
-      id: "sizes",
-      label: "اختيار المقاسات",
-      state: "done",
-    },
-    {
-      id: "sterilization",
-      label: "الفحص والتعقيم",
-      state: "active",
-    },
-    {
-      id: "delivery",
-      label: "تسليم المندوب",
-      state: "upcoming",
-    },
-  ],
-  sampleCaption: "عينة من القطع المجهزة لكِ في هذا الصندوق:",
-  sampleItems: [
-    {
-      id: "piece-1",
-      name: "قميص قطن",
-      image: "https://placehold.co/180x180/ece7e1/5c5246?text=Shirt",
-    },
-    {
-      id: "piece-2",
-      name: "شورت كتان",
-      image: "https://placehold.co/180x180/dce7de/3a5440?text=Shorts",
-    },
-    {
-      id: "piece-3",
-      name: "كارديجان",
-      image: "https://placehold.co/180x180/f2ebe2/665848?text=Cardigan",
-    },
-    {
-      id: "piece-4",
-      name: "سالوبيت",
-      image: "https://placehold.co/180x180/e6b8a2/6b3f2b?text=Romper",
-    },
-    {
-      id: "piece-5",
-      name: "فستان ربيعي",
-      image: "https://placehold.co/180x180/f5efe6/5c5347?text=Dress",
-    },
-  ],
-  extraPiecesCount: 7,
-  extraPiecesLabel: "قطع أخرى",
-  previewCtaLabel: "معاينة وتخصيص قطع الصندوق القادم",
-  pauseCtaLabel: "تجميد أو تأجيل الصندوق (للسفر)",
-};
+const STEPS = [
+  { status: "PREPARING", label: "تجهيز وتعقيم القطع" },
+  { status: "SHIPPED", label: "في الطريق إليكِ" },
+  { status: "DELIVERED", label: "مع طفلك" },
+  { status: "RETURNED", label: "تم الإرجاع" },
+];
 
-function getStageBarClass(state) {
-  switch (state) {
-    case "done":
-      return "bg-primary";
-    case "active":
-      return "bg-gradient-to-l from-[#1E8349] via-[#1E8349] to-[#d9ece2]";
-    case "upcoming":
-    default:
-      return "bg-[#e3ece7]";
-  }
+const EXCHANGE_REASONS = ["المقاس أصبح صغيراً", "المقاس كبير جداً", "القطعة غير مناسبة للموسم"];
+
+function BoxProgress({ status }) {
+  const current = STEPS.findIndex((step) => step.status === status);
+  return (
+    <ol className="mb-4 grid grid-cols-4 gap-2" aria-label="مراحل الصندوق">
+      {STEPS.map((step, index) => (
+        <li key={step.status} className="text-center">
+          <span
+            className={`mb-1.5 block h-1.5 rounded-full ${index <= current ? "bg-olive" : "bg-sand"}`}
+            aria-hidden="true"
+          />
+          <span className={`text-[11px] font-bold ${index === current ? "text-olive" : "text-stone"}`}>
+            {step.label}
+            {index === current && <span className="sr-only"> (المرحلة الحالية)</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
-function getStageTextClass(state) {
-  switch (state) {
-    case "active":
-      return "font-extrabold text-[primary]";
-    case "done":
-      return "font-bold text-text/80";
-    case "upcoming":
-    default:
-      return "font-medium text-primary";
-  }
+function PickupState({ boxId }) {
+  const { data } = useBoxShippingStatus(boxId);
+  const request = data?.pickupRequest;
+  if (!request) return null;
+  return (
+    <p className="text-xs font-bold text-olive">
+      طلب الاستلام: {statusLabel("pickup", request.status)}
+      {request.scheduledAt ? ` · موعد المندوب ${formatDate(request.scheduledAt)}` : ""}
+    </p>
+  );
 }
 
-function ReadyBox({
-  box = DEFAULT_READY_BOX,
-  onPreviewAndCustomize,
-  onPauseOrPostpone,
-  className = "",
-}) {
-  if (!box) return null;
-
-  const {
-    sectionTitle,
-    cycleLabel,
-    planBadge,
-    boxTitle,
-    piecesSummary,
-    expectedShippingLabel,
-    expectedShippingDate,
-    statusText,
-    stageLabel,
-    stages = [],
-    sampleCaption,
-    sampleItems = [],
-    extraPiecesCount = 0,
-    extraPiecesLabel = "قطع أخرى",
-    previewCtaLabel,
-    pauseCtaLabel,
-  } = box;
+function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExchange, busy }) {
+  const items = box.boxItems ?? [];
+  const canExchange = box.status === "DELIVERED" && subscription?.status === "ACTIVE" && !openExchange;
 
   return (
-    <section
-      dir="rtl"
-      aria-label={sectionTitle}
-      className={`text-right ${className}`}
-    >
-      {/* Top Section Header Row */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="h-6 w-1 rounded-full bg-primary"
-          />
-          <SectionHeading title={sectionTitle} align="right" />
+    <article className="rounded-[24px] border border-sand-line bg-white p-5" data-testid="box-card">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          {subscription?.plan?.name && (
+            <span className="mb-1 inline-block rounded-full bg-peach/50 px-2.5 py-0.5 text-[11px] font-bold text-peach-ink">
+              {subscription.plan.name}
+            </span>
+          )}
+          <h3 className="font-title text-lg font-bold text-olive">
+            صندوق الشهر {box.cycleNumber}
+            {subscription?.child?.name ? ` · ${subscription.child.name}` : ""}
+          </h3>
+          <p className="text-xs text-stone">
+            صندوق رقم #{box.id} · {items.length} قطعة
+            {box.shippedAt ? ` · شُحن ${formatDate(box.shippedAt)}` : ""}
+            {box.deliveredAt ? ` · وصل ${formatDate(box.deliveredAt)}` : ""}
+            {box.returnDueAt ? ` · الإرجاع قبل ${formatDate(box.returnDueAt)}` : ""}
+          </p>
         </div>
+        <StatusPill group="box" status={box.status} />
+      </div>
 
-        {cycleLabel && (
-          <span className="text-xs font-semibold text-text">{cycleLabel}</span>
+      <BoxProgress status={box.status} />
+
+      {items.length > 0 ? (
+        <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {items.map(({ id, clothingItem }) => (
+            <li key={id} className="overflow-hidden rounded-xl border border-sand-line bg-cream">
+              <img
+                src={firstImageUrl(clothingItem)}
+                alt=""
+                loading="lazy"
+                className="aspect-square w-full bg-sand-deep object-cover"
+              />
+              <div className="p-2">
+                <p className="truncate text-xs font-bold text-ink" title={clothingItem?.name}>
+                  {clothingItem?.name}
+                </p>
+                <p className="text-[10px] text-stone">
+                  {getLabel(SIZE_LABELS, clothingItem?.size)} · {getLabel(CONDITION_LABELS, clothingItem?.condition)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mb-4 text-xs text-stone">فريقنا يختار قطع هذا الصندوق الآن.</p>
+      )}
+
+      {box.status === "DELIVERED" && <PickupState boxId={box.id} />}
+      {openExchange && (
+        <p className="text-xs font-bold text-peach-ink">طلب استبدال المقاس: {statusLabel("exchange", openExchange.status)}</p>
+      )}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {box.status === "SHIPPED" && (
+          <ActionButton tone="solid" disabled={busy} onClick={onConfirm}>
+            <LuPackageCheck className="h-4 w-4" aria-hidden="true" />
+            تأكيد استلام الصندوق
+          </ActionButton>
+        )}
+        {box.status === "DELIVERED" && (
+          <ActionButton disabled={busy} onClick={onPickup}>
+            <LuTruck className="h-4 w-4" aria-hidden="true" />
+            طلب استلام الصندوق للإرجاع
+          </ActionButton>
+        )}
+        {canExchange && (
+          <ActionButton disabled={busy} onClick={onExchange}>
+            <LuArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+            طلب استبدال المقاس
+          </ActionButton>
         )}
       </div>
+    </article>
+  );
+}
 
-      {/* Main Ready Box Card */}
-      <div className="rounded-[26px] border border-border/70 bg-card p-5 shadow-2xs sm:p-7">
-        {/* Card Header: Plan Pill, Box Title & Expected Shipping Date */}
-        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            {planBadge && (
-              <div className="mb-2">
-                <span className="inline-flex items-center rounded-full bg-[#f6dfd8] px-3 py-1 text-[11px] font-extrabold text-[#b4533c]">
-                  {planBadge}
-                </span>
-              </div>
-            )}
+function ExchangeDialog({ target, onClose }) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const createExchange = useCreateExchange();
 
-            <h3 className="font-title text-lg font-bold text-text sm:text-xl">
-              {boxTitle}{" "}
-              {piecesSummary && (
-                <span className="font-semibold text-muted">
-                  {piecesSummary}
-                </span>
-              )}
-            </h3>
-          </div>
+  const submit = () => {
+    const text = reason.trim();
+    if (!text) {
+      setError("يرجى كتابة سبب الاستبدال.");
+      return;
+    }
+    if (text.length > 500) {
+      setError("السبب طويل جداً (500 حرف كحد أقصى).");
+      return;
+    }
+    createExchange.mutate(
+      { subscriptionId: target.box.subscriptionId, oldBoxId: target.box.id, reason: text },
+      {
+        onSuccess: () => {
+          toast.success("تم إرسال طلب استبدال المقاس");
+          onClose();
+        },
+        onError: (err) => setError(getErrorMessage(err, "تعذر إرسال الطلب.")),
+      },
+    );
+  };
 
-          {expectedShippingDate && (
-            <div className="text-right sm:text-left">
-              {expectedShippingLabel && (
-                <p className="text-[11px] font-medium text-muted">
-                  {expectedShippingLabel}
-                </p>
-              )}
-              <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-extrabold text-primary sm:text-sm">
-                <LuTruck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{expectedShippingDate}</span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Status & 4-Stage Progress Bar Box */}
-        <div className="mb-6 rounded-2xl border border-[#e3efe8]  p-4 sm:p-5">
-          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center justify-start gap-2">
-              <LuPackageCheck
-                className="h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span className="font-extrabold text-text">{statusText}</span>
-            </div>
-
-            {stageLabel && (
-              <span className="font-extrabold text-primary">
-                {stageLabel}
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {stages.map((stage) => (
-              <div key={stage.id} className="space-y-1.5">
-                <div
-                  className={`h-1.5 w-full rounded-full ${getStageBarClass(
-                    stage.state,
-                  )}`}
-                />
-                <p className={`text-[11px] ${getStageTextClass(stage.state)}`}>
-                  {stage.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Sample Pieces Strip */}
-        <div className="mb-6">
-          {sampleCaption && (
-            <p className="mb-3 text-xs font-bold text-muted">{sampleCaption}</p>
-          )}
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {sampleItems.map((item) => (
-              <div
-                key={item.id}
-                className="group relative aspect-square overflow-hidden rounded-2xl border border-border/60 bg-[#f6f8f7]"
-              >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="pointer-events-none absolute right-2 bottom-2 rounded-lg bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold text-text shadow-2xs">
-                  {item.name}
-                </span>
-              </div>
-            ))}
-
-            {/* "+7 قطع أخرى" Tile */}
-            {extraPiecesCount > 0 && (
-              <div className="flex aspect-square flex-col items-center justify-center rounded-2xl border border-[#d6eadf] bg-[#ebf6ef] p-3 text-center">
-                <span className="font-title text-lg font-extrabold text-primary">
-                  +{extraPiecesCount}
-                </span>
-                <span className="mt-0.5 text-[11px] font-bold text-primary">
-                  {extraPiecesLabel}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Action Buttons Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <Button
-            type="button"
-            onClick={() => onPreviewAndCustomize?.(box)}
-            radius="rounded-xl"
-            className="inline-flex h-11 items-center gap-2 !border-transparent !bg-primary px-5 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
-          >
-            <LuEye className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{previewCtaLabel}</span>
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      busy={createExchange.isPending}
+      size="sm"
+      title="طلب استبدال المقاس"
+      footer={
+        <>
+          <Button onClick={submit} disabled={createExchange.isPending} className="h-11 px-6 text-sm font-bold">
+            {createExchange.isPending ? "جاري الإرسال..." : "إرسال الطلب"}
           </Button>
-
-          <Button
-            type="button"
-            onClick={() => onPauseOrPostpone?.(box)}
-            radius="rounded-xl"
-            className="inline-flex h-11 items-center gap-2 !border-border/70 !bg-[#f4f8f6] px-4 text-xs font-bold !text-text/80 transition-colors hover:!bg-[#e9f2ed]"
-          >
-            <span>{pauseCtaLabel}</span>
+          <Button variant="outline" onClick={onClose} disabled={createExchange.isPending} className="h-11 px-6 text-sm font-bold">
+            إلغاء
           </Button>
-        </div>
+        </>
+      }
+    >
+      <p className="mb-3 text-sm text-stone">
+        صندوق الشهر {target.box.cycleNumber}. سنرسل مقاساً بديلاً ونستلم القطع الحالية دون رسوم توصيل.
+      </p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {EXCHANGE_REASONS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => {
+              setReason(preset);
+              setError("");
+            }}
+            className="cursor-pointer rounded-full border border-sand-line bg-white px-3 py-1.5 text-xs font-bold text-olive hover:bg-cream"
+          >
+            {preset}
+          </button>
+        ))}
       </div>
+      <label htmlFor="exchange-reason" className="mb-1.5 block text-sm font-bold text-ink">
+        سبب الاستبدال
+      </label>
+      <textarea
+        id="exchange-reason"
+        rows={3}
+        maxLength={500}
+        value={reason}
+        onChange={(e) => {
+          setReason(e.target.value);
+          setError("");
+        }}
+        aria-invalid={Boolean(error)}
+        className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none ${
+          error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+        }`}
+      />
+      {error && (
+        <p role="alert" className="mt-1.5 text-xs font-bold text-rose-ink">
+          {error}
+        </p>
+      )}
+    </Modal>
+  );
+}
+
+// "صندوق الاشتراك الدوري": open boxes with receipt, pickup and size-exchange actions.
+function ReadyBox({ subscriptions }) {
+  const boxesQuery = useMyBoxes({ page: 1, limit: 50 });
+  const exchangesQuery = useMyExchanges();
+  const confirmReceipt = useConfirmBoxReceipt();
+  const requestPickup = useRequestPickup();
+  const cancelExchange = useCancelExchange();
+  const [confirm, setConfirm] = useState(null); // { kind, box }
+  const [exchangeTarget, setExchangeTarget] = useState(null);
+
+  const boxes = boxesQuery.data?.items ?? [];
+  const exchanges = exchangesQuery.data?.items ?? [];
+  const openBoxes = boxes.filter((box) => box.status !== "RETURNED");
+  const returnedCount = boxes.length - openBoxes.length;
+  const subscriptionOf = (box) => subscriptions.find((sub) => sub.id === box.subscriptionId);
+  const openExchangeFor = (box) =>
+    exchanges.find((ex) => ex.oldBoxId === box.id && (ex.status === "PENDING" || ex.status === "APPROVED"));
+
+  const runConfirm = () => {
+    if (!confirm) return;
+    const { kind, box } = confirm;
+    const mutation = kind === "receipt" ? confirmReceipt : requestPickup;
+    mutation.mutate(box.id, {
+      onSuccess: () => {
+        toast.success(kind === "receipt" ? "تم تأكيد استلام الصندوق" : "تم إرسال طلب الاستلام، سيتواصل معك المندوب");
+        setConfirm(null);
+      },
+      onError: (err) => {
+        toast.error(getErrorMessage(err, "تعذر تنفيذ الإجراء."));
+        setConfirm(null);
+      },
+    });
+  };
+
+  return (
+    <section aria-labelledby="ready-box" className="mb-10">
+      <SectionTitle
+        id="ready-box"
+        title="صندوق الاشتراك الدوري"
+        subtitle={returnedCount > 0 ? `${returnedCount} صندوق سابق تم إرجاعه` : "تابعي صندوق طفلك من التجهيز حتى الإرجاع"}
+      />
+      <QueryBlock query={boxesQuery} loadingLabel="جاري تحميل الصناديق..." errorTitle="تعذر تحميل الصناديق">
+        {openBoxes.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon={LuPackage}
+              title="لا يوجد صندوق قيد التنفيذ"
+              description={
+                subscriptions.some((sub) => sub.status === "ACTIVE")
+                  ? "فريقنا يجهز صندوقك الأول خلال 2-3 أيام عمل. سيظهر هنا فور تجهيزه."
+                  : "اشتركي في باقة لتصلك أول صناديق طفلك."
+              }
+            />
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {openBoxes.map((box) => (
+              <BoxCard
+                key={box.id}
+                box={box}
+                subscription={subscriptionOf(box)}
+                openExchange={openExchangeFor(box)}
+                busy={confirmReceipt.isPending || requestPickup.isPending}
+                onConfirm={() => setConfirm({ kind: "receipt", box })}
+                onPickup={() => setConfirm({ kind: "pickup", box })}
+                onExchange={() => setExchangeTarget({ box })}
+              />
+            ))}
+          </div>
+        )}
+      </QueryBlock>
+
+      {exchanges.length > 0 && (
+        <Card className="mt-5">
+          <h3 className="font-title mb-3 flex items-center gap-2 text-lg font-bold text-olive">
+            <LuArrowLeftRight className="h-5 w-5" aria-hidden="true" />
+            طلبات استبدال المقاس
+          </h3>
+          <ul className="divide-y divide-sand-line">
+            {exchanges.map((exchange) => (
+              <li key={exchange.id} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-ink">
+                    طلب #{exchange.id} · صندوق #{exchange.oldBoxId}
+                  </p>
+                  <p className="text-xs text-stone">
+                    {exchange.reason} · {formatDate(exchange.createdAt)}
+                  </p>
+                </div>
+                <StatusPill group="exchange" status={exchange.status} />
+                {exchange.status === "PENDING" && (
+                  <ActionButton
+                    tone="danger"
+                    disabled={cancelExchange.isPending}
+                    onClick={() =>
+                      cancelExchange.mutate(exchange.id, {
+                        onSuccess: () => toast.success("تم إلغاء طلب الاستبدال"),
+                        onError: (err) => toast.error(getErrorMessage(err)),
+                      })
+                    }
+                  >
+                    إلغاء الطلب
+                  </ActionButton>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        title={confirm?.kind === "receipt" ? "تأكيد استلام الصندوق" : "طلب استلام الصندوق"}
+        message={
+          confirm?.kind === "receipt"
+            ? "هل وصلك الصندوق كاملاً؟ سيبدأ احتساب مدة استخدام القطع من اليوم."
+            : "سيحضر المندوب لاستلام القطع من باب المنزل. تأكدي من تجهيز جميع القطع."
+        }
+        confirmLabel={confirm?.kind === "receipt" ? "نعم، وصلني" : "أرسلي الطلب"}
+        cancelLabel="رجوع"
+        loading={confirmReceipt.isPending || requestPickup.isPending}
+        onConfirm={runConfirm}
+        onClose={() => setConfirm(null)}
+      />
+      {exchangeTarget && <ExchangeDialog target={exchangeTarget} onClose={() => setExchangeTarget(null)} />}
     </section>
   );
 }
