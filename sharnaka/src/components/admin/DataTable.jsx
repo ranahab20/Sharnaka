@@ -168,7 +168,9 @@ function DataTable({
                     ))}
                     {hasActions && (
                       <td
-                        className="sticky left-0 z-[1] border-b border-sand bg-white px-4 py-3.5 group-last:border-b-0"
+                        className={`sticky left-0 z-[1] border-b border-sand bg-white px-4 py-3.5 group-last:border-b-0 ${
+                          onRowClick ? "group-hover:bg-[#fbf8f4]" : ""
+                        }`}
                         onClick={(event) => event.stopPropagation()}
                       >
                         {actions.length > 0 && <RowActionsMenu actions={actions} />}
