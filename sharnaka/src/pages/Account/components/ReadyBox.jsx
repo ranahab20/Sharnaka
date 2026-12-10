@@ -42,21 +42,15 @@ function BoxProgress({ status }) {
   );
 }
 
-function PickupState({ boxId }) {
-  const { data } = useBoxShippingStatus(boxId);
-  const request = data?.pickupRequest;
-  if (!request) return null;
-  return (
-    <p className="text-xs font-bold text-olive">
-      طلب الاستلام: {statusLabel("pickup", request.status)}
-      {request.scheduledAt ? ` · موعد المندوب ${formatDate(request.scheduledAt)}` : ""}
-    </p>
-  );
-}
-
 function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExchange, busy }) {
   const items = box.boxItems ?? [];
-  const canExchange = box.status === "DELIVERED" && subscription?.status === "ACTIVE" && !openExchange;
+  const delivered = box.status === "DELIVERED";
+  // Pickup status only matters once the box is with the family.
+  const shippingQuery = useBoxShippingStatus(delivered ? box.id : null);
+  const pickupRequest = shippingQuery.data?.pickupRequest;
+  const pickupOpen = ["PENDING", "SCHEDULED"].includes(pickupRequest?.status);
+  const canPickup = delivered && shippingQuery.isSuccess && !pickupOpen;
+  const canExchange = delivered && subscription?.status === "ACTIVE" && !openExchange;
 
   return (
     <article className="rounded-[24px] border border-sand-line bg-white p-5" data-testid="box-card">
@@ -108,7 +102,12 @@ function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExcha
         <p className="mb-4 text-xs text-stone">فريقنا يختار قطع هذا الصندوق الآن.</p>
       )}
 
-      {box.status === "DELIVERED" && <PickupState boxId={box.id} />}
+      {delivered && pickupRequest && (
+        <p className="text-xs font-bold text-olive">
+          طلب الاستلام: {statusLabel("pickup", pickupRequest.status)}
+          {pickupRequest.scheduledAt ? ` · موعد المندوب ${formatDate(pickupRequest.scheduledAt)}` : ""}
+        </p>
+      )}
       {openExchange && (
         <p className="text-xs font-bold text-peach-ink">طلب استبدال المقاس: {statusLabel("exchange", openExchange.status)}</p>
       )}
@@ -120,7 +119,7 @@ function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExcha
             تأكيد استلام الصندوق
           </ActionButton>
         )}
-        {box.status === "DELIVERED" && (
+        {canPickup && (
           <ActionButton disabled={busy} onClick={onPickup}>
             <LuTruck className="h-4 w-4" aria-hidden="true" />
             طلب استلام الصندوق للإرجاع
