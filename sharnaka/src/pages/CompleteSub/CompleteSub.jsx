@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   LuCheck,
   LuPlus,
@@ -17,7 +17,6 @@ import {
 } from "react-icons/lu";
 import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
 import { useChildren } from "../../hooks/use-children";
 
 // const INITIAL_CHILDREN = [
@@ -153,12 +152,12 @@ function CompleteSub() {
   // const [selectedChildId, setSelectedChildId] = useState("child-zain");
 
   const [step, setStep] = useState(2);
-  const [selectedChildId, setSelectedChildId] = useState("");
+  const [pickedChildId, setSelectedChildId] = useState("");
 
   const { data: childrenResponse, isLoading, isError, error } = useChildren();
 
   const children = useMemo(() => {
-    const data = childrenResponse?.data;
+    const data = childrenResponse;
 
     if (!Array.isArray(data)) return [];
 
@@ -177,21 +176,12 @@ function CompleteSub() {
     }));
   }, [childrenResponse]);
 
-  // Automatically select the first child
-  useEffect(() => {
-    if (children.length === 0) {
-      setSelectedChildId("");
-      return;
-    }
-
-    const selectedExists = children.some(
-      (child) => String(child.id) === String(selectedChildId),
-    );
-
-    if (!selectedExists) {
-      setSelectedChildId(children[0].id);
-    }
-  }, [children, selectedChildId]);
+  // The picked child, or the first child when nothing valid is picked.
+  const selectedChildId = children.some(
+    (child) => String(child.id) === String(pickedChildId),
+  )
+    ? pickedChildId
+    : (children[0]?.id ?? "");
 
   const [selectedCycleId, setSelectedCycleId] = useState("monthly");
   const [address, setAddress] = useState({

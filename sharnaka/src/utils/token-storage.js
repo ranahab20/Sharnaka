@@ -1,49 +1,92 @@
+// localStorage persistence for the session. The auth store
+// (src/Store/auth-store.js) is the only writer; read it through the store.
 
 const TOKEN_KEY = "token";
 const REFRESH_TOKEN_KEY = "refreshToken";
 const USER_KEY = "user";
 
+function safeGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key, value) {
+  try {
+    if (value === null || value === undefined || value === "") {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, value);
+    }
+  } catch {
+    // Storage can be unavailable (private mode); the session then lives in memory only.
+  }
+}
+
 // Access token
 export function setToken(token) {
-  localStorage.setItem(TOKEN_KEY, token);
+  safeSet(TOKEN_KEY, token);
 }
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  const token = safeGet(TOKEN_KEY);
+  return token && token !== "undefined" && token !== "null" ? token : null;
 }
 
 export function removeToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  safeSet(TOKEN_KEY, null);
 }
 
 // Refresh token
 export function setRefreshToken(token) {
-  localStorage.setItem(REFRESH_TOKEN_KEY, token);
+  safeSet(REFRESH_TOKEN_KEY, token);
 }
 
 export function getRefreshToken() {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+  const token = safeGet(REFRESH_TOKEN_KEY);
+  return token && token !== "undefined" && token !== "null" ? token : null;
 }
 
 export function removeRefreshToken() {
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  safeSet(REFRESH_TOKEN_KEY, null);
 }
 
 // User
 export function setUser(user) {
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  safeSet(USER_KEY, user ? JSON.stringify(user) : null);
 }
 
 export function getUser() {
-  const user = localStorage.getItem(USER_KEY);
-  return user ? JSON.parse(user) : null;
+  const raw = safeGet(USER_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
 }
 
 export function removeUser() {
-  localStorage.removeItem(USER_KEY);
+  safeSet(USER_KEY, null);
 }
 
-// Logout
+// Whole session
+export function readSession() {
+  return {
+    user: getUser(),
+    accessToken: getToken(),
+    refreshToken: getRefreshToken(),
+  };
+}
+
+export function writeSession({ user, accessToken, refreshToken }) {
+  if (user !== undefined) setUser(user);
+  if (accessToken !== undefined) setToken(accessToken);
+  if (refreshToken !== undefined) setRefreshToken(refreshToken);
+}
+
 export function logout() {
   removeToken();
   removeRefreshToken();

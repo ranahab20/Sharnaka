@@ -1,59 +1,41 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { addChild, deleteChild, getChild, getChildren, updateChild } from "../api/children";
+import { useAuthStore } from "../Store/auth-store";
+import { qk } from "./query-keys";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
-
-import {
-  getChildren,
-  addChild,
-  updateChild,
-  deleteChild,
-} from "../api/children";
-
+// -> data: [child]
 export const useChildren = () => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   return useQuery({
-    queryKey: ["children"],
+    queryKey: qk.children,
     queryFn: getChildren,
+    enabled: isAuthenticated,
   });
 };
 
-export const useAddChild = () => {
-  const queryClient = useQueryClient();
+// -> data: child
+export const useChild = (childId) =>
+  useQuery({
+    queryKey: qk.child(childId),
+    queryFn: () => getChild(childId),
+    enabled: Boolean(childId),
+  });
 
+function useChildMutation(mutationFn) {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: addChild,
+    mutationFn,
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["children"],
-      });
+      queryClient.invalidateQueries({ queryKey: qk.children });
     },
   });
-};
+}
 
-export const useUpdateChild = () => {
-  const queryClient = useQueryClient();
+// mutate({ name, birthDate, height, stylePrefs? })
+export const useAddChild = () => useChildMutation(addChild);
 
-  return useMutation({
-    mutationFn: updateChild,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["children"],
-      });
-    },
-  });
-};
+// mutate({ childId, childData })
+export const useUpdateChild = () => useChildMutation(updateChild);
 
-export const useDeleteChild = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: deleteChild,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["children"],
-      });
-    },
-  });
-};
+// mutate(childId)
+export const useDeleteChild = () => useChildMutation(deleteChild);

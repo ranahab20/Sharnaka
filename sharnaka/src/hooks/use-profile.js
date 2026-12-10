@@ -1,37 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getProfile, getWallet, topUpWallet } from "../api/profile";
+import { changePassword, getMe, updateMe } from "../api/users";
+import { useAuthStore } from "../Store/auth-store";
+import { qk } from "./query-keys";
 
-export const useProfile = () => {
+// -> data: user { id, name, email, phone, address, role, walletBalance, ... }
+export const useProfile = (options = {}) => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   return useQuery({
-    queryKey: ["profile"],
-    queryFn: getProfile,
-  });
-};
-// GET wallet
-export const useWallet = () => {
-  return useQuery({
-    queryKey: ["wallet"],
-    queryFn: getWallet,
+    queryKey: qk.profile,
+    queryFn: getMe,
+    enabled: isAuthenticated && (options.enabled ?? true),
   });
 };
 
-// POST wallet top-up
-export const useTopUpWallet = () => {
+// mutate({ name?, phone?, address? })
+export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: topUpWallet,
-
-    onSuccess: () => {
-      // Refresh wallet balance after successful top-up
-      queryClient.invalidateQueries({
-        queryKey: ["wallet"],
-      });
-
-      // Refresh profile too, in case its balance is updated
-      queryClient.invalidateQueries({
-        queryKey: ["profile"],
-      });
+    mutationFn: updateMe,
+    onSuccess: (user) => {
+      if (user) useAuthStore.getState().setUser(user);
+      queryClient.invalidateQueries({ queryKey: qk.profile });
     },
   });
 };
+
+// mutate({ currentPassword, newPassword })
+export const useChangePassword = () => useMutation({ mutationFn: changePassword });
+
+// Wallet hooks used to live here; re-exported for existing imports.
+export { useWallet, useTopUpWallet } from "./use-wallet";

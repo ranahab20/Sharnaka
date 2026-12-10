@@ -1,103 +1,112 @@
-
 import axios from "axios";
+import { API_URL } from "../lib/config";
+import { useAuthStore } from "../Store/auth-store";
+import { redirectToLogin } from "../lib/navigation";
 
-import {
-  getToken,
-  getRefreshToken,
-  setToken,
-  setRefreshToken,
-  logout,
-} from "../utils/token-storage";
+export { getErrorMessage, isInsufficientBalanceError } from "../lib/errors";
 
-const BASE_URL = "https://sharnaqa-production.up.railway.app/api";
+/*
+ * HTTP layer convention
+ * ---------------------
+ * The backend wraps every success as { success, message, data }.
+ * The response interceptor below unwraps it, so `api.get(...)` resolves to
+ * `data` itself (the payload), never to the axios response object.
+ * Every function in src/api/*.js therefore returns the payload:
+ *   - single objects: the object, e.g. getMe() -> { id, name, ... }
+ *   - lists: { data: [...], meta } (or pagination/purchases on older routes);
+ *     pass them through normalizeList() from ./normalize to get { items, meta }.
+ * Errors stay axios errors: use getErrorMessage(err) for an Arabic message,
+ * and err.response?.status / err.response?.data?.message when you need detail.
+ */
 
-// Create Axios instance
 const api = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: API_URL,
+  timeout: 30000,
+  // No global Content-Type: axios sets JSON for plain objects and the
+  // multipart boundary for FormData by itself.
 });
 
-// Attach access token to every request
-api.interceptors.request.use(
-  (config) => {
-    const token = getToken();
+const AUTH_ROUTES = /\/auth\/(login|register|refresh)\b/;
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use((config) => {
+  const { accessToken } = useAuthStore.getState();
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    // Let the browser set multipart/form-data with its boundary.
+    if (typeof config.headers.delete === "function") {
+      config.headers.delete("Content-Type");
+    } else {
+      delete config.headers["Content-Type"];
     }
+  }
+  return config;
+});
 
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+function unwrap(body) {
+  if (body && typeof body === "object" && "success" in body && "data" in body) {
+    return body.data;
+  }
+  return body;
+}
 
-// Prevent multiple refresh requests at the same time
+// One refresh at a time. Concurrent 401s wait on the same promise (the queue).
 let refreshPromise = null;
 
-// Handle expired access tokens
-api.interceptors.response.use(
-  (response) => response,
+async function refreshTokens() {
+  const { refreshToken } = useAuthStore.getState();
+  if (!refreshToken) throw new Error("No refresh token");
+  // Plain axios, so this call never re-enters the interceptors.
+  const response = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
+  const payload = unwrap(response.data);
+  if (!payload?.accessToken) throw new Error("Invalid refresh response");
+  useAuthStore.getState().setTokens({
+    accessToken: payload.accessToken,
+    refreshToken: payload.refreshToken,
+  });
+  return payload.accessToken;
+}
 
+function endSession() {
+  useAuthStore.getState().logout();
+  redirectToLogin();
+}
+
+api.interceptors.response.use(
+  (response) => unwrap(response.data),
   async (error) => {
-    const originalRequest = error.config;
+    const original = error.config;
+    const status = error.response?.status;
 
     if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest._retry &&
-      !originalRequest.url?.includes("/auth/login") &&
-      !originalRequest.url?.includes("/auth/refresh") &&
-      !originalRequest.url?.includes("/auth/register")
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !AUTH_ROUTES.test(original.url ?? "")
     ) {
-      originalRequest._retry = true;
+      const { accessToken, refreshToken } = useAuthStore.getState();
+      // Anonymous visitor: nothing to refresh, no redirect.
+      if (!accessToken && !refreshToken) return Promise.reject(error);
 
-      const refreshToken = getRefreshToken();
-
-      if (!refreshToken) {
-        logout();
-        return Promise.reject(error);
-      }
-
+      original._retry = true;
       try {
         if (!refreshPromise) {
-          refreshPromise = axios
-            .post(`${BASE_URL}/auth/refresh`, {
-              refreshToken,
-            })
-            .then((response) => {
-              const data = response.data;
-
-              setToken(data.accessToken);
-
-              // Some backends rotate refresh tokens
-              if (data.refreshToken) {
-                setRefreshToken(data.refreshToken);
-              }
-
-              return data.accessToken;
-            })
-            .finally(() => {
-              refreshPromise = null;
-            });
+          refreshPromise = refreshTokens().finally(() => {
+            refreshPromise = null;
+          });
         }
-
-        const newAccessToken = await refreshPromise;
-
-        originalRequest.headers.Authorization =
-          `Bearer ${newAccessToken}`;
-
-        return api(originalRequest);
-
-      } catch (refreshError) {
-        logout();
-        return Promise.reject(refreshError);
+        const newToken = await refreshPromise;
+        original.headers.Authorization = `Bearer ${newToken}`;
+        return api(original);
+      } catch {
+        endSession();
+        return Promise.reject(error);
       }
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

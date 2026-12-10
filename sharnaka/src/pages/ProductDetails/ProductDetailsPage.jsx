@@ -1,28 +1,8 @@
 import { useParams } from "react-router-dom";
 import ProductDetails from "./ProductDetails";
 import { useClothingItem } from "../../hooks/use-products";
-
-const IMAGE_BASE_URL = "https://sharnaqa-production.up.railway.app";
-
-const SIZE_LABELS = {
-  SIZE_0_3M: "0–3 أشهر",
-  SIZE_3_6M: "3–6 أشهر",
-  SIZE_6_9M: "6–9 أشهر",
-  SIZE_9_12M: "9–12 شهر",
-  SIZE_12_18M: "12–18 شهر",
-  SIZE_18_24M: "18–24 شهر",
-  SIZE_2_3Y: "2–3 سنوات",
-  SIZE_3_4Y: "3–4 سنوات",
-  SIZE_4_5Y: "4–5 سنوات",
-  SIZE_5_6Y: "5–6 سنوات",
-};
-
-const CONDITION_LABELS = {
-  NEW: "جديدة",
-  LIKE_NEW: "كالجديدة",
-  GOOD: "بحالة جيدة",
-  FAIR: "بحالة مقبولة",
-};
+import { CONDITION_LABELS, SIZE_LABELS } from "../../lib/labels";
+import { imageUrl } from "../../lib/format";
 
 function ProductDetailsPage() {
   const { id } = useParams();
@@ -48,12 +28,7 @@ function ProductDetailsPage() {
   if (!product) return null;
 
   // Convert backend image objects into image URLs
-  const images =
-    product.images?.map((image) =>
-      image.imageUrl.startsWith("http")
-        ? image.imageUrl
-        : `${IMAGE_BASE_URL}${image.imageUrl}`,
-    ) || [];
+  const images = product.images?.map((image) => imageUrl(image)) || [];
 
   // Prepare product data for ProductDetails.jsx
   const formattedProduct = {
@@ -85,6 +60,7 @@ function ProductDetailsPage() {
   return (
     <div className="container mx-auto px-4 py-10">
       <ProductDetails
+        key={formattedProduct.id}
         product={formattedProduct}
         onAddToCart={(item) => {
           console.log("Product selected:", item);

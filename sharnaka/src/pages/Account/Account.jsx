@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 
 import WelcomeSec from "./components/WelcomeSec";
@@ -48,13 +47,13 @@ function Account() {
     );
   }
 
-  const user = profile?.data;
+  const user = profile;
 
   // Wallet balance
-  const walletBalance = Number(walletResponse?.data?.walletBalance ?? 0);
+  const walletBalance = Number(walletResponse?.walletBalance ?? 0);
 
   // Children array
-  const childrenProfiles = childrenResponse?.data ?? [];
+  const childrenProfiles = Array.isArray(childrenResponse) ? childrenResponse : [];
 
   const welcomeData = {
     userName: user?.name ?? "",

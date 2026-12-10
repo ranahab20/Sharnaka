@@ -53,7 +53,7 @@ function SubscriptionsSection({
   } = useSubscriptionPlans();
 
   // The API returns { success, message, data: [...] }
-  const plans = plansResponse?.data ?? [];
+  const plans = Array.isArray(plansResponse) ? plansResponse : [];
 
   const handleChoosePlan = (plan) => {
     const selectionPayload = {

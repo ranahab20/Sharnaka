@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { getErrorMessage } from "../../lib/errors";
 
 import HeroSell from "./Components/HeroSell";
 import ItemDetails from "./Components/ItemDetails";
@@ -18,25 +19,19 @@ function Sell() {
     setIsError(false);
 
     try {
-      console.log("Sending trade-in data:", formData);
-
-      const response = await mutateAsync({
+      // The request is multipart now (see api/tradeIn.js). The sell page
+      // still has to pass size, condition and images.
+      await mutateAsync({
         description: formData.description,
+        size: formData.size,
+        condition: formData.condition,
+        images: formData.images,
       });
 
-      console.log("Trade-in response:", response);
-
-      setSubmitMessage(
-        response.message || "تم إرسال طلب الفحص والتقييم بنجاح.",
-      );
+      setSubmitMessage("تم إرسال طلب الفحص والتقييم بنجاح.");
     } catch (error) {
-      console.error("Trade-in error:", error.response?.data);
-
       setIsError(true);
-
-      setSubmitMessage(
-        error.response?.data?.message || "حدث خطأ أثناء إرسال الطلب.",
-      );
+      setSubmitMessage(getErrorMessage(error, "حدث خطأ أثناء إرسال الطلب."));
     }
   };
 

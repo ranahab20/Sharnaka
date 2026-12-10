@@ -1,28 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import {
-  getCatalogItems,
-  getClothingItems,
-  getClothingItemById,
-} from "../api/products";
-
-export const useCatalogItems = (params = {}) => {
-  return useQuery({
-    queryKey: ["catalog-items", params],
-    queryFn: () => getCatalogItems(params),
-  });
-};
-
-export const useClothingItems = (params = {}) => {
-  return useQuery({
-    queryKey: ["clothing-items", params],
-    queryFn: () => getClothingItems(params),
-  });
-};
-
-export const useClothingItem = (id) => {
-  return useQuery({
-    queryKey: ["clothing-item", id],
-    queryFn: () => getClothingItemById(id),
-    enabled: Boolean(id),
-  });
-};
+// Older hook names kept for existing pages. They now use the public catalog
+// (GET /catalog/items), which works without login. New code: use ./use-catalog.
+// Admin listing of all clothing items: useAdminClothingItems in ./use-admin.
+export {
+  useCatalogItems,
+  useCatalogItems as useClothingItems,
+  useCatalogItem as useClothingItem,
+} from "./use-catalog";

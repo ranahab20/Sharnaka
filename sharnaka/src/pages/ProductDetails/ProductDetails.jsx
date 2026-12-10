@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { CiHeart } from "react-icons/ci";
 import { FaHeart } from "react-icons/fa";
 import { HiOutlineShoppingBag } from "react-icons/hi2";
@@ -35,18 +35,11 @@ function ProductDetails({
         ? [product.image]
         : [];
 
+  // State resets when the product changes because the parent passes
+  // key={product.id}, which remounts this component.
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [liked, setLiked] = useState(Boolean(product?.isFavorite));
   const [activeTab, setActiveTab] = useState("description");
-
-  useEffect(() => {
-    setActiveImageIndex(0);
-    setActiveTab("description");
-  }, [product?.id]);
-
-  useEffect(() => {
-    setLiked(Boolean(product?.isFavorite));
-  }, [product?.id, product?.isFavorite]);
 
   if (!product) return null;
 

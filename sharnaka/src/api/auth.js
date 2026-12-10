@@ -1,34 +1,21 @@
+import api from "./axios";
 
-import axios from "axios";
+// All functions return the payload (see ./axios.js).
 
-const BASE_URL = "https://sharnaqa-production.up.railway.app/api";
+// { identifier (email or phone), password } -> { user, accessToken, refreshToken }
+export const login = (credentials) => api.post("/auth/login", credentials);
 
-export const loginUser = async (credentials) => {
-  const response = await axios.post(
-    `${BASE_URL}/auth/login`,
-    credentials
-  );
+// { name, email, phone, address?, password, confirmPassword } -> { user, accessToken, refreshToken }
+export const register = (data) => api.post("/auth/register", data);
 
-  return response.data;
-};
+// refreshToken -> { accessToken, refreshToken }. The axios layer refreshes by itself;
+// this is here for completeness.
+export const refresh = (refreshToken) => api.post("/auth/refresh", { refreshToken });
 
-export const registerUser = async (userData) => {
-  const response = await axios.post(
-    `${BASE_URL}/auth/register`,
-    userData
-  );
+export const logoutAll = () => api.post("/auth/logout-all");
+export const logoutOthers = () => api.post("/auth/logout-others");
 
-  return response.data;
-};
-
-// Refresh access token
-export const refreshAccessToken = async (refreshToken) => {
-  const response = await axios.post(
-    `${BASE_URL}/auth/refresh`,
-    {
-      refreshToken,
-    }
-  );
-
-  return response.data;
-};
+// Older names, kept for existing imports.
+export const loginUser = login;
+export const registerUser = register;
+export const refreshAccessToken = refresh;

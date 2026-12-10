@@ -1,12 +1,12 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import StoreHero from "./components/StoreHero";
-import OffersSection from "./components/OffersSection";
 import ProductFilterSidebar from "./components/ProductFiltersSidebar";
 import ProductsGridSection from "./components/ProductsGridSection";
 import { useCartStore } from "../../Store/cart-store";
 import { getUser } from "../../utils/token-storage";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useClothingItems } from "../../hooks/use-products";
+import { firstImageUrl } from "../../lib/format";
 
 const INITIAL_FILTERS = {
   search: "",
@@ -178,11 +178,7 @@ const INITIAL_FILTERS = {
 // ];
 
 
-const IMAGE_BASE_URL = "https://sharnaqa-production.up.railway.app";
-
 const mapBackendProduct = (item) => {
-  const imageUrl = item.images?.[0]?.imageUrl;
-
   return {
     id: item.id,
     title: item.name || "منتج بدون اسم",
@@ -213,11 +209,7 @@ const mapBackendProduct = (item) => {
 
     status: item.status,
 
-    image: imageUrl
-      ? imageUrl.startsWith("http")
-        ? imageUrl
-        : `${IMAGE_BASE_URL}${imageUrl}`
-      : "https://placehold.co/400x340?text=No+Image",
+    image: firstImageUrl(item),
   };
 };
 
@@ -241,13 +233,10 @@ function ProductsPage() {
     limit: 100,
   });
 
-  // Extract products from API response
-  const products = productsResponse?.data || [];
-
-  // Map backend products to frontend product structure
+  // Map backend products ({ items, meta } from the hook) to the card structure
   const mappedProducts = useMemo(() => {
-    return products.map(mapBackendProduct);
-  }, [products]);
+    return (productsResponse?.items ?? []).map(mapBackendProduct);
+  }, [productsResponse]);
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);

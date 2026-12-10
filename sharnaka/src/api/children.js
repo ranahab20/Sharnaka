@@ -1,26 +1,19 @@
+import api from "./axios";
 
-import api from "./axios"; // Adjust this path to your Axios file
+// Children of the logged-in parent. All functions return the payload.
 
-// GET all children belonging to the logged-in parent
-export const getChildren = async () => {
-  const response = await api.get("/children");
-  return response.data;
-};
+// -> [child]
+export const getChildren = () => api.get("/children");
 
-// POST - Add a child
-export const addChild = async (childData) => {
-  const response = await api.post("/children", childData);
-  return response.data;
-};
+// -> child
+export const getChild = (id) => api.get(`/children/${id}`);
 
-// PATCH - Update a child
-export const updateChild = async ({ childId, childData }) => {
-  const response = await api.patch(`/children/${childId}`, childData);
-  return response.data;
-};
+// { name, birthDate (ISO), height, stylePrefs? } -> child
+export const addChild = (childData) => api.post("/children", childData);
+export const createChild = addChild;
 
-// DELETE - Delete a child
-export const deleteChild = async (childId) => {
-  const response = await api.delete(`/children/${childId}`);
-  return response.data;
-};
+// ({ childId, childData }) -> child
+export const updateChild = ({ childId, childData }) =>
+  api.patch(`/children/${childId}`, childData);
+
+export const deleteChild = (childId) => api.delete(`/children/${childId}`);
