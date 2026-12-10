@@ -203,7 +203,8 @@ function TradeInReviewModal({ tradeIn, mode, onClose }) {
                   onChange={(event) => set("color")(event.target.value)}
                   className={`${adminInputClass} cursor-pointer`}
                 >
-                  <option value="">بدون لون</option>
+                  {/* Leaving colour out falls back to the trade-in's colour, so "no colour" only fits when it has none. */}
+                  {!COLOR_LABELS[tradeIn.color] && <option value="">بدون لون</option>}
                   {COLOR_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
