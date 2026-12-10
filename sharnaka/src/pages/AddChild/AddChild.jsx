@@ -50,7 +50,7 @@ function AddChild() {
   const childQuery = useChild(childId);
 
   return (
-    <main className="bg-bg2 py-10">
+    <div className="bg-bg2 py-10">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {childId && childQuery.isLoading && <Spinner fullPage label="جاري تحميل ملف الطفل..." showLabel />}
         {childId && childQuery.isError && (
@@ -60,7 +60,7 @@ function AddChild() {
           <ChildForm key={childQuery.data?.id ?? "new"} child={childQuery.data ?? null} next={next} />
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

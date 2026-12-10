@@ -61,7 +61,7 @@ function LoginPage() {
         className="pointer-events-none absolute inset-0 z-0 h-full w-full object-contain object-left"
       />
 
-      <main className="relative z-10 flex w-full max-w-[1216px] justify-center px-4 py-12 sm:px-6 lg:mx-auto lg:justify-start lg:px-16 lg:pt-24">
+      <div className="relative z-10 flex w-full max-w-[1216px] justify-center px-4 py-12 sm:px-6 lg:mx-auto lg:justify-start lg:px-16 lg:pt-24">
         <div className="w-full max-w-[440px] rounded-[28px] border border-border/80 bg-bg2 p-6 shadow-md sm:p-7">
           <div className="mb-5 text-center">
             <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-primary">
@@ -195,7 +195,7 @@ function LoginPage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

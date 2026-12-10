@@ -1,155 +1,106 @@
 import { useState } from "react";
-import {
-  LuSmile,
-  LuRefreshCw,
-  LuSprayCan,
-  LuChevronDown,
-} from "react-icons/lu";
-import SectionHeading from "../../../components/SectionHeading";
+import { Link } from "react-router-dom";
+import { LuChevronDown, LuMessageCircle, LuRefreshCw, LuSmile, LuSprayCan, LuPause, LuArrowLeft } from "react-icons/lu";
 
-const DEFAULT_FAQ_ITEMS = [
+const FAQ_ITEMS = [
   {
-    id: "stains_and_wear",
-    icon: "smile",
+    id: "stains",
+    Icon: LuSmile,
     question: "ماذا لو اتسخت إحدى القطع ببقع صعبة أو تمزقت أثناء لعب طفلي؟",
     answer:
-      'لا داعي للقلق إطلاقاً! نحن ندرك تماماً طبيعة الأطفال وفوضاهم الجميلة أثناء الأكل والاستكشاف. جميع باقات "شرنقة" تتضمن تأمين الاستخدام الطبيعي بنسبة 100%. لن تدفعي أي غرامة مقابل بقع الطعام، ألوان الرسم، أو تآكل الركبتين العادي. فريقنا المتخصص يتولى إزالة البقع وإصلاح القطع باحترافية.',
+      'لا داعي للقلق إطلاقاً! نحن ندرك طبيعة الأطفال وفوضاهم الجميلة أثناء الأكل والاستكشاف. جميع باقات "شرنقة" تتضمن تأمين الاستخدام الطبيعي بنسبة 100%. لن تدفعي أي غرامة مقابل بقع الطعام أو ألوان الرسم أو تآكل الركبتين العادي، وفريقنا يتولى إزالة البقع وإصلاح القطع باحترافية.',
   },
   {
-    id: "size_swap_growth",
-    icon: "swap",
+    id: "size",
+    Icon: LuRefreshCw,
     question: "كيف يتم تبديل المقاس عندما يمر طفلي بطفرة نمو مفاجئة؟",
     answer:
-      "يمكنك طلب تبديل المقاس مباشرة من حسابك أو عبر فريق الدعم بنقرة واحدة بمجرد أن يصبح المقاس الحالي ضيقاً. نقوم بإرسال المقاس الجديد مع مندوب التوصيل واستلام القطعة السابقة في الوقت نفسه حسب مزايا باقتك.",
+      "اطلبي تبديل المقاس من صفحة حسابك بنقرة واحدة بمجرد أن يصبح المقاس الحالي ضيقاً. نرسل المقاس الجديد مع المندوب ونستلم القطع السابقة في الوقت نفسه دون رسوم توصيل.",
   },
   {
-    id: "pause_subscription",
-    icon: "pause",
-    question:
-      "هل يمكنني إيقاف أو تجميد الاشتراك مؤقتاً أثناء العطلات أو السفر؟",
+    id: "pause",
+    Icon: LuPause,
+    question: "هل يمكنني إيقاف أو تجميد الاشتراك مؤقتاً أثناء العطلات أو السفر؟",
     answer:
-      "نعم بكل مرونة، يمكنك تجميد اشتراكك مؤقتاً أو استئنافه في أي وقت أثناء السفر أو العطلات دون رسوم إضافية مزعجة، لتبقى تجربتك مريحة ومناسبة لجدول عائلتك.",
+      "نعم، يمكنك إيقاف اشتراكك مؤقتاً واستئنافه في أي وقت من حسابك. تُمدد مدة الاشتراك ومواعيد الدفعات تلقائياً بعدد أيام التوقف، دون أي رسوم إضافية.",
   },
   {
-    id: "hygiene_and_sterilization",
-    icon: "hygiene",
+    id: "hygiene",
+    Icon: LuSprayCan,
     question: "كيف تضمنون النظافة والتعقيم الفائق لملابس الأطفال؟",
     answer:
-      "تمر كل قطعة ببروتوكول فحص وتعقيم من 7 مراحل باستخدام منظفات لطيفة ومضادة للحساسية وتعقيم بالبخار بدرجات حرارة مناسبة لنوع القماش، ثم تُغلّف بعناية صحية قبل وصولها إلى باب منزلك.",
+      "تمر كل قطعة ببروتوكول فحص وتعقيم من 7 مراحل باستخدام منظفات لطيفة مضادة للحساسية وتعقيم بالبخار بدرجات حرارة مناسبة لنوع القماش، ثم تُغلّف بعناية صحية قبل وصولها إلى باب منزلك.",
   },
 ];
 
-function FaqQuestionIcon({ type }) {
-  switch (type) {
-    case "smile":
-      return (
-        <LuSmile
-          className="h-4 w-4 shrink-0 text-[#1E8349]"
-          aria-hidden="true"
-        />
-      );
-    case "swap":
-      return (
-        <LuRefreshCw
-          className="h-4 w-4 shrink-0 text-[#1E8349]"
-          aria-hidden="true"
-        />
-      );
-    case "hygiene":
-    default:
-      return (
-        <LuSprayCan
-          className="h-4 w-4 shrink-0 text-[#1E8349]"
-          aria-hidden="true"
-        />
-      );
-  }
-}
-
-function FAQ({
-  items = DEFAULT_FAQ_ITEMS,
-  eyebrow = "إجابات شفافة ومريحة",
-  title = "الأسئلة الشائعة حول الاشتراكات",
-  defaultOpenId = "stains_and_wear",
-  className = "",
-}) {
-  const [openId, setOpenId] = useState(defaultOpenId);
-
-  const handleToggle = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
-  };
+function FAQ() {
+  const [openId, setOpenId] = useState(FAQ_ITEMS[0].id);
 
   return (
-    <section
-      dir="ltr"
-      aria-label={title}
-      className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
-    >
+    <section aria-labelledby="faq-title" className="bg-bg2 pb-16">
       <div className="mx-auto max-w-[920px] px-4 sm:px-6 lg:px-8">
-        {/* Eyebrow Pill */}
-        {eyebrow && (
-          <div className="mb-2 flex justify-center">
-            <span className="text-xs font-extrabold text-primary">
-              {eyebrow}
-            </span>
-          </div>
-        )}
+        <p className="mb-2 text-center text-xs font-bold text-olive">إجابات شفافة ومريحة</p>
+        <h2 id="faq-title" className="font-title mb-8 text-center text-2xl font-bold text-olive sm:text-3xl">
+          الأسئلة الشائعة حول الاشتراكات
+        </h2>
 
-        {/* Heading */}
-        <SectionHeading
-          title={title}
-          align="center"
-          className="mx-auto mb-8 max-w-2xl"
-        />
-
-        {/* Accordion Items */}
-        <div className="space-y-3.5">
-          {items.map((item) => {
-            const isOpen = openId === item.id;
-            const panelId = `faq-panel-${item.id}`;
-
+        <div className="space-y-3">
+          {FAQ_ITEMS.map(({ id, Icon, question, answer }) => {
+            const isOpen = openId === id;
             return (
-              <div
-                key={item.id}
-                className="overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-2xs transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleToggle(item.id)}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-right transition-colors hover:bg-[#fafdfb] sm:px-6"
-                >
-                  {/* Left in RTL: Chevron Indicator */}
-                  <LuChevronDown
-                    className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                    aria-hidden="true"
-                  />
-
-                  {/* Right in RTL: Question + Icon */}
-                  <div className="flex flex-1 items-center justify-end gap-2.5">
-                    <span className="text-xs font-extrabold text-text sm:text-sm">
-                      {item.question}
-                    </span>
-                    <FaqQuestionIcon type={item.icon} />
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div
-                    id={panelId}
-                    className="border-t border-border/50 px-5 pt-3 pb-5 text-right sm:px-6"
+              <div key={id} className="overflow-hidden rounded-[20px] border border-sand-line bg-sand-deep/60">
+                <h3>
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(isOpen ? null : id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-${id}`}
+                    className="flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-right"
                   >
-                    <p className="text-xs leading-loose font-medium text-text sm:text-[13px]">
-                      {item.answer}
-                    </p>
+                    <Icon className="h-5 w-5 shrink-0 text-olive" aria-hidden="true" />
+                    <span className="flex-1 text-sm font-bold text-ink">{question}</span>
+                    <LuChevronDown
+                      className={`h-4 w-4 shrink-0 text-olive transition-transform ${isOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </h3>
+                {isOpen && (
+                  <div id={`faq-${id}`} className="border-t border-sand-line px-5 pt-3 pb-5">
+                    <p className="text-sm leading-loose text-stone">{answer}</p>
                   </div>
                 )}
               </div>
             );
           })}
+        </div>
+      </div>
+
+      <div className="mx-auto mt-12 max-w-[1216px] px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[28px] bg-olive p-8 text-white sm:p-10">
+          <span className="mb-3 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold">استشارة مجانية وسريعة</span>
+          <h2 className="font-title mb-3 max-w-xl text-2xl font-bold sm:text-3xl">
+            هل ما زلتِ غير متأكدة من الباقة أو المقاس الأنسب لطفلك؟
+          </h2>
+          <p className="mb-6 max-w-xl text-sm leading-relaxed text-white/80">
+            أنشئي ملف طفلك بقياساته وسنقترح لكِ المقاس المناسب تلقائياً، أو تواصلي مع خبيرة المقاسات لدينا.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/addchild"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-cream px-5 text-sm font-bold text-olive hover:bg-white"
+            >
+              أنشئي ملف طفلك
+              <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/how-it-works"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-bold text-white hover:bg-white/10"
+            >
+              <LuMessageCircle className="h-4 w-4" aria-hidden="true" />
+              كيف نعمل؟
+            </Link>
+          </div>
         </div>
       </div>
     </section>

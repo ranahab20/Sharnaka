@@ -32,7 +32,7 @@ function Account() {
   const balance = Number(walletQuery.data?.walletBalance ?? profile?.walletBalance ?? 0);
 
   return (
-    <main className="bg-bg2 py-8 sm:py-10">
+    <div className="bg-bg2 py-8 sm:py-10">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <WelcomeSec profile={profile} walletQuery={walletQuery} activeSubscription={activeSubscription} />
         <MyChildren subscriptions={subscriptions} />
@@ -42,7 +42,7 @@ function Account() {
         <WalletTransactions />
         <ProfileSettings profile={profile} />
       </div>
-    </main>
+    </div>
   );
 }
 
