@@ -64,7 +64,7 @@ function How({ steps = STEPS, id, className = "" }) {
           size="md"
           align="center"
           eyebrow="بساطة لا مثيل لها"
-          eyebrowClass="bg-transparent text-muted px-0 py-0 text-xs font-bold"
+          eyebrowClass="bg-transparent text-stone px-0 py-0 text-xs font-bold"
           title='كيف تعمل منصة "شرنقة"؟'
           subtitle="أربع خطوات بسيطة تضمن لطفلك دوام التجدد وتمنحك راحة البال الكاملة من مشاوير التسوق المرهقة."
           className="mb-14 [&_p]:max-w-2xl"
