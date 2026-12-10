@@ -23,8 +23,9 @@ import { useDeliveryAreas } from "../../hooks/use-delivery-areas";
 import { useAddSubscriptionToCart, useCart } from "../../hooks/use-cart";
 import { useConfirmCheckout, useCreateCheckout } from "../../hooks/use-checkout";
 import { getCheckout, getMyCheckouts } from "../../api/checkout";
+import { getCart, removeCartItem } from "../../api/cart";
 import { normalizeList } from "../../api/normalize";
-import { ageFromBirthDate, formatPrice, toNumber } from "../../lib/format";
+import { ageFromBirthDate, formatDateTime, formatPrice, toNumber } from "../../lib/format";
 import { getErrorMessage, isInsufficientBalanceError } from "../../lib/errors";
 import { toast } from "../../Store/toast-store";
 import { genderLabel, genderOf } from "../Account/shared/child-utils";
@@ -170,6 +171,23 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
     return open ? getCheckout(open.id) : null;
   };
 
+  // The pending checkout already holds this subscription, so the copy just added to the cart is not needed.
+  const removeDuplicateCartItem = async () => {
+    try {
+      const cart = await getCart();
+      const copies = (cart?.items ?? []).filter(
+        (item) =>
+          item.type === "SUBSCRIPTION" &&
+          (item.plan?.id ?? item.planId) === planId &&
+          (item.child?.id ?? item.childId) === childId,
+      );
+      await Promise.all(copies.map((item) => removeCartItem(item.id)));
+    } catch {
+      // Not critical: the parent can still remove it from the cart page.
+    }
+    cartQuery.refetch();
+  };
+
   const confirm = async (target) => {
     try {
       const result = await confirmCheckout.mutateAsync(target.id);
@@ -233,9 +251,20 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
         });
       } catch (err) {
         if (err?.response?.status === 409 && /pending checkout/i.test(String(err?.response?.data?.message ?? ""))) {
-          created = await findPendingCheckout();
-          if (!created) throw err;
-          toast.info("لديك طلب دفع معلق سابق، سنكمل الدفع عليه.");
+          const pending = await findPendingCheckout();
+          if (!pending) throw err;
+          // Pay the open checkout only if it is this exact plan and child.
+          const matches = (pending.subscriptions ?? []).some((s) => s.planId === planId && s.childId === childId);
+          if (!matches) {
+            setFormError(
+              `لديك طلب دفع آخر غير مكتمل (رقم #${pending.id} بقيمة ${formatPrice(pending.total)}). ` +
+                `لا يمكن إنشاء طلب جديد قبل إتمامه أو انتهاء صلاحيته في ${formatDateTime(pending.expiresAt)}.`,
+            );
+            return;
+          }
+          created = pending;
+          await removeDuplicateCartItem();
+          toast.info("لديك طلب دفع معلق لهذا الاشتراك، سنكمل الدفع عليه.");
         } else {
           throw err;
         }
