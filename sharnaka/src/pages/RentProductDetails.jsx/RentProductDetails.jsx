@@ -272,11 +272,14 @@ function RentProductDetails() {
         <Breadcrumb name={item.name} />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.35fr_1fr]">
-          {/* Gallery and item story */}
-          <div className="flex flex-col gap-5">
-            <Gallery key={item.id} item={item} />
+          {/* Gallery and item story. Below lg the children join the page grid, so
+              the booking column sits right under the photos. */}
+          <div className="contents lg:flex lg:flex-col lg:gap-5">
+            <div className="order-1 lg:order-none">
+              <Gallery key={item.id} item={item} />
+            </div>
 
-            <div className="flex items-start gap-4 rounded-[20px] bg-rose/70 p-5">
+            <div className="order-3 flex items-start gap-4 rounded-[20px] bg-rose/70 p-5 lg:order-none">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-olive text-white">
                 <LuSparkles className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -288,7 +291,7 @@ function RentProductDetails() {
               </div>
             </div>
 
-            <div className="rounded-[20px] border border-sand-line bg-card p-6">
+            <div className="order-3 rounded-[20px] border border-sand-line bg-card p-6 lg:order-none">
               <h2 className="mb-3 font-title text-lg font-bold text-ink">عن القطعة والعناية</h2>
               <p className="text-sm leading-8 text-ink/80">
                 {item.description || "قطعة مناسبات مختارة بعناية، مفحوصة ومعقمة وجاهزة لإطلالة طفلك القادمة."}
@@ -327,7 +330,7 @@ function RentProductDetails() {
           </div>
 
           {/* Booking column */}
-          <div className="flex flex-col gap-5">
+          <div className="order-2 flex flex-col gap-5 lg:order-none">
             <div className="flex flex-col gap-2 text-right">
               <h1 className="font-title text-3xl font-bold leading-snug text-ink">{item.name}</h1>
               <div className="flex flex-wrap items-baseline justify-between gap-3">

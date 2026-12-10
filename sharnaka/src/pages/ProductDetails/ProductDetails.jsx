@@ -156,7 +156,7 @@ function ProductDetails({ item, cart, canRent }) {
         </div>
 
         {/* Gallery (left in RTL) */}
-        <div className="space-y-3 lg:col-span-7">
+        <div className="order-first space-y-3 lg:order-none lg:col-span-7">
           <div className="overflow-hidden rounded-[24px] border border-border bg-[#f5f6f4]">
             <img
               src={images[activeIndex] ?? images[0]}
