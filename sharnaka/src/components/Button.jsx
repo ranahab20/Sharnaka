@@ -1,7 +1,7 @@
 const STYLES = {
   primary: {
     primary: "bg-primary text-white hover:bg-primary-deep",
-    secondary: "bg-text text-white border-transparent hover:bg-dark-deep/70",
+    secondary: "bg-text text-white dark:bg-primary border-transparent hover:bg-dark-deep/70",
   },
   outline: {
     primary: "bg-white text-primary border-primary hover:bg-primary/10",

@@ -13,9 +13,9 @@ const STEPS = [
     description:
       "سجلي عمر طفلك، مقاسه الحالي، وأسلوب ملابسه المفضل في أقل من دقيقتين لنخصص له الخزانة الأنسب.",
     footerNote: "تخصيص كامل 100%",
-    circleClass: "bg-[#F3C2A7B0] text-[#2b6e52]",
-    iconClass: "text-[#2b6e52]",
-    footerClass: "text-[#2b6e52]",
+    circleClass: "bg-[#F3C2A7B0] text-[#2b6e52] dark:bg-[#F3C2A7]",
+    iconClass: "text-[#2b6e52] dark:text-[#7fd1ad]",
+    footerClass: "text-[#2b6e52] dark:text-[#7fd1ad]",
   },
   {
     id: "step-2",
@@ -25,9 +25,9 @@ const STEPS = [
     description:
       "تصلك قطع منسقة ومغلفة طبياً بعناية حتى باب منزلك في دمشق وكافة المحافظات السورية مع شهادة فحص.",
     footerNote: "توصيل سريع ومغلق",
-    circleClass: "bg-[#F3C2A7B0] text-[#267396]",
-    iconClass: "text-[#267396]",
-    footerClass: "text-[#267396]",
+    circleClass: "bg-[#F3C2A7B0] text-[#267396] dark:bg-[#F3C2A7]",
+    iconClass: "text-[#267396] dark:text-[#7cc3e3]",
+    footerClass: "text-[#267396] dark:text-[#7cc3e3]",
   },
   {
     id: "step-3",
@@ -37,9 +37,9 @@ const STEPS = [
     description:
       "كبر قياس طفلك؟ اضغطي زراً واحداً بالتطبيق لنرسل المقاس الجديد ونستلم المقاس الأصغر بنفس اللحظة.",
     footerNote: "تبادل سلس وبلا عناء",
-    circleClass: "bg-[#F3C2A7B0] text-[#9e472a]",
-    iconClass: "text-[#9e472a]",
-    footerClass: "text-[#9e472a]",
+    circleClass: "bg-[#F3C2A7B0] text-[#9e472a] dark:bg-[#F3C2A7]",
+    iconClass: "text-[#9e472a] dark:text-[#f0a48c]",
+    footerClass: "text-[#9e472a] dark:text-[#f0a48c]",
   },
   {
     id: "step-4",
@@ -49,9 +49,9 @@ const STEPS = [
     description:
       "أعيدي الملابس التي زادت عن حاجتك واحصلي على رصيد فوري لمحفظتك لشراء أو استئجار ملابس جديدة.",
     footerNote: "دورة مستدامة مريحة",
-    circleClass: "bg-[#F3C2A7B0] text-[#9a6b1f]",
-    iconClass: "text-[#9a6b1f]",
-    footerClass: "text-[#9a6b1f]",
+    circleClass: "bg-[#F3C2A7B0] text-[#9a6b1f] dark:bg-[#F3C2A7]",
+    iconClass: "text-[#9a6b1f] dark:text-[#e5bd72]",
+    footerClass: "text-[#9a6b1f] dark:text-[#e5bd72]",
   },
 ];
 

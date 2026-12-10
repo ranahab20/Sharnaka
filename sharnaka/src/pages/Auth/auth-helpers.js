@@ -5,8 +5,8 @@ export function fieldClass(hasError) {
   return [
     "h-10 w-full rounded-xl border px-3 text-xs font-medium text-text placeholder:text-text/50 focus:outline-none",
     hasError
-      ? "border-rose-ink bg-[#fff7f5] focus:border-rose-ink"
-      : "border-border/90 bg-[#f8faf9] focus:border-primary focus:bg-white",
+      ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft focus:border-rose-ink"
+      : "border-border/90 bg-[#f8faf9] focus:border-primary focus:bg-white dark:bg-surface-alt dark:focus:bg-surface",
   ].join(" ");
 }
 

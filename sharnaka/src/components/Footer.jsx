@@ -154,7 +154,7 @@ function Footer({ onSubscribe }) {
                   <span
                     key={item.id}
                     title={item.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dff1fb] text-text/80"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dff1fb] text-[#414937]/80 dark:bg-surface-alt dark:text-text"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">{item.label}</span>

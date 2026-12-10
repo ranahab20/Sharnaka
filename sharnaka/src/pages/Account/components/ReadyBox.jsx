@@ -216,7 +216,7 @@ function ExchangeDialog({ target, onClose }) {
         }}
         aria-invalid={Boolean(error)}
         className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none ${
-          error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+          error ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft" : "border-sand-line focus:border-olive"
         }`}
       />
       {error && (

@@ -137,7 +137,7 @@ function TopUpDialog({ onClose, onSuccess, suggestedAmount, currentBalance }) {
             }}
             aria-invalid={Boolean(error)}
             className={`h-11 w-full rounded-xl border px-3 text-left text-sm font-bold focus:outline-none ${
-              error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line bg-white focus:border-olive"
+              error ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft" : "border-sand-line bg-white focus:border-olive"
             }`}
           />
           {error && (

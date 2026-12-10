@@ -47,7 +47,7 @@ const IMPACT_STATS = [
     id: "fabrics",
     value: "3.4 طن",
     label: "أقمشة تم تدويرها",
-    valueClass: "text-[#244339]",
+    valueClass: "text-[#244339] dark:text-[#a9d8c2]",
   },
 ];
 

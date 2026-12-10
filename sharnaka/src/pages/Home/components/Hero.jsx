@@ -136,7 +136,7 @@ function Hero({ heroImage = childPlayingImg }) {
                   clipPath="url(#heroInnerPhotoClip)"
                 />
               </svg>
-              <div className="absolute bg-[#EDE2D0B2] rounded-2xl py-1 px-7 bottom-7 border-[#8B9679] border-1">
+              <div className="absolute bg-[#EDE2D0B2] dark:bg-surface-alt/90 rounded-2xl py-1 px-7 bottom-7 border-[#8B9679] border-1">
                 <p>جودة ونعومة مضمونة </p>
               </div>
               <div className="absolute py-1 px-7 top-7 ">

@@ -218,7 +218,7 @@ function ChangeSizeModel({
               type="button"
               onClick={onClose}
               aria-label="إغلاق النافذة"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-text transition-colors hover:bg-[#f2f6f4] hover:text-text"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-text transition-colors hover:bg-[#f2f6f4] hover:text-text dark:hover:bg-surface"
             >
               <LuX className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -390,7 +390,7 @@ function ChangeSizeModel({
                         className={`h-9 cursor-pointer rounded-xl text-xs font-extrabold transition-all ${
                           isSelected
                             ? "bg-primary text-white shadow-2xs"
-                            : "border border-border/80 bg-[#f8faf9] text-text hover:border-[#1E8349]"
+                            : "border border-border/80 bg-[#f8faf9] text-text hover:border-[#1E8349] dark:bg-surface-alt"
                         }`}
                       >
                         {size}
@@ -469,7 +469,7 @@ function ChangeSizeModel({
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-xl border border-border/90 bg-white px-5 py-2.5 text-xs font-bold text-text transition-colors hover:bg-[#f5f8f6]"
+                className="cursor-pointer rounded-xl border border-border/90 bg-white px-5 py-2.5 text-xs font-bold text-text transition-colors hover:bg-[#f5f8f6] dark:hover:bg-surface"
               >
                 إلغاء
               </button>

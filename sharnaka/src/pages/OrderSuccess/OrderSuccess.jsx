@@ -97,7 +97,7 @@ function OrderSuccess() {
 
   return (
     <Shell>
-      <div className="w-full max-w-2xl overflow-hidden rounded-[28px] bg-[#ececea] shadow-md">
+      <div className="w-full max-w-2xl overflow-hidden rounded-[28px] bg-[#ececea] shadow-md dark:bg-surface-alt">
         <div className="h-3 bg-olive" aria-hidden="true" />
         <div className="flex flex-col items-center gap-6 px-6 py-8 text-center sm:px-10">
           <span className="self-start rounded-full border border-sand-line bg-sand-deep px-4 py-1.5 text-sm font-bold text-text">

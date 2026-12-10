@@ -171,7 +171,7 @@ function ProductCard({
 // Dark pill button under product grids ("browse the store").
 export function BrowseStoreButton({ label = "تصفحي آلاف القطع المتوفرة في المتجر الدائري", onClick, to }) {
   const classes =
-    "flex items-center gap-2.5 rounded-full border border-border/90 bg-text px-7 py-3 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-primary-deep sm:text-sm";
+    "flex items-center gap-2.5 rounded-full border border-border/90 bg-primary px-7 py-3 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-primary-deep sm:text-sm";
 
   return (
     <div className="mt-10 flex justify-center">
@@ -181,7 +181,7 @@ export function BrowseStoreButton({ label = "تصفحي آلاف القطع ال
           <FaArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       ) : (
-        <Button type="button" variant="outline" onClick={onClick} radius="rounded-full" className={`${classes} !bg-text`}>
+        <Button type="button" variant="outline" onClick={onClick} radius="rounded-full" className={`${classes} !bg-primary`}>
           <span>{label}</span>
           <FaArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>

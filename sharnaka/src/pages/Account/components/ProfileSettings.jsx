@@ -8,7 +8,7 @@ import { Card, SectionTitle } from "../shared/ui";
 
 const inputClass = (error) =>
   `h-11 w-full rounded-xl border bg-white px-3 text-sm focus:outline-none ${
-    error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+    error ? "border-rose-ink bg-[#fff7f5] dark:bg-rose-soft" : "border-sand-line focus:border-olive"
   }`;
 
 function Field({ id, label, error, ...props }) {
