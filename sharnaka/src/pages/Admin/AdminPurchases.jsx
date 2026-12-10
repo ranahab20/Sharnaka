@@ -59,6 +59,7 @@ const CHANGE = {
         <p className="rounded-xl bg-sage-pale px-4 py-3 font-bold text-olive">
           سيتم إرجاع {formatPrice(purchase.price)} إلى محفظة {purchase.user?.name ?? "العميلة"}.
         </p>
+        <p className="text-sm">رسوم الشحن لا تُسترد.</p>
       </div>
     ),
   },
