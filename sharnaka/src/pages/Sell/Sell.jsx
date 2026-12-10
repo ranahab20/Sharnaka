@@ -1,71 +1,67 @@
 import { useState } from "react";
-import { getErrorMessage } from "../../lib/errors";
-
+import { Link, useLocation } from "react-router-dom";
+import { LuCircleCheck, LuLock } from "react-icons/lu";
+import { useAuthStore } from "../../Store/auth-store";
 import HeroSell from "./Components/HeroSell";
 import ItemDetails from "./Components/ItemDetails";
-import Standars from "./Components/Standars";
+import { AcceptanceCriteria, MyTradeIns } from "./Components/Standars";
 
-import { useTradeIn } from "../../hooks/use-tradeIn";
-
+// /sell is a public route; the form itself needs a logged-in parent.
 function Sell() {
-  const [activeStep, setActiveStep] = useState(1);
-  const [submitMessage, setSubmitMessage] = useState("");
-  const [isError, setIsError] = useState(false);
-
-  const { mutateAsync, isPending } = useTradeIn();
-
-  const handleSubmitSellRequest = async (formData) => {
-    setSubmitMessage("");
-    setIsError(false);
-
-    try {
-      // The request is multipart now (see api/tradeIn.js). The sell page
-      // still has to pass size, condition and images.
-      await mutateAsync({
-        description: formData.description,
-        size: formData.size,
-        condition: formData.condition,
-        images: formData.images,
-      });
-
-      setSubmitMessage("تم إرسال طلب الفحص والتقييم بنجاح.");
-    } catch (error) {
-      setIsError(true);
-      setSubmitMessage(getErrorMessage(error, "حدث خطأ أثناء إرسال الطلب."));
-    }
-  };
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const location = useLocation();
+  const [lastSubmitted, setLastSubmitted] = useState(null);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-bg2 text-text">
-      <HeroSell activeStep={activeStep} onStepClick={setActiveStep} />
-
-      <main className="mx-auto max-w-[1216px] px-4 py-8 text-right sm:px-6 lg:px-8">
-        {submitMessage && (
-          <div
-            role="status"
-            className={`mb-6 rounded-2xl border px-4 py-3 text-xs font-extrabold ${
-              isError
-                ? "border-red-200 bg-red-50 text-red-600"
-                : "border-[#cce7d7] bg-[#e9f6ee] text-[#156336]"
-            }`}
-          >
-            {submitMessage}
+    <div className="bg-bg2">
+      <HeroSell />
+      <div className="mx-auto max-w-[1216px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        {lastSubmitted && (
+          <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-sage bg-sage-pale/50 px-4 py-3">
+            <LuCircleCheck className="h-5 w-5 text-olive" aria-hidden="true" />
+            <p className="flex-1 text-sm font-bold text-olive">
+              استلمنا طلب البيع رقم #TR-{lastSubmitted.id} وهو الآن قيد المراجعة.
+            </p>
+            <Link to="/account?tab=tradeIns#orders" className="text-sm font-bold text-olive underline">
+              متابعة الطلب في حسابي
+            </Link>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-8">
-            <ItemDetails
-              onSubmitSellRequest={handleSubmitSellRequest}
-              isSubmitting={isPending}
-            />
+            {isAuthenticated ? (
+              <ItemDetails onSubmitted={setLastSubmitted} />
+            ) : (
+              <div className="rounded-[24px] border border-sand-line bg-sand-deep/60 p-8 text-center">
+                <LuLock className="mx-auto mb-3 h-8 w-8 text-olive" aria-hidden="true" />
+                <h2 className="font-title mb-2 text-xl font-bold text-olive">سجلي الدخول لبيع قطع طفلك</h2>
+                <p className="mb-5 text-sm text-stone">نحتاج حسابك لإيداع رصيد القطع المقبولة في محفظتك ومتابعة طلباتك.</p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link
+                    to="/login"
+                    state={{ from: location.pathname }}
+                    className="inline-flex h-11 items-center rounded-xl bg-olive px-6 text-sm font-bold text-white hover:bg-ink"
+                  >
+                    تسجيل الدخول
+                  </Link>
+                  <Link
+                    to="/register"
+                    state={{ from: location.pathname }}
+                    className="inline-flex h-11 items-center rounded-xl border border-sand-line bg-white px-6 text-sm font-bold text-olive hover:bg-cream"
+                  >
+                    إنشاء حساب
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
-
-          <div className="lg:col-span-4">
-            <Standars />
+          <div className="space-y-6 lg:col-span-4">
+            <AcceptanceCriteria />
+            {isAuthenticated && <MyTradeIns />}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

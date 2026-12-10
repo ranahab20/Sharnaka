@@ -1,88 +1,101 @@
-import {
-  LuShieldCheck,
-  LuSparkles,
-  LuAward,
-  LuMicroscope,
-} from "react-icons/lu";
+import { Link } from "react-router-dom";
+import { LuAward, LuCheck, LuShieldCheck, LuSparkles, LuSprayCan } from "react-icons/lu";
+import StatusPill from "../../../components/admin/StatusPill";
+import Spinner from "../../../components/Spinner";
+import ErrorState from "../../../components/ErrorState";
+import { useMyTradeIns } from "../../../hooks/use-tradeIn";
+import { firstImageUrl, formatDate, formatPrice, toNumber } from "../../../lib/format";
+import { getLabel, SIZE_LABELS } from "../../../lib/labels";
 
-const ACCEPTANCE_CRITERIA = [
-  {
-    id: "clean-spotless",
-    title: "نظيفة وخالية من البقع الدائمة",
-    description: "مغسولة ومكوية بدون أي روائح أو آثار ألوان باهتة.",
-    Icon: LuSparkles,
-  },
-  {
-    id: "working-fasteners",
-    title: "أزرار وسحابات سليمة",
-    description: "جميع السحابات، الأزرار والكباسات تعمل بسلاسة تامة.",
-    Icon:LuAward,
-  },
-  {
-    id: "trusted-brands",
-    title: "ماركات أصلية أو جودة عالية",
-    description:
-      "نقبل الماركات العالمية والمحلية ذات الخامات القطنية الممتازة.",
-    Icon: LuAward,
-  },
+const CRITERIA = [
+  { title: "نظيفة وخالية من البقع الدائمة", text: "مغسولة ومكوية بدون أي روائح أو آثار ألوان باهتة.", Icon: LuSparkles },
+  { title: "أزرار وسحابات سليمة", text: "جميع السحابات والأزرار والكباسات تعمل بسلاسة تامة.", Icon: LuCheck },
+  { title: "ماركات أصلية أو جودة عالية", text: "نقبل الماركات العالمية والمحلية ذات الخامات القطنية الممتازة.", Icon: LuAward },
 ];
 
-function Standars({ className = "" }) {
+export function AcceptanceCriteria() {
   return (
-    <aside
-      dir="rtl"
-      aria-label="معايير القبول والفحص"
-      className={`rounded-[24px] border border-border/80 bg-card dark:bg-surface p-5 text-right shadow-2xs sm:p-6 ${className}`}
-    >
-      {/* العنوان الرئيسي وأيقونة الدرع */}
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="font-title text-base font-bold text-text sm:text-lg">
-          معايير القبول والفحص
-        </h2>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#eef8f2] dark:bg-surface-alt text-[#1E8349]">
-          <LuShieldCheck className="h-4 w-4" aria-hidden="true" />
-        </span>
-      </div>
-
-      {/* النص التمهيدي */}
-      <p className="mb-4 text-[11px] leading-relaxed font-medium text-text">
-        نحرص في ما كبرت على تقديم قطع تليق بأطفالنا، لذا تخضع كل قطعة لفحص دقيق
-        لضمان أعلى جودة.
+    <aside aria-labelledby="criteria-title" className="rounded-[24px] border border-sand-line bg-sand-deep/60 p-5 sm:p-6">
+      <h2 id="criteria-title" className="font-title mb-2 flex items-center gap-2 text-lg font-bold text-olive">
+        <LuShieldCheck className="h-5 w-5" aria-hidden="true" />
+        معايير القبول والفحص
+      </h2>
+      <p className="mb-4 text-xs leading-relaxed text-stone">
+        نحرص على تقديم قطع تليق بأطفالنا، لذا تخضع كل قطعة لفحص دقيق لضمان أعلى جودة.
       </p>
-
-      {/* قائمة معايير القبول */}
-      <div className="space-y-2.5">
-        {ACCEPTANCE_CRITERIA.map(({ id, title, description, Icon }) => (
-          <div
-            key={id}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-[#e3f0e8] dark:border-border/70 bg-[#E8DBC980] dark:bg-surface-alt p-3.5"
-          >
-            <div className="space-y-0.5">
-              <h3 className="text-xs font-extrabold text-text">{title}</h3>
-              <p className="text-[11px] leading-relaxed font-medium text-text">
-                {description}
-              </p>
-            </div>
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e3f4ea] dark:bg-surface text-[#1E8349]">
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      <ul className="space-y-3">
+        {CRITERIA.map(({ title, text, Icon }) => (
+          <li key={title} className="flex items-start gap-3 rounded-2xl border border-sand-line bg-cream p-3">
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
+            <span>
+              <span className="block text-sm font-bold text-ink">{title}</span>
+              <span className="block text-xs text-stone">{text}</span>
             </span>
-          </div>
+          </li>
         ))}
-      </div>
-
-      {/* ملاحظة التعقيم بعد القبول */}
-      <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#f5e3d8] bg-[#fdf6f1] dark:bg-surface-alt p-3.5">
-        <LuMicroscope
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#c26a2d]"
-          aria-hidden="true"
-        />
-        <p className="text-[11px] leading-relaxed font-bold text-[#9c5221]">
-          بعد القبول، نقوم بتعقيم القطعة بالبخار الطبي وتغليفها قبل عرضها في
-          المتجر.
-        </p>
-      </div>
+      </ul>
+      <p className="mt-4 flex items-start gap-2 text-xs text-stone">
+        <LuSprayCan className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
+        بعد القبول، نقوم بتعقيم القطعة بالبخار الطبي وتغليفها قبل عرضها في المتجر.
+      </p>
     </aside>
   );
 }
 
-export default Standars;
+// Previous trade-in requests of the logged-in parent.
+export function MyTradeIns() {
+  const query = useMyTradeIns();
+  const items = query.data?.items ?? [];
+
+  return (
+    <section aria-labelledby="my-tradeins" className="rounded-[24px] border border-sand-line bg-sand-deep/60 p-5 sm:p-6">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <h2 id="my-tradeins" className="font-title text-lg font-bold text-olive">تتبع طلبات البيع السابقة</h2>
+        {items.length > 0 && (
+          <span className="rounded-full bg-peach/50 px-2.5 py-0.5 text-[11px] font-bold text-peach-ink">{items.length} طلبات مسجلة</span>
+        )}
+      </div>
+      <p className="mb-4 text-xs text-stone">تابعي حالة القطع التي أرسلتها وتحديثات الرصيد أولاً بأول</p>
+
+      {query.isLoading && <Spinner label="جاري التحميل..." showLabel />}
+      {query.isError && <ErrorState error={query.error} onRetry={query.refetch} />}
+      {!query.isLoading && !query.isError && items.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-sand-line p-4 text-center text-xs text-stone">لا توجد طلبات بيع بعد.</p>
+      )}
+      <ul className="space-y-3" data-testid="sell-tradein-list">
+        {items.slice(0, 5).map((item) => {
+          const credit = toNumber(item.creditValue) ?? 0;
+          const image = firstImageUrl(item);
+          return (
+            <li key={item.id} className="rounded-2xl border border-sand-line bg-cream p-3">
+              <div className="mb-2 flex items-start gap-3">
+                {image ? (
+                  <img src={image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <span className="h-12 w-12 shrink-0 rounded-xl bg-sand-deep" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-1 text-sm font-bold text-ink">{item.description || `طلب بيع #${item.id}`}</span>
+                  <span className="block text-xs text-stone">
+                    {getLabel(SIZE_LABELS, item.size)} · {formatDate(item.createdAt)}
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <StatusPill group="tradeIn" status={item.status} />
+                <span className="text-[11px] font-bold text-stone" dir="ltr">
+                  {credit > 0 ? formatPrice(credit) : `#TR-${item.id}`}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {items.length > 0 && (
+        <Link to="/account?tab=tradeIns#orders" className="mt-4 inline-block text-xs font-bold text-olive underline">
+          عرض كل الطلبات في حسابي
+        </Link>
+      )}
+    </section>
+  );
+}

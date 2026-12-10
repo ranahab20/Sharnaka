@@ -1,541 +1,369 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  LuCamera,
-  LuRefreshCw,
-  LuTag,
-  LuBaby,
-  LuShirt,
-  LuPlus,
-  LuCheck,
-  LuWallet,
-  LuBanknote,
   LuArrowLeft,
-  LuTrash2,
+  LuBanknote,
+  LuCamera,
+  LuCheck,
   LuImagePlus,
+  LuSmile,
+  LuWallet,
+  LuX,
 } from "react-icons/lu";
-import Button from "../../../components/Button";
+import { useChildren } from "../../../hooks/use-children";
+import { useCreateTradeIn } from "../../../hooks/use-tradeIn";
+import { ageFromBirthDate } from "../../../lib/format";
+import { getErrorMessage } from "../../../lib/errors";
+import { CONDITION_OPTIONS, SIZE_OPTIONS } from "../../../lib/labels";
+import { toast } from "../../../Store/toast-store";
+import { clothingSizeLabel } from "../../Account/shared/child-utils";
+import {
+  CONDITION_HINTS,
+  IMAGE_TYPES,
+  ITEM_TYPES,
+  MAX_DESCRIPTION,
+  MAX_IMAGES,
+  buildDescription,
+  checkImages,
+} from "../sell-utils";
 
-const DEFAULT_CHILDREN_OPTIONS = [
-  {
-    id: "child-zain",
-    name: "زين",
-    ageShort: "3 سنوات",
-    defaultSize: "2 - 3 سنوات",
-  },
-  {
-    id: "child-kareem",
-    name: "كريم",
-    ageShort: "9 أشهر",
-    defaultSize: "6 - 9 أشهر",
-  },
-];
+const EMPTY = { childId: null, type: "", brand: "", size: "", condition: "", notes: "" };
 
-const ITEM_TYPES = [
-  { id: "romper", label: "أوفرول", icon: "romper" },
-  { id: "dress", label: "فستان", icon: "dress" },
-  { id: "jacket", label: "جاكيت", icon: "jacket" },
-  { id: "set", label: "طقم كامل", icon: "set" },
-];
-
-const ITEM_CONDITIONS = [
-  {
-    id: "NEW_WITH_TAGS",
-    title: "كالجديد لم يُلبس",
-    description: "مع البطاقة الأصلية أو بدون أي أثر استخدام",
-  },
-  {
-    id: "EXCELLENT",
-    title: "ممتاز",
-    description: "استخدام خفيف جداً، ألوان زاهية ونظيفة",
-  },
-  {
-    id: "VERY_GOOD",
-    title: "جيد جداً",
-    description: "استخدام معتدل بدون بقع أو تمزق",
-  },
-];
-
-const PHOTO_SLOTS = [
-  {
-    key: "front",
-    title: "صورة أمامية",
-    subtitle: "تظهر كامل القطعة بوضوح",
-    Icon: LuCamera,
-  },
-  {
-    key: "back",
-    title: "صورة خلفية",
-    subtitle: "للتأكد من سلامة الظهر",
-    Icon: LuRefreshCw,
-  },
-  {
-    key: "label",
-    title: "بطاقة الماركة والمقاس",
-    subtitle: "صورة واضحة للتيّكت الداخلي",
-    Icon: LuTag,
-  },
-];
-
-const PAYOUT_METHODS = [
-  {
-    id: "WALLET",
-    title: "إيداع في محفظة شرنقة (+15% رصيد إضافي مجاني)",
-    description:
-      "استخدمي الرصيد فوراً لشراء ملابس بمقاسات أكبر أو الاشتراكات في الصناديق الشهرية.",
-    badge: "الخيار الأوفر",
-    Icon: LuWallet,
-  },
-  {
-    id: "CASH",
-    title: "استلام نقدي عند الفحص",
-    description:
-      "يتم تسليم المبلغ نقداً فور اعتماد القطعة من قبل فريق الفحص والجودة.",
-    badge: null,
-    Icon: LuBanknote,
-  },
-];
-
-function ItemTypeIcon({ type }) {
-  switch (type) {
-    case "jacket":
-      return <LuShirt className="h-4 w-4" aria-hidden="true" />;
-    case "set":
-      return <LuShirt className="h-4 w-4" aria-hidden="true" />;
-    default:
-      return <LuBaby className="h-4 w-4" aria-hidden="true" />;
-  }
+function StepTitle({ number, title, hint }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-title flex items-center gap-2 text-xl font-bold text-olive">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-sand-line bg-cream text-xs font-bold text-olive">
+          {String(number).padStart(2, "0")}
+        </span>
+        {title}
+      </h2>
+      {hint && <span className="rounded-full bg-peach/50 px-3 py-1 text-[11px] font-bold text-peach-ink">{hint}</span>}
+    </div>
+  );
 }
 
-function ItemDetails({
-  childrenProfiles = DEFAULT_CHILDREN_OPTIONS,
-  onSubmitSellRequest,
-  isSubmitting = false,
-  className = "",
-}) {
-  const [selectedChildId, setSelectedChildId] = useState(
-    childrenProfiles[0]?.id || "",
-  );
-  const [manualEntry, setManualEntry] = useState(false);
-  const [itemType, setItemType] = useState("romper");
-  const [brand, setBrand] = useState("");
-  const [sizeOrAge, setSizeOrAge] = useState(
-    childrenProfiles[0]?.defaultSize || "2 - 3 سنوات",
-  );
-  const [condition, setCondition] = useState("NEW_WITH_TAGS");
+function ItemDetails({ onSubmitted }) {
+  const childrenQuery = useChildren();
+  const createTradeIn = useCreateTradeIn();
+  const children = Array.isArray(childrenQuery.data) ? childrenQuery.data : [];
 
-  const [photos, setPhotos] = useState({
-    front: null,
-    back: null,
-    label: null,
-  });
-  const [photoPreviews, setPhotoPreviews] = useState({
-    front: null,
-    back: null,
-    label: null,
-  });
+  const [form, setForm] = useState(EMPTY);
+  const [images, setImages] = useState([]); // [{ id, file, url }]
+  const [imageProblems, setImageProblems] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const fileInput = useRef(null);
+  const imagesRef = useRef(images);
 
-  const [payoutMethod, setPayoutMethod] = useState("WALLET");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const fileInputRefs = useRef({});
-
+  // Free the preview URLs when the page closes.
   useEffect(() => {
-    return () => {
-      Object.values(photoPreviews).forEach((url) => {
-        if (url) URL.revokeObjectURL(url);
-      });
-    };
-  }, [photoPreviews]);
+    imagesRef.current = images;
+  }, [images]);
+  useEffect(() => () => imagesRef.current.forEach((img) => URL.revokeObjectURL(img.url)), []);
 
-  const handleSelectChild = (child) => {
-    setManualEntry(false);
-    setSelectedChildId(child.id);
-    if (child.defaultSize) {
-      setSizeOrAge(child.defaultSize);
-    }
+  const set = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleEnableManualEntry = () => {
-    setManualEntry(true);
-    setSelectedChildId("");
-  };
-
-  const handlePhotoChange = (slotKey, e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const previewUrl = URL.createObjectURL(file);
-
-    setPhotoPreviews((prev) => {
-      if (prev[slotKey]) URL.revokeObjectURL(prev[slotKey]);
-      return { ...prev, [slotKey]: previewUrl };
-    });
-
-    setPhotos((prev) => ({
-      ...prev,
-      [slotKey]: file,
-    }));
-  };
-
-  const handleRemovePhoto = (slotKey, e) => {
-    e.stopPropagation();
-    if (photoPreviews[slotKey]) {
-      URL.revokeObjectURL(photoPreviews[slotKey]);
-    }
-    setPhotoPreviews((prev) => ({ ...prev, [slotKey]: null }));
-    setPhotos((prev) => ({ ...prev, [slotKey]: null }));
-    if (fileInputRefs.current[slotKey]) {
-      fileInputRefs.current[slotKey].value = "";
-    }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setErrorMessage("");
-
-    if (!brand.trim() || !sizeOrAge.trim()) {
-      setErrorMessage("يرجى إدخال الماركة والمقاس / العمر لإتمام الطلب.");
+  const pickChild = (child) => {
+    if (form.childId === child.id) {
+      set("childId", null);
       return;
     }
-
-    const description = [
-      `نوع القطعة: ${ITEM_TYPES.find((item) => item.id === itemType)?.label}`,
-      `الماركة: ${brand.trim()}`,
-      `المقاس: ${sizeOrAge.trim()}`,
-      `الحالة: ${ITEM_CONDITIONS.find((item) => item.id === condition)?.title}`,
-      `طريقة استلام الرصيد: ${payoutMethod === "WALLET" ? "المحفظة" : "نقداً"}`,
-    ].join(" | ");
-
-    onSubmitSellRequest?.({
-      description,
-      images: Object.values(photos).filter(Boolean),
-    });
+    const prefSize = child.stylePrefs?.clothingSize;
+    setForm((prev) => ({
+      ...prev,
+      childId: child.id,
+      size: prev.size || (SIZE_OPTIONS.some((o) => o.value === prefSize) ? prefSize : ""),
+    }));
+    setErrors((prev) => ({ ...prev, size: undefined }));
   };
 
+  const addFiles = (fileList) => {
+    const { accepted, problems } = checkImages(Array.from(fileList ?? []), images.length);
+    setImageProblems(problems);
+    if (accepted.length) {
+      setImages((prev) => [
+        ...prev,
+        ...accepted.map((file, i) => ({ id: `${Date.now()}-${i}-${file.name}`, file, url: URL.createObjectURL(file) })),
+      ]);
+      setErrors((prev) => ({ ...prev, images: undefined }));
+    }
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const removeImage = (id) => {
+    const target = images.find((img) => img.id === id);
+    if (target) URL.revokeObjectURL(target.url);
+    setImages((prev) => prev.filter((img) => img.id !== id));
+  };
+
+  const validate = () => {
+    const next = {};
+    if (!form.type) next.type = "اختاري نوع القطعة.";
+    if (!form.size) next.size = "اختاري المقاس.";
+    if (!form.condition) next.condition = "اختاري حالة القطعة.";
+    if (form.notes.length > 700) next.notes = "الوصف طويل جداً.";
+    if (images.length === 0) next.images = "أضيفي صورة واحدة على الأقل للقطعة.";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setFormError("");
+    if (!validate()) return;
+    const child = children.find((c) => c.id === form.childId);
+    const typeLabel = ITEM_TYPES.find((t) => t.value === form.type)?.label;
+    try {
+      const created = await createTradeIn.mutateAsync({
+        description: buildDescription({ typeLabel, brand: form.brand, childName: child?.name, notes: form.notes }),
+        size: form.size,
+        condition: form.condition,
+        images: images.map((img) => img.file),
+      });
+      images.forEach((img) => URL.revokeObjectURL(img.url));
+      setImages([]);
+      setForm(EMPTY);
+      setImageProblems([]);
+      toast.success("تم إرسال طلب البيع، وسنراجعه خلال 24 ساعة");
+      onSubmitted?.(created);
+    } catch (err) {
+      setFormError(getErrorMessage(err, "تعذر إرسال الطلب، حاولي مرة أخرى."));
+    }
+  };
+
+  const descriptionPreview = buildDescription({
+    typeLabel: ITEM_TYPES.find((t) => t.value === form.type)?.label,
+    brand: form.brand,
+    childName: children.find((c) => c.id === form.childId)?.name,
+    notes: form.notes,
+  });
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      dir="rtl"
-      className={`rounded-[24px] border border-border/80 bg-card dark:bg-surface p-5 text-right shadow-2xs sm:p-7 ${className}`}
-    >
-      {errorMessage && (
-        <div
-          role="alert"
-          className="mb-5 rounded-2xl border border-[#f3c6c2] bg-[#fff2f0] px-4 py-3 text-xs font-bold text-[#c25934]"
-        >
-          {errorMessage}
-        </div>
+    <form onSubmit={submit} noValidate className="rounded-[24px] border border-sand-line bg-sand-deep/60 p-5 sm:p-7">
+      <StepTitle number={1} title="تفاصيل القطعة" hint="الحقول المميزة بـ * مطلوبة" />
+
+      {children.length > 0 && (
+        <fieldset className="mb-5">
+          <legend className="mb-2 text-sm font-bold text-ink">لمن هذه القطعة؟ (اختيار سريع من ملفات أطفالك)</legend>
+          <div className="flex flex-wrap gap-2">
+            {children.map((child) => {
+              const selected = form.childId === child.id;
+              return (
+                <button
+                  key={child.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => pickChild(child)}
+                  className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-colors ${
+                    selected ? "border-olive bg-olive text-white" : "border-sand-line bg-cream text-ink hover:bg-white"
+                  }`}
+                >
+                  <LuSmile className="h-4 w-4" aria-hidden="true" />
+                  {child.name} ({ageFromBirthDate(child.birthDate)})
+                  {child.stylePrefs?.clothingSize && !selected && (
+                    <span className="text-stone">· مقاس {clothingSizeLabel(child)}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       )}
 
-      {/* Step 01: Item Details */}
-      <div className="space-y-4 ">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#e8f6ee] dark:bg-surface-alt text-[11px] font-extrabold text-[#1E8349]">
-              01
-            </span>
-            <h2 className="font-title text-base font-bold text-text sm:text-lg">
-              تفاصيل القطعة
-            </h2>
-          </div>
-          <span className="text-[11px] font-medium text-text">
-            جميع الحقول مطلوبة
-          </span>
-        </div>
-
-        {/* Quick Child Selector */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-bold text-text">
-            لمن هذه القطعة؟ (اختيار سريع من ملفات أطفالك):
-          </span>
-
-          {childrenProfiles.map((child) => {
-            const isSelected = !manualEntry && selectedChildId === child.id;
+      <fieldset className="mb-5">
+        <legend className="mb-2 text-sm font-bold text-ink">نوع القطعة *</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {ITEM_TYPES.map((type) => {
+            const selected = form.type === type.value;
             return (
               <button
-                key={child.id}
+                key={type.value}
                 type="button"
-                onClick={() => handleSelectChild(child)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold transition-colors ${
-                  isSelected
-                    ? "border-[#1E8349] bg-primary text-white"
-                    : "border-border/80 bg-white dark:bg-surface-alt text-text hover:border-[#1E8349]"
+                aria-pressed={selected}
+                onClick={() => set("type", type.value)}
+                className={`h-14 cursor-pointer rounded-2xl border text-sm font-bold transition-colors ${
+                  selected ? "border-olive bg-white text-olive ring-2 ring-olive/30" : "border-sand-line bg-cream text-ink hover:bg-white"
                 }`}
               >
-                <LuBaby className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {child.name} ({child.ageShort})
-                </span>
+                {type.label}
               </button>
             );
           })}
+        </div>
+        {errors.type && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.type}</p>}
+      </fieldset>
 
-          <button
-            type="button"
-            onClick={handleEnableManualEntry}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
-              manualEntry
-                ? "border-[#1E8349] bg-[#eef8f2] text-[#156336]"
-                : "border-border/80 bg-[#f8faf9] dark:bg-surface-alt text-text hover:text-text"
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="sell-brand" className="mb-1.5 block text-sm font-bold text-ink">الماركة</label>
+          <input
+            id="sell-brand"
+            value={form.brand}
+            maxLength={60}
+            onChange={(e) => set("brand", e.target.value)}
+            placeholder="مثال: Carter's, Zara Kids, H&M"
+            className="h-11 w-full rounded-xl border border-sand-line bg-cream px-3 text-sm focus:border-olive focus:outline-none"
+          />
+        </div>
+        <div>
+          <label htmlFor="sell-size" className="mb-1.5 block text-sm font-bold text-ink">المقاس / العمر *</label>
+          <select
+            id="sell-size"
+            value={form.size}
+            onChange={(e) => set("size", e.target.value)}
+            aria-invalid={Boolean(errors.size)}
+            className={`h-11 w-full rounded-xl border bg-cream px-3 text-sm focus:outline-none ${
+              errors.size ? "border-rose-ink" : "border-sand-line focus:border-olive"
             }`}
           >
-            <LuPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>إدخال يدوي</span>
-          </button>
-        </div>
-
-        {/* Item Type Grid */}
-        <div>
-          <label className="mb-2 block text-xs font-bold text-text">
-            نوع القطعة
-          </label>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {ITEM_TYPES.map((type) => {
-              const active = itemType === type.id;
-              return (
-                <button
-                  key={type.id}
-                  type="button"
-                  onClick={() => setItemType(type.id)}
-                  className={`flex h-16 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border text-xs font-extrabold transition-all ${
-                    active
-                      ? "border-[#1E8349] bg-[#eef8f2] dark:bg-surface-alt text-[#156336]"
-                      : "border-border/80 bg-white dark:bg-surface-alt text-text hover:border-[#b8dac7]"
-                  }`}
-                >
-                  <ItemTypeIcon type={type.icon} />
-                  <span>{type.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Brand & Size / Age Row */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="sell-brand"
-              className="mb-1.5 block text-xs font-bold text-text"
-            >
-              الماركة
-            </label>
-            <input
-              id="sell-brand"
-              type="text"
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              placeholder="مثال: Carter's, Zara Kids, H&M"
-              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-medium text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="sell-size"
-              className="mb-1.5 block text-xs font-bold text-text"
-            >
-              المقاس / العمر
-            </label>
-            <input
-              id="sell-size"
-              type="text"
-              value={sizeOrAge}
-              onChange={(e) => setSizeOrAge(e.target.value)}
-              placeholder="2 - 3 سنوات"
-              className="h-11 w-full rounded-xl border border-border/90 bg-white dark:bg-surface-alt px-3.5 text-right text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Condition Cards */}
-        <div>
-          <label className="mb-2 block text-xs font-bold text-text">
-            حالة القطعة
-          </label>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {ITEM_CONDITIONS.map((cond) => {
-              const selected = condition === cond.id;
-              return (
-                <button
-                  key={cond.id}
-                  type="button"
-                  onClick={() => setCondition(cond.id)}
-                  className={`flex cursor-pointer flex-col items-start justify-between rounded-2xl border p-3.5 text-right transition-all ${
-                    selected
-                      ? "border-[#1E8349] bg-[#eef8f2] dark:bg-surface-alt"
-                      : "border-border/80 bg-white dark:bg-surface-alt hover:border-[#b8dac7]"
-                  }`}
-                >
-                  <div className="mb-1.5 flex w-full items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-text">
-                      {cond.title}
-                    </span>
-                    {selected ? (
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#1E8349] text-white">
-                        <LuCheck className="h-2.5 w-2.5" aria-hidden="true" />
-                      </span>
-                    ) : (
-                      <span className="h-4 w-4 rounded-full border border-border" />
-                    )}
-                  </div>
-                  <p className="text-[11px] leading-relaxed font-medium text-text">
-                    {cond.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+            <option value="">اختاري المقاس</option>
+            {SIZE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          {errors.size && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.size}</p>}
         </div>
       </div>
 
-      {/* Step 02: Item Photos */}
-      <div className="mt-7 space-y-3 border-t border-border/60 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#e8f6ee] dark:bg-surface-alt text-[11px] font-extrabold text-[#1E8349]">
-              02
-            </span>
-            <h2 className="font-title text-base font-bold text-text sm:text-lg">
-              صور القطعة
-            </h2>
-          </div>
-          <span className="text-[11px] font-medium text-text">
-            اسحبي الصور وأفلتيها أو انقري للرفع
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-          {PHOTO_SLOTS.map(({ key, title, subtitle, Icon }) => {
-            const previewUrl = photoPreviews[key];
-            return (
-              <div
-                key={key}
-                role="button"
-                tabIndex={0}
-                onClick={() => fileInputRefs.current[key]?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    fileInputRefs.current[key]?.click();
-                  }
-                }}
-                className="group relative flex min-h-[155px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#c7ddd1] bg-[#f8fbf9] dark:bg-surface-alt p-4 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef8f2]"
-              >
-                <input
-                  ref={(el) => {
-                    fileInputRefs.current[key] = el;
-                  }}
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handlePhotoChange(key, e)}
-                  className="sr-only"
-                />
-
-                {previewUrl ? (
-                  <>
-                    <img
-                      src={previewUrl}
-                      alt={title}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/35 opacity-0 transition-opacity group-hover:opacity-100" />
-                    <div className="relative z-10 flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold text-text shadow-2xs">
-                        <LuImagePlus className="h-3 w-3 text-[#1E8349]" />
-                        <span>تغيير</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => handleRemovePhoto(key, e)}
-                        aria-label={`حذف ${title}`}
-                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#c25934] shadow-2xs hover:bg-[#fff2f0]"
-                      >
-                        <LuTrash2 className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <span className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#e5f3ea] dark:bg-surface text-[#1E8349]">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <p className="text-xs font-extrabold text-text">{title}</p>
-                    <p className="mt-1 text-[10px] font-medium text-text">
-                      {subtitle}
-                    </p>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Step 03: Payout Method */}
-      <div className="mt-7 space-y-3 border-t border-border/60 pt-6">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#e8f6ee] dark:bg-surface-alt text-[11px] font-extrabold text-[#1E8349]">
-            03
-          </span>
-          <h2 className="font-title text-base font-bold text-text sm:text-lg">
-            طريقة استلام الرصيد
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          {PAYOUT_METHODS.map((method) => {
-            const isSelected = payoutMethod === method.id;
-            const MethodIcon = method.Icon;
+      <fieldset className="mb-5">
+        <legend className="mb-2 text-sm font-bold text-ink">حالة القطعة *</legend>
+        <div role="radiogroup" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CONDITION_OPTIONS.map((o) => {
+            const selected = form.condition === o.value;
             return (
               <button
-                key={method.id}
+                key={o.value}
                 type="button"
-                onClick={() => setPayoutMethod(method.id)}
-                className={`relative flex cursor-pointer flex-col items-start justify-between rounded-2xl border p-4 text-right transition-all ${
-                  isSelected
-                    ? "border-[#1E8349] bg-[#eef8f2] dark:bg-surface-alt"
-                    : "border-border/80 bg-white dark:bg-surface-alt hover:border-[#b8dac7]"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => set("condition", o.value)}
+                className={`cursor-pointer rounded-2xl border p-4 text-right transition-colors ${
+                  selected ? "border-olive bg-white ring-2 ring-olive/30" : "border-sand-line bg-cream hover:bg-white"
                 }`}
               >
-                {method.badge && (
-                  <span className="mb-2 rounded-full bg-[#1E8349] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                    {method.badge}
+                <span className="mb-1 flex items-center gap-2 text-sm font-bold text-ink">
+                  <span
+                    className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                      selected ? "border-olive bg-olive text-white" : "border-stone"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {selected && <LuCheck className="h-3 w-3" />}
                   </span>
-                )}
-
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white dark:bg-surface text-[#1E8349] shadow-2xs">
-                    <MethodIcon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-extrabold text-text">
-                      {method.title}
-                    </p>
-                    <p className="mt-1 text-[11px] leading-relaxed font-medium text-text">
-                      {method.description}
-                    </p>
-                  </div>
-                </div>
+                  {o.label}
+                </span>
+                <span className="block text-xs text-stone">{CONDITION_HINTS[o.value]}</span>
               </button>
             );
           })}
         </div>
+        {errors.condition && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.condition}</p>}
+      </fieldset>
+
+      <div className="mb-8">
+        <label htmlFor="sell-notes" className="mb-1.5 block text-sm font-bold text-ink">ملاحظات إضافية</label>
+        <textarea
+          id="sell-notes"
+          rows={3}
+          value={form.notes}
+          maxLength={700}
+          onChange={(e) => set("notes", e.target.value)}
+          placeholder="مثال: لُبست مرتين فقط، قطن عضوي، بدون أي بقع"
+          className="w-full rounded-xl border border-sand-line bg-cream px-3 py-2 text-sm focus:border-olive focus:outline-none"
+        />
+        <p className="mt-1 text-[11px] text-stone">
+          {descriptionPreview.length}/{MAX_DESCRIPTION} حرفاً في الوصف المرسل
+        </p>
       </div>
 
-      {/* Submit CTA */}
-      <div className="mt-6 flex justify-end">
-        <Button
+      <StepTitle number={2} title="صور القطعة" hint={`من 1 إلى ${MAX_IMAGES} صور، 5 ميغابايت للصورة`} />
+      <div className="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="sell-previews">
+        {images.map((img, index) => (
+          <figure key={img.id} className="relative overflow-hidden rounded-2xl border border-sand-line bg-white">
+            <img src={img.url} alt={`صورة القطعة ${index + 1}`} className="h-36 w-full object-cover" />
+            <figcaption className="truncate px-2 py-1 text-[11px] text-stone">{img.file.name}</figcaption>
+            <button
+              type="button"
+              onClick={() => removeImage(img.id)}
+              aria-label={`حذف الصورة ${index + 1}`}
+              className="absolute top-2 left-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-ink/70 text-white hover:bg-rose-ink"
+            >
+              <LuX className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </figure>
+        ))}
+        {images.length < MAX_IMAGES && (
+          <label
+            htmlFor="sell-images"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              addFiles(e.dataTransfer.files);
+            }}
+            className={`flex h-36 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed bg-cream text-center hover:bg-white ${
+              errors.images ? "border-rose-ink" : "border-sand-line"
+            }`}
+          >
+            {images.length === 0 ? <LuCamera className="h-6 w-6 text-olive" aria-hidden="true" /> : <LuImagePlus className="h-6 w-6 text-olive" aria-hidden="true" />}
+            <span className="text-sm font-bold text-ink">{images.length === 0 ? "صورة أمامية" : "أضيفي صورة أخرى"}</span>
+            <span className="px-2 text-[11px] text-stone">الخلفية وبطاقة الماركة والمقاس تساعد في تقييم أسرع</span>
+          </label>
+        )}
+      </div>
+      <input
+        ref={fileInput}
+        id="sell-images"
+        type="file"
+        accept={IMAGE_TYPES.join(",")}
+        multiple
+        onChange={(e) => addFiles(e.target.files)}
+        className="sr-only"
+      />
+      {errors.images && <p className="text-xs font-bold text-rose-ink">{errors.images}</p>}
+      {imageProblems.map((problem) => (
+        <p key={problem} className="text-xs font-bold text-rose-ink">{problem}</p>
+      ))}
+
+      <div className="mt-8">
+        <StepTitle number={3} title="طريقة استلام الرصيد" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="relative rounded-2xl border-2 border-olive bg-white p-5">
+            <span className="absolute top-3 left-3 rounded-full bg-olive px-2.5 py-0.5 text-[10px] font-bold text-white">المعتمد</span>
+            <LuWallet className="mb-2 h-6 w-6 text-olive" aria-hidden="true" />
+            <p className="mb-1 text-sm font-bold text-ink">إيداع في محفظة شرنقة</p>
+            <p className="text-xs leading-relaxed text-stone">يُضاف الرصيد فور قبول القطعة، لشراء مقاسات أكبر أو الاشتراك في الصناديق الشهرية.</p>
+          </div>
+          <div aria-disabled="true" className="relative rounded-2xl border border-sand-line bg-cream p-5 opacity-60">
+            <span className="absolute top-3 left-3 rounded-full bg-sand-deep px-2.5 py-0.5 text-[10px] font-bold text-olive">قريباً</span>
+            <LuBanknote className="mb-2 h-6 w-6 text-stone" aria-hidden="true" />
+            <p className="mb-1 text-sm font-bold text-stone">استلام نقدي عند الفحص</p>
+            <p className="text-xs leading-relaxed text-stone">غير متاح حالياً.</p>
+          </div>
+        </div>
+      </div>
+
+      {formError && (
+        <p role="alert" className="mt-6 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
+          {formError}
+        </p>
+      )}
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button
           type="submit"
-          disabled={isSubmitting}
-          radius="rounded-full"
-          className="flex h-11 items-center justify-center gap-2 !border-transparent !bg- px-6 text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-card hover:!text-text disabled:opacity-60"
+          disabled={createTradeIn.isPending}
+          className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-olive px-8 text-sm font-bold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span>
-            {isSubmitting ? "جاري الإرسال..." : "إرسال الطلب للفحص والتقييم"}
-          </span>
-          <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
-        </Button>
+          {createTradeIn.isPending ? "جاري إرسال الطلب..." : "إرسال الطلب للفحص والتقييم"}
+          {!createTradeIn.isPending && <LuArrowLeft className="h-4 w-4" aria-hidden="true" />}
+        </button>
+        <Link to="/account?tab=tradeIns#orders" className="text-xs font-bold text-olive underline">
+          طلباتي السابقة في حسابي
+        </Link>
       </div>
     </form>
   );
