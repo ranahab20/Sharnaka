@@ -1,422 +1,424 @@
-import { useState } from "react";
+import { useMemo, useRef } from "react";
 import {
-  LuCalendarDays,
-  LuHeart,
+  LuCalendarCheck,
+  LuChevronLeft,
+  LuChevronRight,
+  LuPackageCheck,
+  LuSearch,
+  LuShieldCheck,
   LuShirt,
   LuSparkles,
-  LuShieldCheck,
-  LuRefreshCw,
-  LuShoppingBag,
-  LuCheck,
+  LuTruck,
 } from "react-icons/lu";
-import { useNavigate } from "react-router-dom";
-
 import girlboy from "../../assets/girlboy.png";
-import rent from "../../assets/rent.png";
-import rent1 from "../../assets/rent1.png";
-import rent2 from "../../assets/rent2.png";
-import rent3 from "../../assets/rent3.png";
-import rent4 from "../../assets/rent4.png";
-import rent5 from "../../assets/rent5.png";
+import Spinner from "../../components/Spinner";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
+import { useCatalogFacets, useCatalogItems } from "../../hooks/use-catalog";
+import { CATEGORY_LABELS, SIZE_LABELS, getLabel } from "../../lib/labels";
+import { toCardProduct } from "../../components/shop/catalog-card";
+import { useCatalogUrlState, useDebouncedUrlSearch } from "../../components/shop/use-shop";
+import RentCard from "./RentCard";
+import RentFilters from "./RentFilters";
 
-const PRODUCTS = [
-  {
-    id: 1,
-    name: "فستان أخضر أنيق للبنات",
-    category: "فساتين",
-    price: 60000,
-    oldPrice: 75000,
-    size: "2-4 سنوات",
-    image: rent,
-    color: "#354b35",
-  },
-  {
-    id: 2,
-    name: "بدلة أطفال كلاسيكية للمناسبات",
-    category: "بدلات",
-    price: 55000,
-    oldPrice: 65000,
-    size: "3-5 سنوات",
-    image: rent1,
-    color: "#c5a77e",
-  },
-  {
-    id: 3,
-    name: "فستان مناسبات مزين بالورود",
-    category: "فساتين",
-    price: 45000,
-    oldPrice: 60000,
-    size: "2-4 سنوات",
-    image: rent2,
-    color: "#63806a",
-  },
-  {
-    id: 4,
-    name: "حذاء مناسبات أنيق للأطفال",
-    category: "أحذية",
-    price: 25000,
-    oldPrice: 30000,
-    size: "مقاسات متعددة",
-    image: rent3,
-    color: "#e7d6b9",
-  },
-  {
-    id: 5,
-    name: "فستان وردي ناعم للبنات",
-    category: "فساتين",
-    price: 42000,
-    oldPrice: 50000,
-    size: "2-5 سنوات",
-    image: rent4,
-    color: "#dca9ad",
-  },
-  {
-    id: 6,
-    name: "طقم مناسبات مميز للأولاد",
-    category: "أطقم",
-    price: 38000,
-    oldPrice: 45000,
-    size: "3-5 سنوات",
-    image: rent5,
-    color: "#bd7952",
-  },
+const SORT_OPTIONS = [
+  { value: "newest", label: "الأحدث وصولاً" },
+  { value: "price_asc", label: "الأقل سعراً" },
+  { value: "price_desc", label: "الأعلى سعراً" },
 ];
 
-const CATEGORIES = ["الكل", "فساتين", "بدلات", "أطقم", "أحذية"];
-
-const COLORS = [
-  "#354b35",
-  "#c5a77e",
-  "#dca9ad",
-  "#e9e0ca",
-  "#111111",
-  "#ffffff",
+const HERO_CHIPS = [
+  { icon: LuShieldCheck, label: "تعقيم بالبخار والأوزون 100%" },
+  { icon: LuCalendarCheck, label: "حجز بالتاريخ الذي يناسبك" },
+  { icon: LuTruck, label: "توصيل واستلام مجاني" },
 ];
 
 const HOW_IT_WORKS = [
   {
-    icon: <LuCalendarDays />,
-    title: "اختاري القطعة المناسبة",
-    description: "تصفحي تشكيلتنا واختاري الملابس التي تناسب طفلك ومناسبتك.",
+    icon: LuCalendarCheck,
+    title: "اختاري القطعة والتاريخ",
+    description: "حددي موعد المناسبة والمقاس المناسب لطفلك، واحجزي الإطلالة المثالية بضغطة زر.",
   },
   {
-    icon: <LuShirt />,
-    title: "استلميها واستمتعي",
-    description: "تصلك الملابس نظيفة وجاهزة لتجعل مناسبتك أكثر جمالاً.",
+    icon: LuShirt,
+    title: "استلميها معقمة ومكوية",
+    description: "تصل القطعة لباب منزلك مغلفة بعناية، معقمة بالبخار وجاهزة للارتداء فوراً.",
   },
   {
-    icon: <LuRefreshCw />,
-    title: "أعيديها بكل سهولة",
-    description: "بعد انتهاء فترة الإيجار، أعيدي القطع لنجهزها لطفل آخر.",
+    icon: LuPackageCheck,
+    title: "أعيديها بعد المناسبة",
+    description: "يمر المندوب لاستلام القطعة في نهاية فترة الإيجار، دون الحاجة لغسلها.",
   },
 ];
 
-function RentPage() {
-  const [activeCategory, setActiveCategory] = useState("الكل");
-  const [selectedColor, setSelectedColor] = useState(null);
-  const [favorites, setFavorites] = useState([]);
-  const navigate = useNavigate();
-  const filteredProducts = PRODUCTS.filter((product) => {
-    return activeCategory === "الكل" || product.category === activeCategory;
-  });
+// Categories in display order: occasion wear first.
+const CATEGORY_ORDER = ["occasion", "girls", "boys", "newborn", "shoes", "accessories"];
 
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+function RentPagination({ page, totalPages, onPageChange }) {
+  if (totalPages <= 1) return null;
+  const pages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
+    (number) => number === 1 || number === totalPages || Math.abs(number - page) <= 1,
+  );
+
+  const buttonClass =
+    "flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-xl border border-sand-line bg-cream px-2.5 text-xs font-extrabold text-ink transition-colors hover:border-olive disabled:cursor-not-allowed disabled:opacity-40";
+
+  return (
+    <nav aria-label="التنقل بين الصفحات" className="mt-8 flex items-center justify-center gap-2">
+      <button
+        type="button"
+        className={buttonClass}
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+        aria-label="الصفحة السابقة"
+      >
+        <LuChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+      {pages.map((number, index) => (
+        <span key={number} className="flex items-center gap-2">
+          {index > 0 && number - pages[index - 1] > 1 && (
+            <span aria-hidden="true" className="text-xs font-bold text-stone">
+              …
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => onPageChange(number)}
+            aria-current={number === page ? "page" : undefined}
+            className={
+              number === page
+                ? "flex h-9 min-w-9 items-center justify-center rounded-xl bg-olive px-2.5 text-xs font-extrabold text-white"
+                : buttonClass
+            }
+          >
+            {number}
+          </button>
+        </span>
+      ))}
+      <button
+        type="button"
+        className={buttonClass}
+        disabled={page >= totalPages}
+        onClick={() => onPageChange(page + 1)}
+        aria-label="الصفحة التالية"
+      >
+        <LuChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </nav>
+  );
+}
+
+function RentPage() {
+  const gridRef = useRef(null);
+  const { filters, page, apiParams, update, reset, hasActiveFilters } = useCatalogUrlState({
+    mode: "rent",
+    limit: 9,
+  });
+  const search = useDebouncedUrlSearch(filters.search, update);
+
+  const itemsQuery = useCatalogItems(apiParams);
+  const facetsQuery = useCatalogFacets({ mode: "rent" });
+  const facets = facetsQuery.data;
+
+  const meta = itemsQuery.data?.meta;
+  const cards = useMemo(
+    () => (itemsQuery.data?.items ?? []).map((item) => toCardProduct(item, { mode: "rent" })),
+    [itemsQuery.data],
+  );
+
+  const categories = useMemo(() => {
+    const list = facets?.categories ?? [];
+    const values = new Set(list.map((facet) => facet.value));
+    if (filters.category) values.add(filters.category);
+    const counts = Object.fromEntries(list.map((facet) => [facet.value, facet.count]));
+    return [...values]
+      .sort((a, b) => {
+        const rank = (value) => (CATEGORY_ORDER.indexOf(value) + 1 || CATEGORY_ORDER.length + 1);
+        return rank(a) - rank(b);
+      })
+      .map((value) => ({ value, label: getLabel(CATEGORY_LABELS, value), count: counts[value] }));
+  }, [facets, filters.category]);
+  const totalCount = (facets?.categories ?? []).reduce((sum, facet) => sum + facet.count, 0);
+
+  const scrollToGrid = () => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const handleReset = () => {
+    search.clear();
+    reset();
+  };
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    search.submit();
+    scrollToGrid();
+  };
+
+  const renderResults = () => {
+    if (itemsQuery.isLoading) return <Spinner fullPage label="جاري تحميل القطع..." showLabel />;
+    if (itemsQuery.isError) {
+      return (
+        <ErrorState
+          title="تعذّر تحميل النتائج"
+          error={itemsQuery.error}
+          onRetry={itemsQuery.refetch}
+          className="rounded-[22px] bg-card"
+        />
+      );
+    }
+    if (cards.length === 0) {
+      if (filters.search) {
+        return (
+          <EmptyState
+            icon={LuSearch}
+            title="لا توجد نتائج لهذا البحث"
+            description="لم نعثر على قطع تطابق كلمات البحث. جرّبي كلمات مختلفة أو أعيدي ضبط البحث."
+            action={
+              <button
+                type="button"
+                onClick={search.clear}
+                className="cursor-pointer rounded-xl bg-olive px-5 py-2.5 text-xs font-extrabold text-white hover:bg-ink"
+              >
+                مسح البحث
+              </button>
+            }
+            className="rounded-[22px] bg-card"
+          />
+        );
+      }
+      if (hasActiveFilters) {
+        return (
+          <EmptyState
+            title="لا قطع تطابق الفلاتر"
+            description="جرّبي إزالة بعض الفلاتر أو إعادة ضبطها لعرض القطع المتاحة."
+            action={
+              <button
+                type="button"
+                onClick={handleReset}
+                className="cursor-pointer rounded-xl bg-olive px-5 py-2.5 text-xs font-extrabold text-white hover:bg-ink"
+              >
+                إعادة ضبط الفلاتر
+              </button>
+            }
+            className="rounded-[22px] bg-card"
+          />
+        );
+      }
+      return (
+        <EmptyState
+          title="لا توجد قطع للإيجار حالياً"
+          description="نضيف قطع مناسبات جديدة باستمرار، عودي قريباً."
+          className="rounded-[22px] bg-card"
+        />
+      );
+    }
+
+    return (
+      <>
+        <div
+          className={`grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 transition-opacity ${
+            itemsQuery.isFetching ? "opacity-60" : ""
+          }`}
+        >
+          {cards.map((product) => (
+            <RentCard key={product.id} product={product} />
+          ))}
+        </div>
+        <RentPagination
+          page={meta?.page ?? page}
+          totalPages={meta?.totalPages ?? 1}
+          onPageChange={(next) => {
+            update({ page: next > 1 ? next : "" });
+            scrollToGrid();
+          }}
+        />
+      </>
     );
   };
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f3ed] text-[#414638] pb-16">
-      {/* HERO SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-          {/* Hero Text */}
-          <div className="flex flex-col justify-center py-6 md:pr-8">
-            <span className="text-xs tracking-widest text-[#9b947b] mb-4">
-              SHARNAQA • RENT COLLECTION
+    <div dir="rtl" className="min-h-screen bg-bg2 pb-16 text-ink">
+      {/* Hero */}
+      <section className="mx-auto max-w-[1216px] px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+          <div className="flex flex-col items-start gap-4 text-right">
+            <span className="inline-flex items-center gap-2 rounded-full bg-sand-deep px-4 py-1.5 text-[11px] font-extrabold text-olive">
+              <LuSparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              أناقة استثنائية لكل مناسبة
             </span>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] leading-[1.5] font-bold text-[#414638]">
+            <h1 className="font-title text-3xl font-bold leading-snug text-ink sm:text-4xl lg:text-[42px]">
               تأجير ملابس المناسبات والأعياد
             </h1>
-
-            <p className="text-sm sm:text-base leading-8 text-[#858575] mt-4 max-w-lg">
-              لأن طفلك يستحق الإطلالة الأجمل في كل مناسبة. اختاري من تشكيلتنا
-              المميزة من الملابس الأنيقة واستمتعي بتجربة تأجير سهلة واقتصادية.
+            <p className="max-w-xl text-sm leading-7 text-ink/75 sm:text-base">
+              امنحي طفلك إطلالة فاخرة من أرقى الماركات العالمية في الأعياد والأفراح بأقل من ربع
+              التكلفة، دون عناء التخزين أو الغسيل.
             </p>
-
-            <div className="flex flex-wrap gap-2 mt-6">
-              {["جودة عالية", "أسعار مناسبة", "نظافة وتعقيم"].map((item) => (
+            <div className="flex flex-wrap gap-2">
+              {HERO_CHIPS.map(({ icon: Icon, label }) => (
                 <span
-                  key={item}
-                  className="bg-[#EDE2D0] text-[#69715c] text-xs rounded-full px-4 py-2"
+                  key={label}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-sand-deep px-3.5 py-1.5 text-[11px] font-bold text-ink/80"
                 >
-                  {item}
+                  <Icon className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
+                  {label}
                 </span>
               ))}
             </div>
           </div>
-          {/* Hero Image */}
-          <div className="relative h-[260px] sm:h-[340px] overflow-hidden rounded-xl">
+
+          <div className="relative overflow-hidden rounded-[24px] shadow-md">
             <img
               src={girlboy}
               alt="أطفال بملابس المناسبات"
-              className="w-full h-full object-cover"
+              className="h-[260px] w-full object-cover sm:h-[340px]"
             />
-
-            <div className="absolute bottom-4 right-4 bg-[#f5f3ed]/95 rounded-lg px-5 py-3 shadow-sm">
-              <p className="text-sm font-semibold text-[#414638]">
-                أناقة طفلك تبدأ من هنا
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Benefits Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-10 border-y border-[#e5e1d5] py-5">
-          <div className="flex items-center justify-center gap-3">
-            <LuShieldCheck className="text-[#78816a] text-xl" />
-            <span className="text-xs">ملابس نظيفة ومعقمة</span>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <LuRefreshCw className="text-[#78816a] text-xl" />
-            <span className="text-xs">تجربة تأجير سهلة</span>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <LuHeart className="text-[#78816a] text-xl" />
-            <span className="text-xs">أناقة بأسعار مناسبة</span>
-          </div>
-        </div>
-      </section>
-
-      {/* PRODUCTS SECTION */}
-      <section
-        id="rent-products"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12"
-      >
-        {/* Section Heading */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-          <div>
-            <p className="text-xs text-[#9a987f] mb-2">OUR RENTAL COLLECTION</p>
-            <h2 className="text-2xl font-bold text-[#414638]">
-              اختاري إطلالة طفلك القادمة
-            </h2>
-            <p className="text-sm text-[#929080] mt-2">
-              قطع مختارة بعناية لتناسب أجمل لحظاتكم.
-            </p>
-          </div>
-
-          <span className="text-xs text-[#929080]">
-            {filteredProducts.length} قطع متوفرة
-          </span>
-        </div>
-
-        {/* Filter + Products */}
-        <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6">
-          {/* Filter Sidebar */}
-          <aside className="bg-[#eae9df] rounded-xl p-5 h-fit lg:sticky lg:top-5">
-            <div className="flex items-center gap-2 mb-5">
-              <LuSparkles className="text-[#657157]" />
-              <h3 className="font-bold text-sm">تصفية المنتجات</h3>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold mb-3">التصنيفات</h4>
-
-              <div className="flex flex-wrap lg:flex-col gap-2">
-                {CATEGORIES.map((category) => (
-                  <button
-                    key={category}
-                    onClick={() => setActiveCategory(category)}
-                    className={`text-xs text-right px-3 py-2 rounded-lg transition ${
-                      activeCategory === category
-                        ? "bg-[#414b38] text-white"
-                        : "bg-[#f5f3ed] text-[#747767] hover:bg-[#deded1]"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                ))}
+            <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-3 rounded-2xl bg-cream/95 px-5 py-3 shadow-sm sm:left-auto sm:min-w-[280px]">
+              <div>
+                <p className="text-[11px] font-bold text-stone">توفير ذكي للعائلة</p>
+                <p className="font-title text-base font-bold text-ink">وفري حتى 75% من السعر الأصلي</p>
               </div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-olive text-white">
+                <LuShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
-
-            <div className="border-t border-[#d9d8ca] my-5" />
-
-            <div>
-              <h4 className="text-sm font-semibold mb-3">الألوان</h4>
-
-              <div className="flex flex-wrap gap-2">
-                {COLORS.map((color) => (
-                  <button
-                    key={color}
-                    onClick={() =>
-                      setSelectedColor(selectedColor === color ? null : color)
-                    }
-                    className={`w-6 h-6 rounded-full border border-[#d4d0c3] flex items-center justify-center ${
-                      selectedColor === color
-                        ? "ring-2 ring-[#68745c] ring-offset-2"
-                        : ""
-                    }`}
-                    style={{ backgroundColor: color }}
-                    aria-label={`اختيار اللون ${color}`}
-                  >
-                    {selectedColor === color && (
-                      <LuCheck
-                        className={
-                          color === "#ffffff" || color === "#e9e0ca"
-                            ? "text-black"
-                            : "text-white"
-                        }
-                        size={13}
-                      />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-[#d9d8ca] my-5" />
-
-            <div className="bg-[#dfe2d3] rounded-lg p-4">
-              <h4 className="text-xs font-bold mb-2">هل تحتاجين مساعدة؟</h4>
-              <p className="text-[11px] leading-6 text-[#747767]">
-                نحن هنا لمساعدتك في اختيار المقاس والإطلالة المناسبة لطفلك.
-              </p>
-            </div>
-          </aside>
-
-          {/* Product Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
-            {filteredProducts.map((product) => (
-              <article
-                key={product.id}
-                className="bg-[#EDE2D0] border border-[#e5e1d5] rounded-xl overflow-hidden group hover:shadow-md transition"
-              >
-                {/* Product Image */}
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#e4e0d5]">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-
-                  <button
-                    onClick={() => toggleFavorite(product.id)}
-                    className="absolute top-3 left-3 bg-[#f5f3ed]/90 rounded-full p-2"
-                    aria-label="إضافة إلى المفضلة"
-                  >
-                    <LuHeart
-                      size={16}
-                      className={
-                        favorites.includes(product.id)
-                          ? "fill-red-500 text-red-500"
-                          : "text-[#555b49]"
-                      }
-                    />
-                  </button>
-
-                  <span className="absolute top-3 right-3 bg-[#f5f3ed]/90 text-[#626a55] text-[10px] px-3 py-1 rounded-full">
-                    للإيجار
-                  </span>
-                </div>
-
-                {/* Product Details */}
-                <div className="p-3 sm:p-4">
-                  <p className="text-[10px] text-[#98947f] mb-2">
-                    {product.category}
-                  </p>
-
-                  <h3 className="text-xs sm:text-sm font-bold leading-6 min-h-[48px]">
-                    {product.name}
-                  </h3>
-
-                  <div className="flex items-center justify-between gap-1 mt-2">
-                    <div>
-                      <p className="text-sm font-bold text-[#424b38]">
-                        {product.price.toLocaleString("en-US")} ل.س
-                      </p>
-                      <p className="text-[10px] text-[#aaa592] line-through mt-1">
-                        {product.oldPrice.toLocaleString("en-US")} ل.س
-                      </p>
-                    </div>
-
-                    <span className="text-[10px] text-[#929080]">
-                      {product.size}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => navigate(`/rent/product/${product.id}`)}
-                    className="w-full mt-4 py-2.5 rounded-lg text-xs bg-[#414b38] hover:bg-[#303a2b] text-white transition"
-                  >
-                    استأجري الآن
-                  </button>
-                </div>
-              </article>
-            ))}
-
-            {filteredProducts.length === 0 && (
-              <div className="col-span-full text-center py-16 text-sm text-[#929080]">
-                لا توجد منتجات في هذا التصنيف.
-              </div>
-            )}
           </div>
         </div>
-      </section>
 
-      {/* HOW IT WORKS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="text-center mb-8">
-          <p className="text-xs text-[#9a987f] mb-2">SIMPLE & EASY</p>
-          <h2 className="text-2xl font-bold">كيف تعمل خدمة التأجير؟</h2>
-          <p className="text-sm text-[#929080] mt-3">
-            ثلاث خطوات بسيطة لتجربة مميزة.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {HOW_IT_WORKS.map((step, index) => (
-            <div
-              key={index}
-              className="bg-[#EDE2D0] border border-[#e3e0d5] rounded-xl p-6 text-center"
+        {/* Search bar: text search and size; dates are picked on the item page. */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          aria-label="البحث في قطع الإيجار"
+          className="mt-8 grid grid-cols-1 items-end gap-3 rounded-[22px] bg-card p-4 shadow-sm md:grid-cols-[1.4fr_1fr_auto]"
+        >
+          <label className="flex flex-col gap-1.5 text-right">
+            <span className="text-[11px] font-extrabold text-ink">ابحثي عن قطعة</span>
+            <input
+              type="search"
+              value={search.text}
+              onChange={(event) => search.onChange(event.target.value)}
+              placeholder="فستان، بدلة، اسم الماركة..."
+              className="h-11 rounded-xl border border-sand-line bg-cream px-3 text-sm text-ink placeholder:text-ink/50 focus:border-olive focus:outline-none"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-right">
+            <span className="text-[11px] font-extrabold text-ink">المقاس / العمر</span>
+            <select
+              value={filters.size}
+              onChange={(event) => update({ size: event.target.value })}
+              className="h-11 cursor-pointer rounded-xl border border-sand-line bg-cream px-3 text-sm text-ink focus:border-olive focus:outline-none"
             >
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#EDE2D0] flex items-center justify-center text-[#657157] text-xl mb-4">
-                {step.icon}
-              </div>
+              <option value="">جميع المقاسات</option>
+              {(facets?.sizes ?? []).map((facet) => (
+                <option key={facet.value} value={facet.value}>
+                  {getLabel(SIZE_LABELS, facet.value)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-olive px-6 text-sm font-extrabold text-white transition-colors hover:bg-ink"
+          >
+            <LuSearch className="h-4 w-4" aria-hidden="true" />
+            عرض القطع المتاحة
+          </button>
+          <p className="text-[11px] text-ink/60 md:col-span-3">
+            تختارين تاريخ المناسبة ومدة الإيجار من صفحة القطعة، حيث تظهر الأيام المتاحة والمحجوزة.
+          </p>
+        </form>
+      </section>
 
-              <h3 className="text-sm font-bold mb-3">{step.title}</h3>
+      {/* Catalog */}
+      <section
+        ref={gridRef}
+        aria-label="قطع الإيجار"
+        className="mx-auto mt-10 max-w-[1216px] scroll-mt-6 px-4 sm:px-6 lg:px-8"
+      >
+        <div role="tablist" aria-label="التصنيفات" className="mb-6 flex flex-wrap gap-2.5">
+          {[{ value: "", label: "الكل", count: totalCount }, ...categories].map((category) => {
+            const active = filters.category === category.value;
+            return (
+              <button
+                key={category.value || "all"}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => update({ category: category.value })}
+                className={`cursor-pointer rounded-full px-4 py-2 text-xs font-extrabold transition-colors ${
+                  active
+                    ? "bg-olive text-white"
+                    : "border border-sand-line bg-cream text-ink/80 hover:border-olive"
+                }`}
+              >
+                {category.label}
+                {typeof category.count === "number" && category.count > 0 ? ` (${category.count})` : ""}
+              </button>
+            );
+          })}
+        </div>
 
-              <p className="text-xs text-[#858575] leading-7">
-                {step.description}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
+          <RentFilters
+            facets={facets}
+            filters={filters}
+            onChange={update}
+            onReset={handleReset}
+            hasActiveFilters={hasActiveFilters}
+          />
+
+          <div>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-ink/80 sm:text-[13px]">
+                {meta ? (
+                  <>
+                    <span className="font-extrabold text-ink">{meta.total}</span> قطعة متاحة للإيجار
+                  </>
+                ) : (
+                  " "
+                )}
               </p>
+              <label className="flex items-center gap-2 text-xs font-bold text-ink/80">
+                ترتيب حسب:
+                <select
+                  value={filters.sort || "newest"}
+                  onChange={(event) =>
+                    update({ sort: event.target.value === "newest" ? "" : event.target.value })
+                  }
+                  className="h-9 cursor-pointer rounded-xl border border-sand-line bg-cream px-3 text-xs font-extrabold text-ink focus:border-olive focus:outline-none"
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {renderResults()}
+          </div>
+        </div>
+      </section>
+
+      {/* How renting works */}
+      <section className="mx-auto mt-16 max-w-[1216px] px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 text-center">
+          <p className="mb-2 text-xs font-bold text-stone">بكل بساطة وراحة بال</p>
+          <h2 className="font-title text-2xl font-bold text-ink sm:text-3xl">كيف تعمل خدمة التأجير؟</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {HOW_IT_WORKS.map(({ icon: Icon, title, description }) => (
+            <div key={title} className="rounded-[20px] border border-sand-line bg-card p-6 text-center">
+              <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-sand-deep text-olive">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="mb-2 font-title text-base font-bold text-ink">{title}</h3>
+              <p className="text-xs leading-6 text-ink/70">{description}</p>
             </div>
           ))}
         </div>
       </section>
-
-      {/* BOTTOM CTA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-        <div className="bg-[#414b38] text-white rounded-xl px-6 py-9 text-center">
-          <LuShoppingBag className="mx-auto text-3xl mb-3" />
-
-          <h2 className="text-xl font-bold">اجعلي كل مناسبة ذكرى جميلة</h2>
-
-          <p className="text-xs text-white/70 mt-3">
-            اكتشفي تشكيلتنا واختاري الإطلالة التي تحبينها.
-          </p>
-
-          <a
-            href="#rent-products"
-            className="inline-block bg-[#eeeade] text-[#414b38] hover:bg-white rounded-lg px-7 py-3 mt-5 text-xs font-bold transition"
-          >
-            تصفحي الملابس
-          </a>
-        </div>
-      </section>
-    </main>
+    </div>
   );
 }
 
