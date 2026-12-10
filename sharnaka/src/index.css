@@ -56,6 +56,25 @@
     --color-soft-teal: var(--sharnaqa-soft-teal);
     /* Pill background for eyebrow */
 
+    /* Fixed brand colours from the Figma admin shell. They do not change in
+       dark mode, so the admin panel keeps its look when the theme toggles. */
+    --color-olive: #3d4533;
+    --color-olive-soft: #6e7a5c;
+    --color-sage: #8b9679;
+    --color-sage-pale: #dde3d0;
+    --color-cream: #f8f4ec;
+    --color-cream-ink: #f3eee2;
+    --color-sand: #e6dcc8;
+    --color-sand-deep: #ede2d0;
+    --color-sand-line: #d9d0bc;
+    --color-ink: #2b3224;
+    --color-stone: #7a7565;
+    --color-terracotta: #e07a5f;
+    --color-peach: #f3c2a7;
+    --color-peach-ink: #7a3b27;
+    --color-rose: #f6d3c8;
+    --color-rose-ink: #a3452f;
+
     --shadow-sm: 0 15px 55px rgba(19, 54, 72, .065);
     --shadow-md: 0 22px 60px rgba(19, 54, 72, .11);
     --radius: 22px;
