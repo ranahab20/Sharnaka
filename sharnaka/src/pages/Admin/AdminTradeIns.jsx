@@ -9,7 +9,7 @@ import {
   StatusPill,
 } from "../../components/admin";
 import { useAdminTradeIns, useRejectTradeIn } from "../../hooks/use-admin";
-import { CONDITION_LABELS, getLabel, SIZE_LABELS, statusOptions } from "../../lib/labels";
+import { CONDITION_LABELS, getLabel, SIZE_LABELS, statusOptions, tradeInAttributes } from "../../lib/labels";
 import { formatDate, formatPrice, toNumber } from "../../lib/format";
 import { runMutation } from "./shared/admin-actions";
 import { Thumb } from "./shared/ItemCell";
@@ -65,6 +65,9 @@ function AdminTradeIns() {
           <span className="line-clamp-2" title={tradeIn.description}>
             {tradeIn.description || "—"}
           </span>
+          {tradeInAttributes(tradeIn).length > 0 && (
+            <span className="text-xs font-bold text-olive">{tradeInAttributes(tradeIn).join(" · ")}</span>
+          )}
           <span className="text-xs text-stone">{formatDate(tradeIn.createdAt)}</span>
         </div>
       ),

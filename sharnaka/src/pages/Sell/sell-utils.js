@@ -4,7 +4,8 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_DESCRIPTION = 1000;
 
-// The API has no type or brand field, so both go into the description text.
+// The API has no item type field, so the type goes into the description text.
+// Brand, category and colour are sent as their own fields.
 export const ITEM_TYPES = [
   { value: "overall", label: "أوفرول" },
   { value: "dress", label: "فستان" },
@@ -20,10 +21,9 @@ export const CONDITION_HINTS = {
   FAIR: "آثار استخدام واضحة لكنها سليمة",
 };
 
-export function buildDescription({ typeLabel, brand, childName, notes }) {
+export function buildDescription({ typeLabel, childName, notes }) {
   const parts = [];
   if (typeLabel) parts.push(`النوع: ${typeLabel}`);
-  if (brand.trim()) parts.push(`الماركة: ${brand.trim()}`);
   if (childName) parts.push(`من خزانة: ${childName}`);
   const head = parts.join(" | ");
   const body = notes.trim();

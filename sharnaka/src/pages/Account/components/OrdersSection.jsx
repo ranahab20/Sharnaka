@@ -8,7 +8,7 @@ import { useCancelRental, useMyRentals } from "../../../hooks/use-rentals";
 import { useMyPurchases } from "../../../hooks/use-purchases";
 import { useMyTradeIns } from "../../../hooks/use-tradeIn";
 import { firstImageUrl, formatDate, formatPrice, imageUrl, toNumber } from "../../../lib/format";
-import { CONDITION_LABELS, SIZE_LABELS, getLabel } from "../../../lib/labels";
+import { CONDITION_LABELS, SIZE_LABELS, getLabel, tradeInAttributes } from "../../../lib/labels";
 import { getErrorMessage } from "../../../lib/errors";
 import { toast } from "../../../Store/toast-store";
 import { ActionButton, Card, QueryBlock, SectionTitle } from "../shared/ui";
@@ -164,10 +164,14 @@ function TradeIns() {
                 key={tradeIn.id}
                 image={imageUrl(tradeIn.images?.[0])}
                 title={tradeIn.description}
-                meta={`طلب #${tradeIn.id} · ${formatDate(tradeIn.createdAt)} · ${getLabel(SIZE_LABELS, tradeIn.size)} · ${getLabel(
-                  CONDITION_LABELS,
-                  tradeIn.condition,
-                )} · ${tradeIn.images?.length ?? 0} صور`}
+                meta={[
+                  `طلب #${tradeIn.id}`,
+                  formatDate(tradeIn.createdAt),
+                  getLabel(SIZE_LABELS, tradeIn.size),
+                  getLabel(CONDITION_LABELS, tradeIn.condition),
+                  ...tradeInAttributes(tradeIn),
+                  `${tradeIn.images?.length ?? 0} صور`,
+                ].join(" · ")}
                 aside={
                   <>
                     {tradeIn.status === "APPROVED" && credit > 0 && (

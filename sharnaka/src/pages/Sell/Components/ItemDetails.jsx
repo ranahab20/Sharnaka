@@ -14,7 +14,7 @@ import { useChildren } from "../../../hooks/use-children";
 import { useCreateTradeIn } from "../../../hooks/use-tradeIn";
 import { ageFromBirthDate } from "../../../lib/format";
 import { getErrorMessage } from "../../../lib/errors";
-import { CONDITION_OPTIONS, SIZE_OPTIONS } from "../../../lib/labels";
+import { CATEGORY_OPTIONS, COLOR_OPTIONS, CONDITION_OPTIONS, SIZE_OPTIONS } from "../../../lib/labels";
 import { toast } from "../../../Store/toast-store";
 import { clothingSizeLabel } from "../../Account/shared/child-utils";
 import {
@@ -27,7 +27,12 @@ import {
   checkImages,
 } from "../sell-utils";
 
-const EMPTY = { childId: null, type: "", brand: "", size: "", condition: "", notes: "" };
+const EMPTY = { childId: null, type: "", brand: "", category: "", color: "", size: "", condition: "", notes: "" };
+
+const GENDER_CATEGORY = { girl: "girls", boy: "boys" };
+
+const selectClass =
+  "h-11 w-full cursor-pointer rounded-xl border border-sand-line bg-cream px-3 text-sm focus:border-olive focus:outline-none";
 
 function StepTitle({ number, title, hint }) {
   return (
@@ -77,6 +82,7 @@ function ItemDetails({ onSubmitted }) {
       ...prev,
       childId: child.id,
       size: prev.size || (SIZE_OPTIONS.some((o) => o.value === prefSize) ? prefSize : ""),
+      category: prev.category || GENDER_CATEGORY[child.stylePrefs?.gender] || "",
     }));
     setErrors((prev) => ({ ...prev, size: undefined }));
   };
@@ -119,9 +125,12 @@ function ItemDetails({ onSubmitted }) {
     const typeLabel = ITEM_TYPES.find((t) => t.value === form.type)?.label;
     try {
       const created = await createTradeIn.mutateAsync({
-        description: buildDescription({ typeLabel, brand: form.brand, childName: child?.name, notes: form.notes }),
+        description: buildDescription({ typeLabel, childName: child?.name, notes: form.notes }),
         size: form.size,
         condition: form.condition,
+        brand: form.brand,
+        category: form.category,
+        color: form.color,
         images: images.map((img) => img.file),
       });
       images.forEach((img) => URL.revokeObjectURL(img.url));
@@ -137,7 +146,6 @@ function ItemDetails({ onSubmitted }) {
 
   const descriptionPreview = buildDescription({
     typeLabel: ITEM_TYPES.find((t) => t.value === form.type)?.label,
-    brand: form.brand,
     childName: children.find((c) => c.id === form.childId)?.name,
     notes: form.notes,
   });
@@ -226,6 +234,27 @@ function ItemDetails({ onSubmitted }) {
             ))}
           </select>
           {errors.size && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.size}</p>}
+        </div>
+      </div>
+
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="sell-category" className="mb-1.5 block text-sm font-bold text-ink">القسم</label>
+          <select id="sell-category" value={form.category} onChange={(e) => set("category", e.target.value)} className={selectClass}>
+            <option value="">اختاري القسم</option>
+            {CATEGORY_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="sell-color" className="mb-1.5 block text-sm font-bold text-ink">اللون</label>
+          <select id="sell-color" value={form.color} onChange={(e) => set("color", e.target.value)} className={selectClass}>
+            <option value="">اختاري اللون</option>
+            {COLOR_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
         </div>
       </div>
 

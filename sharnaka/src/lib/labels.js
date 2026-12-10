@@ -258,6 +258,16 @@ export function toOptions(labelMap, order) {
   return keys.map((value) => ({ value, label: labelMap[value] ?? value }));
 }
 
+// Brand, category and colour of a trade-in as display labels. Missing fields are skipped,
+// so older trade-ins without them give an empty list.
+export function tradeInAttributes(tradeIn) {
+  return [
+    tradeIn?.brand?.trim(),
+    tradeIn?.category ? getLabel(CATEGORY_LABELS, tradeIn.category) : null,
+    tradeIn?.color ? getLabel(COLOR_LABELS, tradeIn.color) : null,
+  ].filter(Boolean);
+}
+
 export function statusOptions(group) {
   return Object.entries(STATUS[group] ?? {}).map(([value, meta]) => ({
     value,

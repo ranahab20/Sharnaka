@@ -5,7 +5,7 @@ import Spinner from "../../../components/Spinner";
 import ErrorState from "../../../components/ErrorState";
 import { useMyTradeIns } from "../../../hooks/use-tradeIn";
 import { firstImageUrl, formatDate, formatPrice, toNumber } from "../../../lib/format";
-import { getLabel, SIZE_LABELS } from "../../../lib/labels";
+import { getLabel, SIZE_LABELS, tradeInAttributes } from "../../../lib/labels";
 
 const CRITERIA = [
   { title: "نظيفة وخالية من البقع الدائمة", text: "مغسولة ومكوية بدون أي روائح أو آثار ألوان باهتة.", Icon: LuSparkles },
@@ -77,7 +77,7 @@ export function MyTradeIns() {
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-1 text-sm font-bold text-ink">{item.description || `طلب بيع #${item.id}`}</span>
                   <span className="block text-xs text-stone">
-                    {getLabel(SIZE_LABELS, item.size)} · {formatDate(item.createdAt)}
+                    {[getLabel(SIZE_LABELS, item.size), ...tradeInAttributes(item), formatDate(item.createdAt)].join(" · ")}
                   </span>
                 </span>
               </div>

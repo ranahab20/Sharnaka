@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { AdminButton, AdminField, adminInputClass, Modal, StatusPill } from "../../../components/admin";
 import { useApproveTradeIn } from "../../../hooks/use-admin";
-import { CATEGORY_LABELS, CATEGORY_OPTIONS, CONDITION_LABELS, getLabel, SIZE_LABELS } from "../../../lib/labels";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_OPTIONS,
+  COLOR_LABELS,
+  COLOR_OPTIONS,
+  CONDITION_LABELS,
+  getLabel,
+  SIZE_LABELS,
+} from "../../../lib/labels";
 import { formatDate, formatPrice, imageUrl } from "../../../lib/format";
 import { runMutation } from "../shared/admin-actions";
 
@@ -46,7 +54,15 @@ function NumberField({ id, label, value, onChange, error, hint }) {
 // item and credits the parent's wallet (POST /trade-in/:id/approve).
 function TradeInReviewModal({ tradeIn, mode, onClose }) {
   const approving = mode === "approve";
-  const [values, setValues] = useState({ name: "", category: "", salePrice: "", rentPrice: "", creditValue: "" });
+  // Category and colour start from what the parent picked; values outside the lists are ignored.
+  const [values, setValues] = useState(() => ({
+    name: "",
+    category: CATEGORY_LABELS[tradeIn.category] ? tradeIn.category : "",
+    color: COLOR_LABELS[tradeIn.color] ? tradeIn.color : "",
+    salePrice: "",
+    rentPrice: "",
+    creditValue: "",
+  }));
   const [errors, setErrors] = useState({});
   const [confirming, setConfirming] = useState(false);
   const approve = useApproveTradeIn();
@@ -73,6 +89,7 @@ function TradeInReviewModal({ tradeIn, mode, onClose }) {
         data: {
           name: values.name.trim(),
           category: values.category,
+          ...(values.color ? { color: values.color } : {}),
           salePrice: Number(values.salePrice),
           rentPrice: Number(values.rentPrice),
           creditValue: Number(values.creditValue),
@@ -134,6 +151,9 @@ function TradeInReviewModal({ tradeIn, mode, onClose }) {
           <Detail label="التاريخ">{formatDate(tradeIn.createdAt)}</Detail>
           <Detail label="المقاس">{getLabel(SIZE_LABELS, tradeIn.size)}</Detail>
           <Detail label="حالة القطعة">{getLabel(CONDITION_LABELS, tradeIn.condition)}</Detail>
+          <Detail label="الماركة">{tradeIn.brand?.trim() || "—"}</Detail>
+          <Detail label="الفئة">{getLabel(CATEGORY_LABELS, tradeIn.category)}</Detail>
+          <Detail label="اللون">{getLabel(COLOR_LABELS, tradeIn.color)}</Detail>
           <Detail label="الحالة">
             <StatusPill group="tradeIn" status={tradeIn.status} />
           </Detail>
@@ -151,7 +171,7 @@ function TradeInReviewModal({ tradeIn, mode, onClose }) {
         {approving && (
           <form id="trade-in-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
             <h3 className="font-title text-lg font-bold text-olive">إضافة القطعة إلى المتجر</h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <AdminField label="اسم القطعة في المتجر" htmlFor="trade-name" required error={errors.name}>
                 <input
                   id="trade-name"
@@ -170,6 +190,21 @@ function TradeInReviewModal({ tradeIn, mode, onClose }) {
                 >
                   <option value="">اختاري الفئة</option>
                   {CATEGORY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </AdminField>
+              <AdminField label="اللون" htmlFor="trade-color">
+                <select
+                  id="trade-color"
+                  value={values.color}
+                  onChange={(event) => set("color")(event.target.value)}
+                  className={`${adminInputClass} cursor-pointer`}
+                >
+                  <option value="">بدون لون</option>
+                  {COLOR_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
