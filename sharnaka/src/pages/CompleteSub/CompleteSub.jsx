@@ -108,9 +108,12 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
   const updateProfile = useUpdateProfile();
 
   const [planId, setPlanId] = useState(() => (plans.some((p) => p.id === initialPlanId) ? initialPlanId : plans[1]?.id ?? plans[0]?.id));
-  const [childId, setChildId] = useState(() =>
-    childrenList.some((c) => c.id === initialChildId) ? initialChildId : childrenList[0]?.id ?? null,
-  );
+  // null until the parent picks one; the default is derived so a child list that
+  // refetches after mount (for example right after adding a child) still selects it.
+  const [pickedChildId, setChildId] = useState(null);
+  const childId =
+    pickedChildId ??
+    (childrenList.some((c) => c.id === initialChildId) ? initialChildId : childrenList[0]?.id ?? null);
   const [governorate, setGovernorate] = useState("");
   const [areaId, setAreaId] = useState("");
   const [address, setAddress] = useState(profile?.address ?? "");
