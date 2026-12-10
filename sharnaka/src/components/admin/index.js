@@ -10,6 +10,7 @@ export { default as Pagination } from "./Pagination";
 export { default as StatCard } from "./StatCard";
 export { default as StatusPill } from "./StatusPill";
 export {
+  adminCardClass,
   adminFilterControlClass,
   adminInputClass,
   BUTTON_VARIANTS,

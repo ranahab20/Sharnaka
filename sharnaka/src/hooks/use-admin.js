@@ -69,7 +69,13 @@ export const useAdminPurchases = (params = {}) =>
 
 // mutate({ id, status })
 export const useUpdatePurchaseStatus = () =>
-  useAdminMutation(adminApi.updatePurchaseStatus, [adminRoot("purchases"), qk.catalog]);
+  useAdminMutation(adminApi.updatePurchaseStatus, [
+    adminRoot("purchases"),
+    adminRoot("users"), // CANCELLED refunds the wallet
+    adminRoot("clothing"),
+    adminRoot("available-items"),
+    qk.catalog,
+  ]);
 
 // ---------- Trade-ins ----------
 export const useAdminTradeIns = (params = {}) =>
@@ -80,7 +86,13 @@ export const useAdminTradeIn = (tradeInId) =>
 
 // mutate({ id, data: { name, category, salePrice, rentPrice, creditValue } })
 export const useApproveTradeIn = () =>
-  useAdminMutation(adminApi.approveTradeIn, [adminRoot("trade-ins"), adminRoot("clothing"), qk.catalog]);
+  useAdminMutation(adminApi.approveTradeIn, [
+    adminRoot("trade-ins"),
+    adminRoot("users"), // credits the wallet
+    adminRoot("clothing"),
+    adminRoot("available-items"),
+    qk.catalog,
+  ]);
 
 // mutate(id)
 export const useRejectTradeIn = () =>
@@ -135,7 +147,7 @@ export const useActivateRental = () => useAdminMutation(adminApi.activateRental,
 export const useReturnRental = () =>
   useAdminMutation(adminApi.returnRental, [...RENTAL_KEYS, adminRoot("cleaning")]);
 export const useCancelRentalAsAdmin = () =>
-  useAdminMutation(adminApi.cancelRentalAsAdmin, RENTAL_KEYS);
+  useAdminMutation(adminApi.cancelRentalAsAdmin, [...RENTAL_KEYS, adminRoot("users")]); // may refund the wallet
 
 // ---------- Plans ----------
 // -> data: { items, meta } (all plans, inactive included)

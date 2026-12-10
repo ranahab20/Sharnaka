@@ -33,3 +33,7 @@ export const adminInputClass =
 // Filter controls on white (FilterBar).
 export const adminFilterControlClass =
   "rounded-xl border border-sand bg-white px-4 py-3 text-[15px] font-medium text-olive focus:border-olive focus:outline-none";
+
+// White card on the cream page (Figma "Shadow/Soft": 0 4 14 -2 #3D453314).
+export const adminCardClass =
+  "rounded-[20px] border border-sand bg-white shadow-[0_4px_14px_-2px_rgba(61,69,51,0.08)]";
