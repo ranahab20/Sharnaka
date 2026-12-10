@@ -1,6 +1,6 @@
 // The only place that reads the API location.
 // Set VITE_API_URL in .env (see .env.example). Default: the local backend.
-const rawApiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+const rawApiUrl = import.meta.env.VITE_API_URL || "http://localhost:3100/api";
 
 // Base URL for every API call, without a trailing slash.
 export const API_URL = rawApiUrl.replace(/\/+$/, "");

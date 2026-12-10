@@ -13,8 +13,8 @@ function EmptyState({
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sand-deep text-olive">
         <Icon className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h3 className="font-title text-lg font-bold text-ink">{title}</h3>
-      {description && <p className="max-w-sm text-sm text-stone">{description}</p>}
+      <h3 className="font-title text-lg font-bold">{title}</h3>
+      {description && <p className="max-w-sm text-sm opacity-70">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

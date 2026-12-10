@@ -11,9 +11,9 @@ function Spinner({ size = "md", label = "جاري التحميل...", showLabel 
     <span role="status" className={`inline-flex flex-col items-center gap-3 ${className}`}>
       <span
         aria-hidden="true"
-        className={`${SIZES[size] ?? SIZES.md} animate-spin rounded-full border-sage/40 border-t-olive`}
+        className={`${SIZES[size] ?? SIZES.md} animate-spin rounded-full border-current/25 border-t-current opacity-70`}
       />
-      <span className={showLabel ? "text-sm font-bold text-stone" : "sr-only"}>{label}</span>
+      <span className={showLabel ? "text-sm font-bold opacity-70" : "sr-only"}>{label}</span>
     </span>
   );
 

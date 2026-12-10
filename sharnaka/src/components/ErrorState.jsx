@@ -13,8 +13,8 @@ function ErrorState({ error, message, title = "تعذر تحميل البيان�
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose text-rose-ink">
         <LuTriangleAlert className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h3 className="font-title text-lg font-bold text-ink">{title}</h3>
-      {text && <p className="max-w-sm text-sm text-stone">{text}</p>}
+      <h3 className="font-title text-lg font-bold">{title}</h3>
+      {text && <p className="max-w-sm text-sm opacity-70">{text}</p>}
       {onRetry && (
         <button
           type="button"
