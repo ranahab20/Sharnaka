@@ -10,7 +10,7 @@ import {
   LuX,
 } from "react-icons/lu";
 import { IoIosArrowBack, IoIosStarOutline } from "react-icons/io";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { FaRegMoon, FaUser } from "react-icons/fa";
 import Button from "./Button";
@@ -109,6 +109,34 @@ function Header() {
     return dark;
   });
   const [isToggled, setToggle] = useState(false);
+  const headerRef = useRef(null);
+
+  // Close the mobile menu when the route changes (links, back button).
+  const { pathname } = useLocation();
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setToggle(false);
+  }
+
+  // Close the mobile menu on Escape or a tap outside the header.
+  useEffect(() => {
+    if (!isToggled) return undefined;
+    const onPointerDown = (event) => {
+      if (!headerRef.current?.contains(event.target)) setToggle(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setToggle(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isToggled]);
 
   // Auth store: updates immediately on login and logout.
   const user = useAuthStore((state) => state.user);
@@ -169,7 +197,7 @@ function Header() {
         <span>ضمان النظافة والتعقيم</span>
       </div>
 
-      <header className="relative bg-bg2 dark:bg-surface shadow-sm border-b border-border transition-colors w-full">
+      <header ref={headerRef} className="relative bg-bg2 dark:bg-surface shadow-sm border-b border-border transition-colors w-full">
         <div
           className="container mx-auto px-4 md:px-6 grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center h-[73px]"
           dir="rtl"
@@ -264,7 +292,7 @@ function Header() {
         {isToggled && (
           <div
             dir="rtl"
-            className="absolute top-full right-0 left-0 z-50 bg-white dark:bg-surface shadow-lg p-4 md:hidden border-b border-border"
+            className="absolute top-full right-0 left-0 z-50 max-h-[calc(100dvh-110px)] overflow-y-auto bg-white dark:bg-surface shadow-lg p-4 md:hidden border-b border-border"
           >
             <nav className="flex flex-col">
               {NAV_LINKS.map((link) => (
