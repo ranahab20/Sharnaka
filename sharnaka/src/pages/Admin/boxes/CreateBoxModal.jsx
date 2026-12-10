@@ -115,6 +115,7 @@ function CreateBoxModal({ open, onClose }) {
             }}
             renderOption={subscriptionLabel}
             renderSelected={subscriptionLabel}
+            collapsible
             emptyText="لا توجد اشتراكات فعّالة مطابقة"
           />
         </AdminField>

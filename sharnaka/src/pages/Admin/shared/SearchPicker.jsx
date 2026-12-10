@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LuCheck, LuSearch, LuX } from "react-icons/lu";
 import { adminInputClass } from "../../../components/admin";
 import Spinner from "../../../components/Spinner";
@@ -7,6 +8,7 @@ import Spinner from "../../../components/Spinner";
 //   options: records; getKey(option); renderOption(option) -> node
 //   selected: the picked record or null; renderSelected(selected) -> node
 //   hideSearch: the parent renders its own search controls above the list
+//   collapsible: show the list only while the search box has focus or text
 function SearchPicker({
   id,
   search,
@@ -24,7 +26,9 @@ function SearchPicker({
   isSelected,
   maxHeight = "max-h-56",
   hideSearch = false,
+  collapsible = false,
 }) {
+  const [focused, setFocused] = useState(false);
   if (selected && renderSelected) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-xl border border-olive/40 bg-white px-4 py-2.5">
@@ -55,42 +59,47 @@ function SearchPicker({
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}
           autoComplete="off"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           className={`${adminInputClass} pr-11`}
         />
       </div>
-      <div
-        role="listbox"
-        aria-label={placeholder}
-        className={`${maxHeight} overflow-y-auto rounded-xl border border-sand bg-white`}
-      >
-        {loading && <Spinner fullPage={false} size="sm" showLabel className="flex w-full justify-center py-4" />}
-        {!loading && error && (
-          <p className="px-4 py-3 text-sm font-bold text-rose-ink">تعذر تحميل القائمة.</p>
-        )}
-        {!loading && !error && options.length === 0 && (
-          <p className="px-4 py-3 text-sm text-stone">{emptyText}</p>
-        )}
-        {!loading &&
-          !error &&
-          options.map((option) => {
-            const active = isSelected ? isSelected(option) : false;
-            return (
-              <button
-                key={getKey(option)}
-                type="button"
-                role="option"
-                aria-selected={active}
-                onClick={() => onSelect(option)}
-                className={`flex w-full cursor-pointer items-center gap-3 border-b border-sand/60 px-4 py-2.5 text-right last:border-b-0 hover:bg-cream ${
-                  active ? "bg-sage-pale/60" : ""
-                }`}
-              >
-                <div className="min-w-0 flex-1">{renderOption(option)}</div>
-                {active && <LuCheck className="h-4 w-4 shrink-0 text-olive" aria-hidden="true" />}
-              </button>
-            );
-          })}
-      </div>
+      {(!collapsible || focused || Boolean(search)) && (
+        <div
+          role="listbox"
+          aria-label={placeholder}
+          className={`${maxHeight} overflow-y-auto rounded-xl border border-sand bg-white`}
+        >
+          {loading && <Spinner fullPage={false} size="sm" showLabel className="flex w-full justify-center py-4" />}
+          {!loading && error && (
+            <p className="px-4 py-3 text-sm font-bold text-rose-ink">تعذر تحميل القائمة.</p>
+          )}
+          {!loading && !error && options.length === 0 && (
+            <p className="px-4 py-3 text-sm text-stone">{emptyText}</p>
+          )}
+          {!loading &&
+            !error &&
+            options.map((option) => {
+              const active = isSelected ? isSelected(option) : false;
+              return (
+                <button
+                  key={getKey(option)}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => onSelect(option)}
+                  className={`flex w-full cursor-pointer items-center gap-3 border-b border-sand/60 px-4 py-2.5 text-right last:border-b-0 hover:bg-cream ${
+                    active ? "bg-sage-pale/60" : ""
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">{renderOption(option)}</div>
+                  {active && <LuCheck className="h-4 w-4 shrink-0 text-olive" aria-hidden="true" />}
+                </button>
+              );
+            })}
+        </div>
+      )}
     </div>
   );
 }
