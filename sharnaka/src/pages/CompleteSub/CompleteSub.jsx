@@ -207,7 +207,11 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
       }
 
       if (saveAddress && selectedArea) {
-        const fullAddress = `${selectedArea.governorate} - ${selectedArea.area}، ${address.trim()}`.slice(0, 255);
+        // The prefilled profile address may already start with the governorate.
+        const detail = address.trim();
+        const fullAddress = (
+          detail.startsWith(selectedArea.governorate) ? detail : `${selectedArea.governorate} - ${selectedArea.area}، ${detail}`
+        ).slice(0, 255);
         if (fullAddress !== profile?.address) await updateProfile.mutateAsync({ address: fullAddress }).catch(() => null);
       }
 
