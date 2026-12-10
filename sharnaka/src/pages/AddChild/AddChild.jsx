@@ -1,584 +1,523 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAddChild } from "../../hooks/use-children";
-
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  LuSmile,
-  LuCalendar,
-  LuIdCard,
-  LuUser,
-  LuUserCheck,
-  LuShieldCheck,
-  LuSparkles,
-  LuHeart,
-  LuHeadphones,
   LuArrowLeft,
   LuArrowRight,
-  LuCheck,
+  LuBaby,
+  LuCalendar,
+  LuCircleCheck,
+  LuHeart,
+  LuLeaf,
+  LuRuler,
+  LuSmile,
+  LuUser,
 } from "react-icons/lu";
-import SectionHeading from "../../components/SectionHeading";
 import Button from "../../components/Button";
+import Spinner from "../../components/Spinner";
+import ErrorState from "../../components/ErrorState";
+import { useAddChild, useChild, useUpdateChild } from "../../hooks/use-children";
+import { ageFromBirthDate, toISODate } from "../../lib/format";
+import { COLOR_OPTIONS, SIZE_LABELS, SIZE_OPTIONS } from "../../lib/labels";
+import { getErrorMessage } from "../../lib/errors";
+import { toast } from "../../Store/toast-store";
+import {
+  GENDER_OPTIONS,
+  SHOE_SIZES,
+  STYLE_OPTIONS,
+  prefsOf,
+  suggestedSizeFromBirthDate,
+} from "../Account/shared/child-utils";
 
-const SHOE_SIZES = ["EU 21", "EU 22", "EU 23", "EU 24", "EU 25"];
-
-const PREFERRED_STYLES = [
-  { id: "daily_comfort", label: "ملابس يومية مريحة" },
-  { id: "occasions", label: "أطقم المناسبات" },
-  { id: "organic_cotton", label: "ملابس قطنية عضوية" },
-];
-
-function formatAgeFromDate(dateString) {
-  if (!dateString) return "سنتان و3 أشهر";
-  const birthDate = new Date(dateString);
-  if (Number.isNaN(birthDate.getTime())) return "سنتان و3 أشهر";
-
-  const now = new Date();
-  let years = now.getFullYear() - birthDate.getFullYear();
-  let months = now.getMonth() - birthDate.getMonth();
-
-  if (now.getDate() < birthDate.getDate()) {
-    months -= 1;
-  }
-  if (months < 0) {
-    years -= 1;
-    months += 12;
-  }
-
-  if (years < 0) return "حديث الولادة";
-  if (years === 0) return `${Math.max(1, months)} أشهر`;
-  if (months === 0) return years === 1 ? "سنة واحدة" : `${years} سنوات`;
-
-  const yearPart =
-    years === 1 ? "سنة" : years === 2 ? "سنتان" : `${years} سنوات`;
-  const monthPart = months === 1 ? "شهر" : `${months} أشهر`;
-  return `${yearPart} و${monthPart}`;
+// Safe in-app return path from ?next= (used by the subscription flow).
+function safeNext(value) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
 }
 
-function getRecommendedSizeAndPlan(heightCm, ageString) {
-  const h = Number(heightCm) || 92;
-
-  if (h < 75) {
-    return {
-      sizeRange: "68-74 (6-12 شهراً)",
-      planTitle: "باقة المواليد",
-      planDescription:
-        "12 قطعة موسمية مختارة بعناية فائقة ومعقمة بطرق صديقة للبيئة.",
-    };
-  }
-  if (h < 87) {
-    return {
-      sizeRange: "80-86 (1-2 سنة)",
-      planTitle: "باقة المستكشف الصغير",
-      planDescription:
-        "12 قطعة موسمية مختارة بعناية فائقة ومعقمة بطرق صديقة للبيئة.",
-    };
-  }
-  if (h <= 102) {
-    return {
-      sizeRange: "92-98 (2-3 سنوات)",
-      planTitle: "باقة المستكشف الصغير",
-      planDescription:
-        "12 قطعة موسمية مختارة بعناية فائقة ومعقمة بطرق صديقة للبيئة.",
-    };
-  }
-
-  return {
-    sizeRange: "104-110 (3-4 سنوات)",
-    planTitle: "الأناقة الكاملة",
-    planDescription:
-      "15 قطعة موسمية مختارة بعناية فائقة ومعقمة بطرق صديقة للبيئة.",
-    ageFallback: ageString,
-  };
+function withChildId(path, childId) {
+  if (!childId) return path;
+  const [base, query = ""] = path.split("?");
+  const params = new URLSearchParams(query);
+  params.set("childId", String(childId));
+  return `${base}?${params.toString()}`;
 }
-function AddChild({
-  onBack,
-  onHelpClick,
-  className = "",
-}) {
-  const [childName, setChildName] = useState("زين");
-  const [birthDate, setBirthDate] = useState("2023-11-15");
-  const [gender, setGender] = useState("male"); // "male" | "female"
-  const [sensitiveSkin, setSensitiveSkin] = useState(true);
-  const [heightCm, setHeightCm] = useState("92");
-  const [weightKg, setWeightKg] = useState("12.8");
-  const [shoeSize, setShoeSize] = useState("EU 23");
-  const [selectedStyles, setSelectedStyles] = useState([
-    "daily_comfort",
-    "occasions",
-    "organic_cotton",
-  ]);
-  const navigate = useNavigate();
-  const addChildMutation = useAddChild();
-  const computedAge = useMemo(() => formatAgeFromDate(birthDate), [birthDate]);
 
-  const recommended = useMemo(
-    () => getRecommendedSizeAndPlan(heightCm, computedAge),
-    [heightCm, computedAge],
-  );
-
-  const displayName = childName.trim() || "طفلك";
-  const formattedDateDisplay = birthDate
-    ? birthDate.split("-").reverse().join(" / ")
-    : "15 / 11 / 2023";
-
-  const toggleStyle = (styleId) => {
-    setSelectedStyles((prev) =>
-      prev.includes(styleId)
-        ? prev.filter((item) => item !== styleId)
-        : [...prev, styleId],
-    );
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const childData = {
-      name: childName.trim(),
-      birthDate,
-      height: Number(heightCm),
-      stylePrefs: selectedStyles,
-    };  
-
-    console.log("Sending child data:", childData);
-
-    addChildMutation.mutate(childData, {
-      onSuccess: (response) => {
-        console.log("Child created successfully:", response);
-
-        // Navigate only after successful creation
-        navigate("/sub");
-      },
-
-      onError: (error) => {
-        console.error(
-          "Error creating child:",
-          error.response?.data || error.message,
-        );
-      },
-    });
-  };
+// /addchild (create) and /addchild?id=N (edit).
+function AddChild() {
+  const [params] = useSearchParams();
+  const childId = params.get("id");
+  const next = safeNext(params.get("next"));
+  const childQuery = useChild(childId);
 
   return (
-    <section
-      dir="ltr"
-      aria-label="أنشئي ملف طفلك"
-      className={`bg-bg2 py-8 text-right sm:py-10 ${className}`}
-    >
+    <main className="bg-bg2 py-10">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
-        {/* Page Header + Step Badge */}
-        <div className="flex flex-col justify-end gap-4 sm:flex-row sm:items-start">
-          <div>
-            <SectionHeading
-              title="أنشئي ملف طفلك"
-              subtitle={`نحن نستخدم هذه التفاصيل لنقترح المقاسات المثالية ونضمن أن كل صندوق يناسب نمو ${displayName} بدقة وعناية.`}
-              align="left"
-              className="space-y-1.5"
-            />
-          </div>
-        </div>
+        {childId && childQuery.isLoading && <Spinner fullPage label="جاري تحميل ملف الطفل..." showLabel />}
+        {childId && childQuery.isError && (
+          <ErrorState error={childQuery.error} onRetry={childQuery.refetch} title="تعذر تحميل ملف الطفل" />
+        )}
+        {(!childId || childQuery.data) && (
+          <ChildForm key={childQuery.data?.id ?? "new"} child={childQuery.data ?? null} next={next} />
+        )}
+      </div>
+    </main>
+  );
+}
 
-        {/* Top Note Pill on Left */}
-        <div className="mb-4 flex justify-start">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-[11px] font-bold text-text/80 shadow-2xs">
-            <LuSparkles
-              className="h-3.5 w-3.5 text-primary"
-              aria-hidden="true"
-            />
-            <span>مقاسات دقيقة تعني أقصى درجات الاستدامة والراحة</span>
-          </div>
-        </div>
+function initialState(child) {
+  const prefs = prefsOf(child);
+  return {
+    name: child?.name ?? "",
+    birthDate: child?.birthDate ? toISODate(child.birthDate) : "",
+    gender: prefs.gender === "girl" || prefs.gender === "boy" ? prefs.gender : "",
+    height: child?.height != null ? String(child.height) : "",
+    weight: prefs.weight != null ? String(prefs.weight) : "",
+    shoeSize: prefs.shoeSize != null ? Number(prefs.shoeSize) : null,
+    clothingSize: prefs.clothingSize ?? "",
+    sensitiveSkin: Boolean(prefs.sensitiveSkin),
+    styles: Array.isArray(prefs.styles) ? prefs.styles : [],
+    colors: Array.isArray(prefs.colors) ? prefs.colors : [],
+  };
+}
 
-        {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left Column in RTL (4 cols): SummaryChild Card + Help Box */}
-          <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-4">
-            <SummaryChild
-              name={displayName}
-              ageLabel={computedAge}
-              sizeRange={recommended.sizeRange}
-              heightCm={heightCm || "92"}
-              weightKg={weightKg || "12.8"}
-              planTitle={recommended.planTitle}
-              planDescription={recommended.planDescription}
-            />
+function validate(form) {
+  const errors = {};
+  const today = toISODate(new Date());
+  if (!form.name.trim()) errors.name = "يرجى إدخال اسم الطفل.";
+  else if (form.name.trim().length > 100) errors.name = "الاسم طويل جداً.";
 
-            {/* Help Box */}
-            <div className="rounded-[22px] border border-border/70 bg-card p-4 shadow-2xs">
-              <div className="flex items-center justify-between gap-3">
-                <div className="text-right">
-                  <p className="text-xs font-extrabold text-text">
-                    هل تحتاجين مساعدة في اختيار المقاس؟
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed font-medium text-text">
-                    فريق خدمة الأمهات متاح لمساعدتك عبر الواتساب على مدار
-                    الساعة.
-                  </p>
-                </div>
+  if (!form.birthDate) errors.birthDate = "يرجى إدخال تاريخ الميلاد.";
+  else if (form.birthDate > today) errors.birthDate = "تاريخ الميلاد لا يمكن أن يكون في المستقبل.";
+  else if (new Date(form.birthDate).getFullYear() < new Date().getFullYear() - 16)
+    errors.birthDate = "نخدم الأطفال حتى عمر 16 سنة.";
 
-                <button
-                  type="button"
-                  onClick={onHelpClick}
-                  aria-label="التواصل مع خدمة الأمهات"
-                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EDE2D0] text-primary transition-colors hover:bg-[#dff1e6]"
-                >
-                  <LuHeadphones className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+  if (!form.gender) errors.gender = "يرجى اختيار الجنس.";
+
+  const height = Number(form.height);
+  if (!form.height) errors.height = "يرجى إدخال الطول.";
+  else if (!Number.isFinite(height) || height < 30 || height > 200) errors.height = "أدخلي طولاً بين 30 و200 سم.";
+
+  if (form.weight) {
+    const weight = Number(form.weight);
+    if (!Number.isFinite(weight) || weight < 1 || weight > 100) errors.weight = "أدخلي وزناً بين 1 و100 كغ.";
+  }
+  return errors;
+}
+
+function ChildForm({ child, next }) {
+  const navigate = useNavigate();
+  const isEdit = Boolean(child);
+  const [form, setForm] = useState(() => initialState(child));
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const addChild = useAddChild();
+  const updateChild = useUpdateChild();
+  const saving = addChild.isPending || updateChild.isPending;
+
+  const set = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
+
+  const toggleIn = (key, value) =>
+    set(key, form[key].includes(value) ? form[key].filter((v) => v !== value) : [...form[key], value]);
+
+  const suggestedSize = suggestedSizeFromBirthDate(form.birthDate);
+  const effectiveSize = form.clothingSize || suggestedSize;
+
+  const submit = (event) => {
+    event.preventDefault();
+    setServerError("");
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      document.getElementById(`child-${Object.keys(nextErrors)[0]}`)?.focus();
+      return;
+    }
+
+    // Keep any stylePrefs keys this form does not know about.
+    const stylePrefs = {
+      ...prefsOf(child),
+      gender: form.gender,
+      styles: form.styles,
+      colors: form.colors,
+      sensitiveSkin: form.sensitiveSkin,
+      clothingSize: effectiveSize || undefined,
+      shoeSize: form.shoeSize ?? undefined,
+      weight: form.weight ? Number(form.weight) : undefined,
+      measuredAt: toISODate(new Date()),
+    };
+    Object.keys(stylePrefs).forEach((key) => stylePrefs[key] === undefined && delete stylePrefs[key]);
+
+    const payload = {
+      name: form.name.trim(),
+      birthDate: form.birthDate,
+      height: Number(form.height),
+      stylePrefs,
+    };
+
+    const onError = (err) => setServerError(getErrorMessage(err, "تعذر حفظ ملف الطفل."));
+
+    if (isEdit) {
+      updateChild.mutate(
+        { childId: child.id, childData: payload },
+        {
+          onSuccess: () => {
+            toast.success(`تم تحديث ملف ${payload.name}`);
+            navigate(next ?? "/account");
+          },
+          onError,
+        },
+      );
+    } else {
+      addChild.mutate(payload, {
+        onSuccess: (created) => {
+          toast.success(`تم إنشاء ملف ${payload.name}`);
+          navigate(next ? withChildId(next, created?.id) : "/account");
+        },
+        onError,
+      });
+    }
+  };
+
+  const inputClass = (key) =>
+    `h-12 w-full rounded-xl border bg-white px-4 text-sm font-medium text-ink focus:outline-none ${
+      errors[key] ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+    }`;
+
+  const fieldError = (name) =>
+    errors[name] ? (
+      <p id={`child-${name}-error`} className="mt-1.5 text-xs font-bold text-rose-ink">
+        {errors[name]}
+      </p>
+    ) : null;
+
+  const displayName = form.name.trim() || "طفلك";
+  const age = form.birthDate ? ageFromBirthDate(form.birthDate) : null;
+
+  return (
+    <>
+      <div className="mb-8 space-y-3">
+        {next && (
+          <span className="inline-flex rounded-full bg-olive px-3 py-1 text-xs font-bold text-white">
+            الخطوة 2 من 3
+          </span>
+        )}
+        <h1 className="font-title text-3xl font-bold text-olive sm:text-4xl">
+          {isEdit ? `تعديل ملف ${child.name}` : "أنشئي ملف طفلك"}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-stone sm:text-base">
+          نحن نستخدم هذه التفاصيل لنقترح المقاسات المثالية ونضمن أن كل صندوق يناسب نمو {displayName} بدقة وعناية.
+        </p>
+        <span className="inline-flex items-center gap-2 rounded-full border border-sand-line bg-white px-3 py-1.5 text-xs font-bold text-olive">
+          <LuLeaf className="h-4 w-4" aria-hidden="true" />
+          مقاسات دقيقة تعني أقصى درجات الاستدامة والراحة
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <form
+          onSubmit={submit}
+          noValidate
+          className="space-y-6 rounded-[28px] border border-sand-line bg-sand-deep/70 p-5 sm:p-8 lg:col-span-8"
+        >
+          {serverError && (
+            <div role="alert" className="rounded-xl border border-rose bg-[#fff2f0] px-4 py-3 text-sm font-bold text-rose-ink">
+              {serverError}
             </div>
-          </aside>
+          )}
 
-          {/* Right Column in RTL (8 cols): Child Profile Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-[26px] border border-border/70 bg-card p-5 shadow-2xs sm:p-7 lg:col-span-8"
-          >
-            <div className="space-y-5">
-              {/* Row 1: Child Name & Birth Date */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="child-name"
-                    className="mb-2 block text-xs font-extrabold text-text"
-                  >
-                    اسم الطفل
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="child-name"
-                      type="text"
-                      value={childName}
-                      onChange={(e) => setChildName(e.target.value)}
-                      placeholder="زين"
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
-                    />
-                    <LuIdCard
-                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="child-birthdate"
-                    className="mb-2 block text-xs font-extrabold text-text"
-                  >
-                    تاريخ الميلاد
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="child-birthdate"
-                      type="date"
-                      value={birthDate}
-                      onChange={(e) => setBirthDate(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-left text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
-                    />
-                    <LuCalendar
-                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="mt-1.5 text-[11px] font-bold text-primary">
-                    العمر الحالي: {computedAge} ({formattedDateDisplay})
-                  </p>
-                </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="child-name" className="mb-2 block text-sm font-bold text-ink">
+                اسم الطفل
+              </label>
+              <div className="relative">
+                <input
+                  id="child-name"
+                  value={form.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  placeholder="مثال: زين"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "child-name-error" : undefined}
+                  className={`${inputClass("name")} pl-11`}
+                />
+                <LuUser className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-olive" />
               </div>
+              {fieldError("name")}
+            </div>
 
-              {/* Row 2: Gender Selector & Sensitive Skin Toggle */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:items-center">
-                <div>
-                  <span className="mb-2 block text-xs font-extrabold text-text">
-                    الجنس
-                  </span>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setGender("male")}
-                      className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-xs font-extrabold transition-all ${
-                        gender === "male"
-                          ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                          : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
-                      }`}
-                    >
-                      <LuUser className="h-4 w-4" aria-hidden="true" />
-                      <span>ولد</span>
-                    </button>
+            <div>
+              <label htmlFor="child-birthDate" className="mb-2 block text-sm font-bold text-ink">
+                تاريخ الميلاد
+              </label>
+              <div className="relative">
+                <input
+                  id="child-birthDate"
+                  type="date"
+                  max={toISODate(new Date())}
+                  value={form.birthDate}
+                  onChange={(e) => set("birthDate", e.target.value)}
+                  aria-invalid={Boolean(errors.birthDate)}
+                  aria-describedby={errors.birthDate ? "child-birthDate-error" : undefined}
+                  className={inputClass("birthDate")}
+                />
+              </div>
+              {age && !errors.birthDate && <p className="mt-1.5 text-xs text-stone">العمر الحالي: {age}</p>}
+              {fieldError("birthDate")}
+            </div>
+          </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setGender("female")}
-                      className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-xs font-extrabold transition-all ${
-                        gender === "female"
-                          ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                          : "border-border/80 bg-white text-text/80 hover:border-[#1E8349]/40"
-                      }`}
-                    >
-                      <LuUserCheck className="h-4 w-4" aria-hidden="true" />
-                      <span>بنت</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Sensitive Skin Box */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-[#f7faf8] p-3.5 sm:mt-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <fieldset>
+              <legend id="child-gender" tabIndex={-1} className="mb-2 block text-sm font-bold text-ink">
+                الجنس
+              </legend>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="child-gender">
+                {GENDER_OPTIONS.map((option) => (
                   <button
+                    key={option.value}
                     type="button"
-                    role="switch"
-                    aria-checked={sensitiveSkin}
-                    aria-label="بشرة حساسة"
-                    onClick={() => setSensitiveSkin((prev) => !prev)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                      sensitiveSkin ? "bg-primary" : "bg-border"
+                    role="radio"
+                    aria-checked={form.gender === option.value}
+                    onClick={() => set("gender", option.value)}
+                    className={`h-12 cursor-pointer rounded-xl border text-sm font-bold transition-colors ${
+                      form.gender === option.value
+                        ? "border-olive bg-olive text-white"
+                        : "border-sand-line bg-white text-olive hover:bg-cream"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {fieldError("gender")}
+            </fieldset>
+
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-sand-line bg-white px-4 py-3 sm:mt-7">
+              <span>
+                <span className="block text-sm font-bold text-ink">بشرة حساسة</span>
+                <span className="block text-xs text-stone">نختار أقمشة قطنية عضوية 100% خالية من المعالجات</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={form.sensitiveSkin}
+                onChange={(e) => set("sensitiveSkin", e.target.checked)}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="relative h-7 w-12 shrink-0 rounded-full bg-sand-line transition-colors peer-checked:bg-olive after:absolute after:top-1 after:right-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:after:right-6 peer-focus-visible:ring-2 peer-focus-visible:ring-olive"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="child-height" className="mb-2 block text-sm font-bold text-ink">
+                الطول (سم)
+              </label>
+              <div className="relative">
+                <input
+                  id="child-height"
+                  type="number"
+                  inputMode="decimal"
+                  min="30"
+                  max="200"
+                  step="0.5"
+                  dir="ltr"
+                  value={form.height}
+                  onChange={(e) => set("height", e.target.value)}
+                  placeholder="92"
+                  aria-invalid={Boolean(errors.height)}
+                  aria-describedby={errors.height ? "child-height-error" : undefined}
+                  className={`${inputClass("height")} pr-12 text-left`}
+                />
+                <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-stone">سم</span>
+              </div>
+              {fieldError("height")}
+            </div>
+
+            <div>
+              <label htmlFor="child-weight" className="mb-2 block text-sm font-bold text-ink">
+                الوزن (كغ) <span className="font-medium text-stone">(اختياري)</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="child-weight"
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  max="100"
+                  step="0.1"
+                  dir="ltr"
+                  value={form.weight}
+                  onChange={(e) => set("weight", e.target.value)}
+                  placeholder="12.8"
+                  aria-invalid={Boolean(errors.weight)}
+                  className={`${inputClass("weight")} pr-12 text-left`}
+                />
+                <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-stone">كغ</span>
+              </div>
+              {fieldError("weight")}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="child-clothingSize" className="mb-2 block text-sm font-bold text-ink">
+              مقاس الملابس الحالي
+            </label>
+            <select
+              id="child-clothingSize"
+              value={form.clothingSize}
+              onChange={(e) => set("clothingSize", e.target.value)}
+              className={inputClass("clothingSize")}
+            >
+              <option value="">
+                {suggestedSize ? `حسب العمر (${SIZE_LABELS[suggestedSize]})` : "اختاري المقاس"}
+              </option>
+              {SIZE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <fieldset>
+            <legend className="mb-2 block text-sm font-bold text-ink">
+              مقاس الحذاء المفضّل <span className="font-medium text-stone">(EU، اختياري)</span>
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {SHOE_SIZES.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={form.shoeSize === size}
+                  onClick={() => set("shoeSize", form.shoeSize === size ? null : size)}
+                  className={`h-11 min-w-16 cursor-pointer rounded-xl border px-3 text-sm font-bold transition-colors ${
+                    form.shoeSize === size
+                      ? "border-olive bg-olive text-white"
+                      : "border-sand-line bg-white text-olive hover:bg-cream"
+                  }`}
+                >
+                  EU {size}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 block text-sm font-bold text-ink">الأسلوب المفضّل (يمكن اختيار أكثر من نمط)</legend>
+            <div className="flex flex-wrap gap-2">
+              {STYLE_OPTIONS.map((option) => {
+                const active = form.styles.includes(option.value);
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleIn("styles", option.value)}
+                    className={`h-11 cursor-pointer rounded-xl border px-4 text-sm font-bold transition-colors ${
+                      active ? "border-olive bg-olive text-white" : "border-sand-line bg-white text-olive hover:bg-cream"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 block text-sm font-bold text-ink">الألوان المفضّلة</legend>
+            <div className="flex flex-wrap gap-2">
+              {COLOR_OPTIONS.map((option) => {
+                const active = form.colors.includes(option.value);
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleIn("colors", option.value)}
+                    className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-bold transition-colors ${
+                      active ? "border-olive bg-olive text-white" : "border-sand-line bg-white text-olive hover:bg-cream"
                     }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-bg2 transition-transform ${
-                        sensitiveSkin ? "-translate-x-6" : "-translate-x-1"
-                      }`}
+                      aria-hidden="true"
+                      className="h-4 w-4 rounded-full border border-black/10"
+                      style={{ background: option.swatch }}
                     />
+                    {option.label}
                   </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-                  <div className="text-right">
-                    <p className="text-xs font-extrabold text-text">
-                      بشرة حساسة
-                    </p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed font-medium text-text">
-                      نختار أقمشة قطنية عضوية 100% خالية من المعالجات
-                    </p>
-                  </div>
-                </div>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand-line pt-6">
+            <Link
+              to={next ?? "/account"}
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-sand-line bg-white px-5 text-sm font-bold text-olive hover:bg-cream"
+            >
+              <LuArrowRight className="h-4 w-4" aria-hidden="true" />
+              رجوع
+            </Link>
+            <Button type="submit" disabled={saving} className="flex h-12 items-center gap-2 px-6 text-sm font-bold">
+              {saving ? "جاري الحفظ..." : isEdit ? "حفظ التعديلات" : next ? "حفظ ومتابعة للدفع" : "حفظ ملف الطفل"}
+              <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </form>
 
-              {/* Row 3: Height (cm) & Weight (kg) */}
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="child-height"
-                    className="mb-2 block text-xs font-extrabold text-text"
-                  >
-                    الطول (سم)
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="child-height"
-                      type="number"
-                      step="0.5"
-                      min="40"
-                      max="160"
-                      value={heightCm}
-                      onChange={(e) => setHeightCm(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[11px] font-bold text-text">
-                      سم
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="child-weight"
-                    className="mb-2 block text-xs font-extrabold text-text"
-                  >
-                    الوزن (كغ)
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="child-weight"
-                      type="number"
-                      step="0.1"
-                      min="2"
-                      max="60"
-                      value={weightKg}
-                      onChange={(e) => setWeightKg(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[11px] font-bold text-text">
-                      كغ
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Row 4: Preferred Shoe Size */}
+        <aside className="space-y-5 lg:col-span-4">
+          <div className="rounded-[28px] border border-sand-line bg-sand/50 p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-olive text-white">
+                <LuSmile className="h-6 w-6" aria-hidden="true" />
+              </span>
               <div>
-                <span className="mb-2 block text-xs font-extrabold text-text">
-                  مقاس الحذاء المفضّل
-                </span>
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-                  {SHOE_SIZES.map((size) => {
-                    const active = shoeSize === size;
-                    return (
-                      <button
-                        key={size}
-                        type="button"
-                        onClick={() => setShoeSize(size)}
-                        className={`h-10 cursor-pointer rounded-xl border text-xs font-extrabold transition-all ${
-                          active
-                            ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                            : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 5: Preferred Styles (Multi-select) */}
-              <div>
-                <span className="mb-2 block text-xs font-extrabold text-text">
-                  الأسلوب المفضّل (يمكن اختيار أكثر من نمط)
-                </span>
-                <div className="flex flex-wrap items-center gap-2.5 justify-end">
-                  {PREFERRED_STYLES.map((styleItem) => {
-                    const isSelected = selectedStyles.includes(styleItem.id);
-                    return (
-                      <button
-                        key={styleItem.id}
-                        type="button"
-                        onClick={() => toggleStyle(styleItem.id)}
-                        className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-4 text-xs font-extrabold transition-all ${
-                          isSelected
-                            ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                            : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
-                        }`}
-                      >
-                        {isSelected && (
-                          <LuCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        <span>{styleItem.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              {addChildMutation.isError && (
-                <div className="rounded-xl bg-red-50 p-3 text-right text-xs font-bold text-red-600">
-                  {addChildMutation.error?.response?.data?.message ||
-                    "حدث خطأ أثناء إضافة الطفل. يرجى المحاولة مرة أخرى."}
-                </div>
-              )}
-              {/* Footer Actions */}
-              <div className="mt-6 flex items-center justify-between gap-4 border-t border-border/60 pt-5">
-                <Button
-                  type="submit"
-                  disabled={addChildMutation.isPending}
-                  radius="rounded-xl"
-                  className="inline-flex h-11 items-center gap-2 !border-transparent !bg-primary px-6 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
-                >
-                  <span>
-                    {addChildMutation.isPending
-                      ? "جاري حفظ البيانات..."
-                      : "اختاري الباقة"}
-                  </span>
-
-                  <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </Button>
-
-                <button
-                  type="button"
-                  onClick={() => (onBack ? onBack() : navigate(-1))}
-                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border/80 bg-white px-5 text-xs font-extrabold text-text/80 transition-colors hover:bg-[#f4f8f6]"
-                >
-                  <LuArrowRight className="h-4 w-4" aria-hidden="true" />
-                  <span>رجوع</span>
-                </button>
+                <p className="text-xs font-bold text-stone">ملخص ملف {displayName}</p>
+                <p className="font-title text-xl font-bold text-olive">
+                  {displayName}
+                  {age ? `، ${age}` : ""}
+                </p>
               </div>
             </div>
-          </form>
-        </div>
-      </div>
-    </section>
-  );
-}
 
-function SummaryChild({
-  name,
-  ageLabel,
-  sizeRange,
-  heightCm,
-  weightKg,
-  planTitle,
-  planDescription,
-}) {
-  return (
-    <div className="relative overflow-hidden rounded-[26px] border border-[#cde6d8] bg-bg2 p-5 shadow-2xs">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-[#EDE2D0]/70"
-      />
+            <div className="space-y-3 rounded-2xl bg-white/70 p-4">
+              <p className="flex items-center gap-2 text-sm font-bold text-olive">
+                <LuCircleCheck className="h-4 w-4" aria-hidden="true" />
+                المقاس المعتمد
+              </p>
+              <p className="font-title text-lg font-bold text-ink">
+                {effectiveSize ? SIZE_LABELS[effectiveSize] : "أدخلي تاريخ الميلاد"}
+              </p>
+              <ul className="space-y-1.5 text-xs text-stone">
+                <li className="flex items-center gap-2">
+                  <LuRuler className="h-3.5 w-3.5" aria-hidden="true" />
+                  الطول: {form.height ? `${form.height} سم` : "—"}
+                </li>
+                <li className="flex items-center gap-2">
+                  <LuBaby className="h-3.5 w-3.5" aria-hidden="true" />
+                  الوزن: {form.weight ? `${form.weight} كغ` : "—"}
+                </li>
+                <li className="flex items-center gap-2">
+                  <LuCalendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  الحذاء: {form.shoeSize ? `EU ${form.shoeSize}` : "—"}
+                </li>
+              </ul>
+            </div>
 
-      <div className="relative z-10 space-y-4">
-        {/* Top Child Summary Header */}
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold text-primary">
-              ملخص ملف {name}
+            <p className="mt-5 flex gap-2 text-xs leading-relaxed text-stone">
+              <LuHeart className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" aria-hidden="true" />
+              في شرنقة ندرك تماماً سرعة نمو الأطفال. جميع القطع تخضع لـ 15 مرحلة تعقيم وفحص جودة لضمان أمان بشرة طفلك.
             </p>
-            <h2 className="font-title text-lg font-extrabold text-text sm:text-xl">
-              {name}، {ageLabel}
-            </h2>
           </div>
-
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white shadow-2xs">
-            <LuSmile className="h-5 w-5" aria-hidden="true" />
-          </span>
-        </div>
-
-        {/* Approved Size Card */}
-        <div className="rounded-2xl border border-white/70 bg-bg2/60 p-4 backdrop-blur-[2px]">
-          <div className="mb-1 flex items-center justify-start gap-1.5 text-[11px] font-extrabold text-primary">
-            <LuShieldCheck
-              className="h-3.5 w-3.5 shrink-0"
-              aria-hidden="true"
-            />
-            <span>مقاس {name} الحالي المعتمد</span>
-          </div>
-
-          <p className="font-title text-base font-extrabold text-text">
-            {sizeRange}
-          </p>
-
-          <p className="mt-1.5 text-[11px] leading-relaxed font-medium text-text/75">
-            تم احتساب المقاس بناءً على الطول {heightCm} سم والوزن {weightKg} كغ
-            لضمان راحة مثالية وحرية حركة كاملة.
-          </p>
-        </div>
-
-        {/* Recommended Plan Card */}
-        <div className="rounded-2xl border border-white/70 bg-bg2/65 p-4">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-text">
-              الباقة الموصى بها
-            </span>
-            <span className="rounded-md bg-card px-2 py-0.5 text-[10px] font-extrabold text-primary">
-              الأكثر طلباً
-            </span>
-          </div>
-
-          <p className="font-title text-sm font-extrabold text-text">
-            {planTitle}
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed font-medium text-text">
-            {planDescription}
-          </p>
-        </div>
-
-        {/* Circular Hygiene Note */}
-        <div className="flex items-start gap-2.5 pt-1 text-[11px] leading-relaxed font-medium text-text/75">
-          <LuHeart
-            className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-            aria-hidden="true"
-          />
-          <p>
-            *في شرنقة، ندرك تماماً سرعة نمو أطفالك. جميع قطعنا تخضع لـ 15 مرحلة
-            تعقيم وفحص جودة لضمان أمان بشرة {name} تماماً وكأنها جديدة.*
-          </p>
-        </div>
+        </aside>
       </div>
-    </div>
+    </>
   );
 }
 
