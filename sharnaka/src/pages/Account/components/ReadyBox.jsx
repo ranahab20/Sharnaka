@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuArrowLeftRight, LuPackage, LuPackageCheck, LuTruck } from "react-icons/lu";
+import { LuArrowLeftRight, LuMapPin, LuPackage, LuPackageCheck, LuTruck } from "react-icons/lu";
 import EmptyState from "../../../components/EmptyState";
 import ConfirmDialog from "../../../components/admin/ConfirmDialog";
 import Modal from "../../../components/admin/Modal";
@@ -7,7 +7,7 @@ import StatusPill from "../../../components/admin/StatusPill";
 import Button from "../../../components/Button";
 import { useBoxShippingStatus, useConfirmBoxReceipt, useMyBoxes, useRequestPickup } from "../../../hooks/use-boxes";
 import { useCancelExchange, useCreateExchange, useMyExchanges } from "../../../hooks/use-exchanges";
-import { firstImageUrl, formatDate, PLACEHOLDER_IMAGE } from "../../../lib/format";
+import { firstImageUrl, formatDate, formatDeliveryAddress, PLACEHOLDER_IMAGE } from "../../../lib/format";
 import { CONDITION_LABELS, SIZE_LABELS, getLabel, statusLabel } from "../../../lib/labels";
 import { getErrorMessage } from "../../../lib/errors";
 import { toast } from "../../../Store/toast-store";
@@ -76,6 +76,16 @@ function BoxCard({ box, subscription, openExchange, onConfirm, onPickup, onExcha
       </div>
 
       <BoxProgress status={box.status} />
+
+      {formatDeliveryAddress(box.deliveryAddress) && (
+        <p className="mb-4 flex items-start gap-1.5 text-xs text-stone">
+          <LuMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-olive" aria-hidden="true" />
+          <span>
+            التوصيل إلى: {formatDeliveryAddress(box.deliveryAddress)}
+            {box.deliveryAddress.preferredDeliveryTime ? ` · ${box.deliveryAddress.preferredDeliveryTime}` : ""}
+          </span>
+        </p>
+      )}
 
       {items.length > 0 ? (
         <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

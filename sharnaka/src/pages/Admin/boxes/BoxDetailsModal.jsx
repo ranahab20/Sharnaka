@@ -1,5 +1,5 @@
 import { Modal, StatusPill } from "../../../components/admin";
-import { ageFromBirthDate, formatDate, formatDateTime } from "../../../lib/format";
+import { ageFromBirthDate, formatDate, formatDateTime, formatDeliveryAddress } from "../../../lib/format";
 import { getLabel, SIZE_LABELS } from "../../../lib/labels";
 import { boxNumber } from "../shared/admin-format";
 import ItemCell from "../shared/ItemCell";
@@ -19,6 +19,7 @@ function BoxDetailsModal({ box, pickup, onClose }) {
   const subscription = box?.subscription;
   const child = subscription?.child;
   const items = box?.boxItems ?? [];
+  const address = box?.deliveryAddress;
 
   return (
     <Modal open={Boolean(box)} onClose={onClose} title={box ? `البوكس ${boxNumber(box.id)}` : ""} size="lg">
@@ -45,6 +46,19 @@ function BoxDetailsModal({ box, pickup, onClose }) {
               </Detail>
             )}
           </div>
+
+          {address && (
+            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-sand p-4 sm:grid-cols-3">
+              <div className="col-span-2 sm:col-span-3">
+                <Detail label="عنوان التوصيل">{formatDeliveryAddress(address) || "—"}</Detail>
+              </div>
+              <Detail label="المستلمة">{address.recipientName || "—"}</Detail>
+              <Detail label="هاتف التوصيل">
+                <span dir="ltr">{address.deliveryPhone || "—"}</span>
+              </Detail>
+              <Detail label="وقت التوصيل المفضل">{address.preferredDeliveryTime || "—"}</Detail>
+            </div>
+          )}
 
           <div className="flex flex-col gap-3">
             <h3 className="font-title text-lg font-bold text-olive">القطع ({items.length})</h3>

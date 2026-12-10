@@ -124,3 +124,14 @@ export function imageUrl(path) {
 export function firstImageUrl(item) {
   return imageUrl(item?.images?.[0]);
 }
+
+// A box's deliveryAddress -> "governorate - area، detailed address", or "" when there is none.
+// The detailed address may already start with the governorate (copied from the profile).
+export function formatDeliveryAddress(address) {
+  if (!address) return "";
+  const place = [address.governorate, address.area].filter(Boolean).join(" - ");
+  const detail = address.detailedAddress?.trim() ?? "";
+  if (!place) return detail;
+  if (!detail || (address.governorate && detail.startsWith(address.governorate))) return detail || place;
+  return `${place}، ${detail}`;
+}
