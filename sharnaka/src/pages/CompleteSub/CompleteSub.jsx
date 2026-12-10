@@ -26,13 +26,19 @@ import { getCheckout, getMyCheckouts } from "../../api/checkout";
 import { getCart, removeCartItem } from "../../api/cart";
 import { normalizeList } from "../../api/normalize";
 import { ageFromBirthDate, formatDateTime, formatPrice, toNumber } from "../../lib/format";
-import { getErrorMessage, isInsufficientBalanceError } from "../../lib/errors";
+import { backendMessage, getErrorMessage, isInsufficientBalanceError, isPendingCheckoutError } from "../../lib/errors";
 import { toast } from "../../Store/toast-store";
+import CancelCheckoutButton from "../../components/shop/CancelCheckoutButton";
 import { genderLabel, genderOf } from "../Account/shared/child-utils";
 import WalletTopUpModal from "../Account/shared/WalletTopUpModal";
 import { sortPlans } from "../SubsiciptionsPage/plan-utils";
 
-const DELIVERY_TIMES = ["صباحاً (9:00 - 12:00)", "ظهراً (12:00 - 4:00)", "مساءً (4:00 - 8:00)"];
+// The only 409 wordings that may lead to carry-on or resume (see submit).
+const SUBSCRIPTION_IN_CART = /^this subscription is already in your cart for this child$/i;
+const SUBSCRIPTION_IN_PENDING_CHECKOUT = /^this child already has a subscription in your pending checkout$/i;
+const OTHER_PLAN_IN_CART = /^your cart already has another plan for this child$/i;
+
+const DELIVERY_TIMES =["صباحاً (9:00 - 12:00)", "ظهراً (12:00 - 4:00)", "مساءً (4:00 - 8:00)"];
 
 const inputClass = (error) =>
   `h-11 w-full rounded-xl border bg-white px-3 text-sm text-ink focus:outline-none ${
@@ -123,6 +129,8 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
   const [saveAddress, setSaveAddress] = useState(!profile?.address);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [cartLink, setCartLink] = useState(false); // show "go to cart" under the error
+  const [pendingNotice, setPendingNotice] = useState(null); // another pending checkout blocks this one
   const [working, setWorking] = useState(false);
   const [checkout, setCheckout] = useState(null); // pending checkout created by this page
   const [missing, setMissing] = useState(0); // amount to top up before confirming
@@ -210,6 +218,8 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
   const submit = async (event) => {
     event.preventDefault();
     setFormError("");
+    setPendingNotice(null);
+    setCartLink(false);
     if (!validate()) return;
     setWorking(true);
     try {
@@ -233,41 +243,58 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
         if (fullAddress !== profile?.address) await updateProfile.mutateAsync({ address: fullAddress }).catch(() => null);
       }
 
+      // Only these two 409s may lead on: the same plan and child already in the
+      // cart (carry on), or this child already in the pending checkout (resume it
+      // if it is this exact plan). Every other error, such as another plan for
+      // this child in the cart, is shown and stops here.
+      let resumePending = false;
       try {
         await addToCart.mutateAsync({ planId, childId });
       } catch (err) {
-        // Already in the cart from an earlier attempt: carry on with checkout.
-        if (!/already in your cart/i.test(String(err?.response?.data?.message ?? ""))) throw err;
-      }
-
-      let created;
-      try {
-        created = await createCheckout.mutateAsync({
-          deliveryAreaId: Number(areaId),
-          recipientName: profile?.name,
-          deliveryPhone: phone.trim(),
-          detailedAddress: address.trim(),
-          preferredDeliveryTime: deliveryTime,
-        });
-      } catch (err) {
-        if (err?.response?.status === 409 && /pending checkout/i.test(String(err?.response?.data?.message ?? ""))) {
-          const pending = await findPendingCheckout();
-          if (!pending) throw err;
-          // Pay the open checkout only if it is this exact plan and child.
-          const matches = (pending.subscriptions ?? []).some((s) => s.planId === planId && s.childId === childId);
-          if (!matches) {
-            setFormError(
-              `لديك طلب دفع آخر غير مكتمل (رقم #${pending.id} بقيمة ${formatPrice(pending.total)}). ` +
-                `لا يمكن إنشاء طلب جديد قبل إتمامه أو انتهاء صلاحيته في ${formatDateTime(pending.expiresAt)}.`,
-            );
-            return;
-          }
-          created = pending;
-          await removeDuplicateCartItem();
-          toast.info("لديك طلب دفع معلق لهذا الاشتراك، سنكمل الدفع عليه.");
+        const message = backendMessage(err);
+        if (SUBSCRIPTION_IN_CART.test(message)) {
+          // Already in the cart from an earlier attempt: carry on with checkout.
+        } else if (SUBSCRIPTION_IN_PENDING_CHECKOUT.test(message)) {
+          resumePending = true;
         } else {
+          if (OTHER_PLAN_IN_CART.test(message)) setCartLink(true);
           throw err;
         }
+      }
+
+      let created = null;
+      if (!resumePending) {
+        try {
+          created = await createCheckout.mutateAsync({
+            deliveryAreaId: Number(areaId),
+            recipientName: profile?.name,
+            deliveryPhone: phone.trim(),
+            detailedAddress: address.trim(),
+            preferredDeliveryTime: deliveryTime,
+          });
+        } catch (err) {
+          if (!isPendingCheckoutError(err)) throw err;
+          resumePending = true;
+        }
+      }
+
+      if (resumePending) {
+        const pending = await findPendingCheckout();
+        if (!pending) {
+          setFormError("لديك طلب سابق بانتظار الدفع لكن تعذر تحميله. حدّثي الصفحة وحاولي مجدداً.");
+          return;
+        }
+        // Pay the open checkout only if it is this exact plan and child.
+        const matches = (pending.subscriptions ?? []).some(
+          (s) => (s.planId ?? s.plan?.id) === planId && (s.childId ?? s.child?.id) === childId,
+        );
+        if (!matches) {
+          setPendingNotice(pending);
+          return;
+        }
+        created = pending;
+        await removeDuplicateCartItem();
+        toast.info("لديك طلب دفع معلق لهذا الاشتراك، سنكمل الدفع عليه.");
       }
       setCheckout(created);
       await confirm(created);
@@ -607,10 +634,35 @@ function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialC
                 </div>
               )}
 
+              {pendingNotice && (
+                <div role="alert" className="mb-4 rounded-2xl border border-peach bg-peach/30 p-4 text-xs font-bold text-peach-ink">
+                  <p className="mb-1 text-sm">لديك طلب دفع آخر غير مكتمل</p>
+                  <p className="mb-3">
+                    الطلب رقم #{pendingNotice.id} بقيمة {formatPrice(pendingNotice.total)} ينتظر الدفع حتى{" "}
+                    {formatDateTime(pendingNotice.expiresAt)}، وهو لا يطابق هذه الباقة وهذا الطفل. أكملي دفعه، أو ألغيه
+                    لتعود قطعه إلى السلة ثم أتمي الاشتراك من جديد.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      to={`/checkout?id=${pendingNotice.id}`}
+                      className="inline-flex items-center rounded-xl bg-olive px-4 py-2 text-xs font-bold text-white hover:bg-ink"
+                    >
+                      إكمال الطلب السابق
+                    </Link>
+                    <CancelCheckoutButton checkoutId={pendingNotice.id} />
+                  </div>
+                </div>
+              )}
+
               {formError && (
-                <p role="alert" className="mb-4 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
-                  {formError}
-                </p>
+                <div role="alert" className="mb-4 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
+                  <p>{formError}</p>
+                  {cartLink && (
+                    <Link to="/cart" className="mt-1 inline-block underline">
+                      الذهاب إلى السلة
+                    </Link>
+                  )}
+                </div>
               )}
 
               <button

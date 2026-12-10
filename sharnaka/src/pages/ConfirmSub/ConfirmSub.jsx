@@ -86,6 +86,10 @@ function ConfirmSubDetails({ checkoutId }) {
   const { plan, child } = subscription;
   const firstName = profile?.name?.split(" ")[0] ?? "";
   const reference = `#SUB-${subscription.id}`;
+  // The address saved on this checkout wins; the profile address is the fallback.
+  const checkoutAddress = checkout.detailedAddress
+    ? [checkout.governorate, checkout.area, checkout.detailedAddress].filter(Boolean).join("، ")
+    : "";
 
   return (
     <div className="bg-bg2 py-8 sm:py-10">
@@ -155,8 +159,24 @@ function ConfirmSubDetails({ checkoutId }) {
               </div>
               <div className="rounded-2xl bg-cream p-4">
                 <dt className="mb-1 flex items-center gap-1.5 text-xs font-bold text-stone"><LuMapPin className="h-4 w-4" aria-hidden="true" />عنوان التوصيل</dt>
-                <dd className="text-sm font-bold text-ink">{checkout.governorate ? `${checkout.governorate} - ${checkout.area}` : profile?.address || "—"}</dd>
-                <dd className="text-xs text-stone">التوصيل لباب المنزل مجاناً</dd>
+                <dd className="text-sm font-bold text-ink" data-testid="confirm-address">
+                  {checkoutAddress || profile?.address || "—"}
+                </dd>
+                {checkout.detailedAddress && (checkout.recipientName || checkout.deliveryPhone) && (
+                  <dd className="text-xs text-stone">
+                    {checkout.recipientName}
+                    {checkout.deliveryPhone && (
+                      <>
+                        {checkout.recipientName ? " · " : ""}
+                        <span dir="ltr">{checkout.deliveryPhone}</span>
+                      </>
+                    )}
+                  </dd>
+                )}
+                <dd className="text-xs text-stone">
+                  التوصيل لباب المنزل مجاناً
+                  {checkout.detailedAddress && checkout.preferredDeliveryTime ? ` · ${checkout.preferredDeliveryTime}` : ""}
+                </dd>
               </div>
             </dl>
           </section>
