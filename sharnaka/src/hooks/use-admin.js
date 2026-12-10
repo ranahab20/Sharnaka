@@ -166,7 +166,7 @@ export const useUpdatePlan = () => useAdminMutation(adminApi.updatePlan, PLAN_KE
 export const useDeletePlan = () => useAdminMutation(adminApi.deletePlan, PLAN_KEYS);
 
 // ---------- Clothing items ----------
-// params: { page, limit, status, category, size, search }
+// params: { page, limit, status, category, size, condition, search }
 export const useAdminClothingItems = (params = {}) =>
   useAdminList(qk.admin.clothing(params), adminApi.getClothingItems, params);
 
@@ -187,6 +187,10 @@ export const useDeleteClothingItem = () => useAdminMutation(adminApi.deleteCloth
 // mutate({ id, files })
 export const useUploadClothingItemImages = () =>
   useAdminMutation(adminApi.uploadClothingItemImages, CLOTHING_KEYS);
+
+// mutate({ id, imageId }) -> item with its remaining images
+export const useDeleteClothingItemImage = () =>
+  useAdminMutation(adminApi.deleteClothingItemImage, [...CLOTHING_KEYS, adminRoot("boxes")]);
 
 // ---------- Delivery areas ----------
 // -> data: { items, meta } (all areas, inactive included)

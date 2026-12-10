@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { LuImagePlus, LuX } from "react-icons/lu";
-import { AdminButton, AdminField, adminInputClass, Modal } from "../../../components/admin";
+import { LuImagePlus, LuTrash2, LuX } from "react-icons/lu";
+import { AdminButton, AdminField, adminInputClass, ConfirmDialog, Modal } from "../../../components/admin";
 import {
   useCreateClothingItem,
+  useDeleteClothingItemImage,
   useUpdateClothingItem,
   useUploadClothingItemImages,
 } from "../../../hooks/use-admin";
@@ -16,6 +17,7 @@ import {
 } from "../../../lib/labels";
 import { toNumber } from "../../../lib/format";
 import { adminErrorMessage } from "../shared/admin-errors";
+import { runMutation } from "../shared/admin-actions";
 import { Thumb } from "../shared/ItemCell";
 
 // Statuses an admin may set by hand. IN_BOX, RENTED and SOLD come from the
@@ -99,7 +101,30 @@ function ClothingFormModal({ item, onClose }) {
   }, [files]);
   useEffect(() => () => filesRef.current.forEach((entry) => URL.revokeObjectURL(entry.url)), []);
 
-  const existingImages = item?.images ?? [];
+  // Saved images. Replaced by the item the DELETE route returns.
+  const [existingImages, setExistingImages] = useState(() => item?.images ?? []);
+  const [imageToDelete, setImageToDelete] = useState(null);
+  const deleteImage = useDeleteClothingItemImage();
+
+  const confirmDeleteImage = () => {
+    if (!imageToDelete) return;
+    runMutation(
+      deleteImage,
+      { id: item.id, imageId: imageToDelete.id },
+      {
+        success: "تم حذف الصورة.",
+        onSuccess: (updated) => {
+          setExistingImages(
+            Array.isArray(updated?.images)
+              ? updated.images
+              : (current) => current.filter((image) => image.id !== imageToDelete.id),
+          );
+          setImageToDelete(null);
+        },
+        onError: () => setImageToDelete(null),
+      },
+    );
+  };
   const statusEditable = !isEdit || EDITABLE_STATUSES.includes(item.status);
   const statusOptions = EDITABLE_STATUSES.map((value) => ({ value, label: statusLabel("clothing", value) }));
 
@@ -280,8 +305,19 @@ function ClothingFormModal({ item, onClose }) {
         <div className="flex flex-col gap-3">
           <span className="text-sm font-bold text-olive">الصور</span>
           <div className="flex flex-wrap gap-3">
-            {existingImages.map((image) => (
-              <Thumb key={image.id} src={image.imageUrl} size="h-20 w-20" alt="" />
+            {existingImages.map((image, index) => (
+              <div key={image.id} className="relative">
+                <Thumb src={image.imageUrl} size="h-20 w-20" alt={`الصورة ${index + 1}`} />
+                <button
+                  type="button"
+                  onClick={() => setImageToDelete(image)}
+                  disabled={saving || deleteImage.isPending}
+                  aria-label={`حذف الصورة ${index + 1}`}
+                  className="absolute -top-2 -left-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-rose-ink text-white shadow disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LuTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             ))}
             {files.map((entry) => (
               <div key={entry.id} className="relative">
@@ -318,6 +354,18 @@ function ClothingFormModal({ item, onClose }) {
           </p>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={Boolean(imageToDelete)}
+        title="حذف الصورة"
+        tone="danger"
+        confirmLabel="حذف الصورة"
+        cancelLabel="رجوع"
+        message="سيتم حذف هذه الصورة من القطعة نهائياً. لا يمكن التراجع عن ذلك."
+        loading={deleteImage.isPending}
+        onConfirm={confirmDeleteImage}
+        onClose={() => setImageToDelete(null)}
+      />
     </Modal>
   );
 }

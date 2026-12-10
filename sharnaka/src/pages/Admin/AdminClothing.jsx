@@ -15,6 +15,7 @@ import {
   CATEGORY_LABELS,
   CATEGORY_OPTIONS,
   CONDITION_LABELS,
+  CONDITION_OPTIONS,
   getLabel,
   SIZE_LABELS,
   SIZE_OPTIONS,
@@ -35,6 +36,7 @@ function AdminClothing() {
   const [page, setPage] = useState(1);
   const [category, setCategory] = useState("");
   const [size, setSize] = useState("");
+  const [condition, setCondition] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim());
@@ -47,6 +49,7 @@ function AdminClothing() {
     limit: PAGE_SIZE,
     category,
     size,
+    condition,
     status,
     search: debouncedSearch,
   });
@@ -91,7 +94,7 @@ function AdminClothing() {
 
   const items = itemsQuery.data?.items ?? [];
   const meta = itemsQuery.data?.meta;
-  const filtered = Boolean(category || size || status || debouncedSearch);
+  const filtered = Boolean(category || size || condition || status || debouncedSearch);
 
   return (
     <>
@@ -109,6 +112,7 @@ function AdminClothing() {
         filters={[
           { key: "category", value: category, onChange: filterChange(setCategory), options: CATEGORY_OPTIONS, placeholder: "كل الفئات", label: "الفئة" },
           { key: "size", value: size, onChange: filterChange(setSize), options: SIZE_OPTIONS, placeholder: "كل المقاسات", label: "المقاس" },
+          { key: "condition", value: condition, onChange: filterChange(setCondition), options: CONDITION_OPTIONS, placeholder: "كل حالات القطع", label: "حالة القطعة" },
           { key: "status", value: status, onChange: filterChange(setStatus), options: STATUS_OPTIONS, placeholder: "كل الحالات", label: "التوفر" },
         ]}
         search={search}

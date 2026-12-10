@@ -104,7 +104,7 @@ export const updatePlan = ({ id, data }) => api.patch(`/catalog/plans/${id}`, da
 export const deletePlan = (id) => api.delete(`/catalog/plans/${id}`); // soft-deactivates
 
 // ---------- Clothing items ----------
-// params: page, limit, status, category, size, search -> { data: [item + images], meta }
+// params: page, limit, status, category, size, condition, search -> { data: [item + images], meta }
 export const getClothingItems = (params) => get("/clothing-item", params);
 export const getClothingItem = (id) => api.get(`/clothing-item/${id}`);
 
@@ -119,6 +119,10 @@ export function uploadClothingItemImages({ id, files }) {
   Array.from(files ?? []).forEach((file) => form.append("images", file));
   return api.post(`/clothing-item/${id}/images`, form);
 }
+
+// -> the item with its remaining images
+export const deleteClothingItemImage = ({ id, imageId }) =>
+  api.delete(`/clothing-item/${id}/images/${imageId}`);
 
 // ---------- Delivery areas ----------
 export const getAdminDeliveryAreas = () => api.get("/delivery-areas/admin/all");
