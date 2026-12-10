@@ -1,877 +1,604 @@
 import { useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  LuCheck,
-  LuPlus,
-  LuSparkles,
-  LuRefreshCw,
-  LuShieldCheck,
-  LuPiggyBank,
   LuArrowLeft,
-  LuCalendarCheck,
-  LuMicroscope,
-  LuTruck,
   LuBanknote,
-  LuSmartphone,
+  LuBox,
+  LuCheck,
+  LuChevronLeft,
   LuCreditCard,
+  LuPlus,
+  LuShieldCheck,
+  LuTruck,
   LuWallet,
 } from "react-icons/lu";
-import Button from "../../components/Button";
-import { useNavigate } from "react-router-dom";
+import Spinner from "../../components/Spinner";
+import ErrorState from "../../components/ErrorState";
+import { usePlans } from "../../hooks/use-catalog";
 import { useChildren } from "../../hooks/use-children";
+import { useProfile, useUpdateProfile } from "../../hooks/use-profile";
+import { useWallet } from "../../hooks/use-wallet";
+import { useSubscriptions } from "../../hooks/use-subscription";
+import { useDeliveryAreas } from "../../hooks/use-delivery-areas";
+import { useAddSubscriptionToCart, useCart } from "../../hooks/use-cart";
+import { useConfirmCheckout, useCreateCheckout } from "../../hooks/use-checkout";
+import { getCheckout, getMyCheckouts } from "../../api/checkout";
+import { normalizeList } from "../../api/normalize";
+import { ageFromBirthDate, formatPrice, toNumber } from "../../lib/format";
+import { getErrorMessage, isInsufficientBalanceError } from "../../lib/errors";
+import { toast } from "../../Store/toast-store";
+import { genderLabel, genderOf } from "../Account/shared/child-utils";
+import WalletTopUpModal from "../Account/shared/WalletTopUpModal";
+import { sortPlans } from "../SubsiciptionsPage/plan-utils";
 
-// const INITIAL_CHILDREN = [
-//   {
-//     id: "child-yara",
-//     name: "يارا",
-//     ageLabel: "6 أشهر",
-//     sizeLabel: "مقاس 68-74 سم",
-//     genderLabel: "إناث",
-//     avatar: "https://placehold.co/96x96/f3e8e2/5c463c?text=Y",
-//   },
-//   {
-//     id: "child-zain",
-//     name: "زين",
-//     ageLabel: "سنتان و3 أشهر",
-//     sizeLabel: "مقاس 92-98 سم",
-//     genderLabel: "ذكور",
-//     avatar: "https://placehold.co/96x96/e6efe9/234b36?text=Z",
-//   },
-// ];
+const DELIVERY_TIMES = ["صباحاً (9:00 - 12:00)", "ظهراً (12:00 - 4:00)", "مساءً (4:00 - 8:00)"];
 
-const SUBSCRIPTION_CONFIG = {
-  planTitle: "باقة المستكشف الصغير",
-  planSubtitle: "للأطفال 1-4 سنوات • 12 قطعة",
-  planImage: "https://placehold.co/120x96/efe9df/5c5246?text=Box",
-  shippingLabel: "مجاني",
-  walletBalance: 25000,
-  cycles: [
-    {
-      id: "monthly",
-      title: "دفع شهري مرن",
-      description: "تجديد شهري. إلغاء في أي وقت",
-      price: 165750,
-      unit: "ل.س / شهرياً",
-      badge: null,
-    },
-    {
-      id: "quarterly",
-      title: "دفع فصلي (كل 3 أشهر)",
-      description: "تغطية موسم كامل بأفضل سعر",
-      price: 422660,
-      unit: "ل.س / فصلياً",
-      badge: "وفّر 15%",
-    },
-  ],
-};
+const inputClass = (error) =>
+  `h-11 w-full rounded-xl border bg-white px-3 text-sm text-ink focus:outline-none ${
+    error ? "border-rose-ink bg-[#fff7f5]" : "border-sand-line focus:border-olive"
+  }`;
 
-const PAYMENT_METHODS = [
-  {
-    id: "cash_on_delivery",
-    title: "الدفع عند الاستلام",
-    subtitle: "نقداً لمندوب التوصيل",
-    icon: "cash",
-  },
-  {
-    id: "syriatel_cash",
-    title: "سيريتل كاش (Syriatel Cash)",
-    subtitle: "تحويل فوري عبر التطبيق",
-    icon: "syriatel",
-  },
-  {
-    id: "mtn_cash",
-    title: "إم تي إن كاش (MTN Cash)",
-    subtitle: "دفع إلكتروني سريع",
-    icon: "mtn",
-  },
-  {
-    id: "bank_card",
-    title: "بطاقة بنكية محلية",
-    subtitle: "بنك بيمو، البركة، التجاري",
-    icon: "card",
-  },
-];
-
-function PaymentMethodIcon({ type }) {
-  switch (type) {
-    case "cash":
-      return (
-        <LuBanknote className="h-5 w-5 text-[#1E8349]" aria-hidden="true" />
-      );
-    case "syriatel":
-      return (
-        <LuSmartphone className="h-5 w-5 text-[#b83b3b]" aria-hidden="true" />
-      );
-    case "mtn":
-      return <LuWallet className="h-5 w-5 text-[#c88a1e]" aria-hidden="true" />;
-    case "card":
-    default:
-      return (
-        <LuCreditCard className="h-5 w-5 text-text/75" aria-hidden="true" />
-      );
-  }
+function Stepper() {
+  const steps = [
+    { label: "اختيار الباقة", done: true },
+    { label: "تفاصيل الطفل والتوصيل والدفع", current: true },
+    { label: "تأكيد الاشتراك" },
+  ];
+  return (
+    <ol className="mb-8 flex flex-wrap items-center gap-3 rounded-[20px] border border-sand-line bg-sand-deep/60 px-5 py-4">
+      {steps.map((step, index) => (
+        <li key={step.label} className="flex flex-1 items-center gap-3">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+              step.done || step.current ? "bg-olive text-white" : "border border-sand-line bg-white text-stone"
+            }`}
+            aria-hidden="true"
+          >
+            {step.done ? <LuCheck className="h-4 w-4" /> : index + 1}
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[11px] text-stone">
+              الخطوة {index + 1}
+              {step.current ? " (الحالية)" : ""}
+            </span>
+            <span className={`block text-sm font-bold ${step.current ? "text-olive" : "text-ink"}`}>{step.label}</span>
+          </span>
+          {index < steps.length - 1 && <span className="hidden h-0.5 flex-1 rounded bg-sand-line md:block" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  );
 }
 
-const calculateAge = (birthDate) => {
-  if (!birthDate) return "العمر غير محدد";
-
-  const birth = new Date(birthDate);
-  const today = new Date();
-
-  if (Number.isNaN(birth.getTime())) {
-    return "العمر غير محدد";
-  }
-
-  let months =
-    (today.getFullYear() - birth.getFullYear()) * 12 +
-    today.getMonth() -
-    birth.getMonth();
-
-  if (today.getDate() < birth.getDate()) {
-    months--;
-  }
-
-  if (months < 0) return "العمر غير محدد";
-
-  const years = Math.floor(months / 12);
-  const remainingMonths = months % 12;
-
-  if (years === 0) {
-    return `${remainingMonths} أشهر`;
-  }
-
-  if (remainingMonths === 0) {
-    return `${years} سنوات`;
-  }
-
-  return `${years} سنوات و ${remainingMonths} أشهر`;
-};
-
 function CompleteSub() {
-  // const [step, setStep] = useState(2);
-  // const [children, setChildren] = useState(INITIAL_CHILDREN);
-  // const [selectedChildId, setSelectedChildId] = useState("child-zain");
+  const [params] = useSearchParams();
+  const plansQuery = usePlans();
+  const childrenQuery = useChildren();
+  const profileQuery = useProfile();
 
-  const [step, setStep] = useState(2);
-  const [pickedChildId, setSelectedChildId] = useState("");
-
-  const { data: childrenResponse, isLoading, isError, error } = useChildren();
-
-  const children = useMemo(() => {
-    const data = childrenResponse;
-
-    if (!Array.isArray(data)) return [];
-
-    return data.map((child) => ({
-      ...child,
-      ageLabel: calculateAge(child.birthDate),
-      sizeLabel: child.height
-        ? `الطول ${child.height} سم`
-        : "لم يتم تحديد الطول",
-      genderLabel:
-        child.gender === "female"
-          ? "إناث"
-          : child.gender === "male"
-            ? "ذكور"
-            : "",
-    }));
-  }, [childrenResponse]);
-
-  // The picked child, or the first child when nothing valid is picked.
-  const selectedChildId = children.some(
-    (child) => String(child.id) === String(pickedChildId),
-  )
-    ? pickedChildId
-    : (children[0]?.id ?? "");
-
-  const [selectedCycleId, setSelectedCycleId] = useState("monthly");
-  const [address, setAddress] = useState({
-    governorate: "",
-    district: "",
-    streetDetails: "",
-    phone: "",
-    preferredTime: "",
-  });
-  const [paymentMethodId, setPaymentMethodId] = useState("cash_on_delivery");
-  const [useWallet, setUseWallet] = useState(false);
-  const [promoInput, setPromoInput] = useState("");
-  const [promoDiscount, setPromoDiscount] = useState(0);
-  const navigate = useNavigate();
-
-  const selectedCycle = useMemo(
-    () =>
-      SUBSCRIPTION_CONFIG.cycles.find((c) => c.id === selectedCycleId) ||
-      SUBSCRIPTION_CONFIG.cycles[0],
-    [selectedCycleId],
-  );
-
-  const walletDeduction = useWallet
-    ? Math.min(SUBSCRIPTION_CONFIG.walletBalance, selectedCycle.price)
-    : 0;
-
-  const totalDue = Math.max(
-    0,
-    selectedCycle.price - walletDeduction - promoDiscount,
-  );
-
-  const handleApplyPromo = (e) => {
-    e.preventDefault();
-    // Replace with backend promo validation endpoint later
-    if (!promoInput.trim()) return;
-    setPromoDiscount(0);
-  };
-
-  const handleAddChildClick = () => {
-    // Open add-child modal or navigate to child profile form
-    navigate("/");
-    console.log("Add new child");
-  };
-
-  const handleConfirmSubscription = () => {
-    const selectedChild =
-      children.find((child) => String(child.id) === String(selectedChildId)) ||
-      null;
-
-    if (!selectedChild) {
-      alert("يرجى اختيار الطفل المستفيد.");
-      return;
-    }
-
-    const subscriptionSummary = {
-      selectedChild,
-      selectedChildId: selectedChild.id,
-      planTitle: SUBSCRIPTION_CONFIG.planTitle,
-      planSubtitle: SUBSCRIPTION_CONFIG.planSubtitle,
-      cycle: selectedCycle,
-      selectedCycleId: selectedCycle.id,
-      address,
-      paymentMethodId,
-      useWallet,
-      walletDeduction,
-      promoCode: promoInput.trim() || null,
-      promoDiscount,
-      totalDue,
-    };
-
-    navigate("/confirmsub", {
-      state: subscriptionSummary,
-    });
-  };
+  if (plansQuery.isLoading || childrenQuery.isLoading || profileQuery.isLoading) {
+    return <Spinner fullPage label="جاري تجهيز صفحة الاشتراك..." showLabel />;
+  }
+  const failed = [plansQuery, childrenQuery, profileQuery].find((q) => q.isError);
+  if (failed) {
+    return <ErrorState error={failed.error} title="تعذر تحميل بيانات الاشتراك" onRetry={failed.refetch} className="min-h-[50vh]" />;
+  }
 
   return (
-    <section
-      dir="rtl"
-      aria-label="إتمام الاشتراك"
-      className="bg-bg2 py-8 text-right sm:py-10"
-    >
-      <div className="mx-auto max-w-[1216px] space-y-6 px-4 sm:px-6 lg:px-8">
-        {/* Top 3-Step Progress Bar */}
-        <div className="rounded-[22px] border border-border/70 bg-card px-5 py-4 shadow-2xs sm:px-8">
-          <div className="flex items-center justify-between gap-3">
-            {/* Step 1 */}
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="flex cursor-pointer items-center gap-2.5 text-right"
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-[#1E8349]">
-                <LuCheck className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="hidden sm:block">
-                <p className="text-[10px] font-bold text-text">الخطوة 1</p>
-                <p className="text-xs font-extrabold text-text/80">
-                  اختيار الباقة
-                </p>
-              </div>
-            </button>
+    <CompleteSubForm
+      key={profileQuery.data?.id ?? "form"}
+      plans={sortPlans(plansQuery.data)}
+      childrenList={Array.isArray(childrenQuery.data) ? childrenQuery.data : []}
+      profile={profileQuery.data}
+      initialPlanId={Number(params.get("planId")) || null}
+      initialChildId={Number(params.get("childId")) || null}
+    />
+  );
+}
 
-            <div className="h-0.5 flex-1 rounded-full bg-primary" />
+function CompleteSubForm({ plans, childrenList, profile, initialPlanId, initialChildId }) {
+  const navigate = useNavigate();
+  const walletQuery = useWallet();
+  const cartQuery = useCart();
+  const areasQuery = useDeliveryAreas();
+  const subscriptionsQuery = useSubscriptions({ page: 1, limit: 50 });
+  const addToCart = useAddSubscriptionToCart();
+  const createCheckout = useCreateCheckout();
+  const confirmCheckout = useConfirmCheckout();
+  const updateProfile = useUpdateProfile();
 
-            {/* Step 2 */}
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
-                  step === 2 ? "bg-primary text-white" : "bg-[#e6f4ec] primary"
-                }`}
-              >
-                2
-              </span>
-              <div>
-                <p className="text-[10px] font-extrabold text-primary">
-                  {step === 2 ? "الخطوة 2 (الحالية)" : "الخطوة 2"}
-                </p>
-                <p className="text-xs font-extrabold text-text sm:text-sm">
-                  تفاصيل الطفل والتوصيل والدفع
-                </p>
-              </div>
-            </div>
+  const [planId, setPlanId] = useState(() => (plans.some((p) => p.id === initialPlanId) ? initialPlanId : plans[1]?.id ?? plans[0]?.id));
+  const [childId, setChildId] = useState(() =>
+    childrenList.some((c) => c.id === initialChildId) ? initialChildId : childrenList[0]?.id ?? null,
+  );
+  const [governorate, setGovernorate] = useState("");
+  const [areaId, setAreaId] = useState("");
+  const [address, setAddress] = useState(profile?.address ?? "");
+  const [phone, setPhone] = useState(profile?.phone ?? "");
+  const [deliveryTime, setDeliveryTime] = useState(DELIVERY_TIMES[2]);
+  const [saveAddress, setSaveAddress] = useState(!profile?.address);
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [working, setWorking] = useState(false);
+  const [checkout, setCheckout] = useState(null); // pending checkout created by this page
+  const [missing, setMissing] = useState(0); // amount to top up before confirming
+  const [topUpOpen, setTopUpOpen] = useState(false);
 
-            <div className="h-0.5 flex-1 rounded-full bg-border/80" />
+  const plan = plans.find((p) => p.id === planId) ?? null;
+  const child = childrenList.find((c) => c.id === childId) ?? null;
+  const areas = useMemo(() => (Array.isArray(areasQuery.data) ? areasQuery.data : []), [areasQuery.data]);
+  const governorates = [...new Set(areas.map((a) => a.governorate))];
+  const areasInGovernorate = areas.filter((a) => a.governorate === governorate);
+  const selectedArea = areas.find((a) => String(a.id) === String(areaId)) ?? null;
+  const balance = Number(walletQuery.data?.walletBalance ?? profile?.walletBalance ?? 0);
+  const subscriptions = subscriptionsQuery.data?.items ?? [];
+  const activeFor = (id) => subscriptions.find((s) => s.childId === id && ["ACTIVE", "PAUSED"].includes(s.status));
 
-            {/* Step 3 */}
-            <div className="flex items-center gap-2.5 opacity-60">
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  step === 3
-                    ? "bg-primary text-white"
-                    : "border border-border bg-primary text-text"
-                }`}
-              >
-                3
-              </span>
-              <div className="hidden sm:block">
-                <p className="text-[10px] font-bold text-text">الخطوة 3</p>
-                <p className="text-xs font-bold text-text">تأكيد الاشتراك</p>
-              </div>
-            </div>
-          </div>
-        </div>
+  // Other things already in the cart are paid in the same checkout.
+  const cartItems = cartQuery.data?.items ?? [];
+  const otherItems = cartItems.filter(
+    (item) =>
+      !(
+        item.type === "SUBSCRIPTION" &&
+        (item.plan?.id ?? item.planId) === planId &&
+        (item.child?.id ?? item.childId) === childId
+      ),
+  );
+  const otherTotal = otherItems.reduce((sum, item) => sum + (toNumber(item.totalPrice) ?? 0), 0);
+  const hasPurchase = otherItems.some((item) => item.type === "PURCHASE");
+  const shippingFee = hasPurchase ? toNumber(selectedArea?.shippingFee) ?? 0 : 0;
+  const estimatedTotal = checkout ? Number(checkout.total) : Number(plan?.monthlyPrice ?? 0) + otherTotal + shippingFee;
 
-        {/* Main 2-Column Grid */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Right Column in RTL (8 cols): Child Selection + Billing Cycle + Address + Payment */}
+  const validate = () => {
+    const next = {};
+    if (!plan) next.plan = "اختاري باقة.";
+    if (!child) next.child = "اختاري الطفل المستفيد أو أضيفي طفلاً جديداً.";
+    if (!areaId) next.area = "اختاري المحافظة والحي.";
+    if (address.trim().length < 5) next.address = "أدخلي العنوان التفصيلي.";
+    if (!/^\+?\d{8,15}$/.test(phone.trim())) next.phone = "رقم الهاتف غير صالح.";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  // Finds this user's open pending checkout (the backend allows one at a time).
+  const findPendingCheckout = async () => {
+    const { items } = normalizeList(await getMyCheckouts({ page: 1, limit: 10 }));
+    const open = items.find((c) => c.status === "PENDING" && new Date(c.expiresAt) > new Date());
+    return open ? getCheckout(open.id) : null;
+  };
+
+  const confirm = async (target) => {
+    try {
+      const result = await confirmCheckout.mutateAsync(target.id);
+      if (result?.expired) {
+        setCheckout(null);
+        setFormError("انتهت صلاحية طلب الدفع. اضغطي تأكيد الاشتراك مرة أخرى لإنشاء طلب جديد.");
+        return;
+      }
+      toast.success("تم تفعيل اشتراكك بنجاح");
+      navigate(`/confirmsub/${target.id}`, { replace: true });
+    } catch (err) {
+      if (isInsufficientBalanceError(err)) {
+        setMissing(Math.max(1, Math.ceil(Number(target.total) - balance)));
+      } else {
+        setFormError(getErrorMessage(err, "تعذر تأكيد الدفع."));
+      }
+    }
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setFormError("");
+    if (!validate()) return;
+    setWorking(true);
+    try {
+      if (checkout) {
+        await confirm(checkout);
+        return;
+      }
+
+      // Check the balance first so no pending checkout is left behind needlessly.
+      if (balance < estimatedTotal) {
+        setMissing(Math.ceil(estimatedTotal - balance));
+        return;
+      }
+
+      if (saveAddress && selectedArea) {
+        const fullAddress = `${selectedArea.governorate} - ${selectedArea.area}، ${address.trim()}`.slice(0, 255);
+        if (fullAddress !== profile?.address) await updateProfile.mutateAsync({ address: fullAddress }).catch(() => null);
+      }
+
+      try {
+        await addToCart.mutateAsync({ planId, childId });
+      } catch (err) {
+        // Already in the cart from an earlier attempt: carry on with checkout.
+        if (!/already in your cart/i.test(String(err?.response?.data?.message ?? ""))) throw err;
+      }
+
+      let created;
+      try {
+        created = await createCheckout.mutateAsync({
+          deliveryAreaId: Number(areaId),
+          recipientName: profile?.name,
+          deliveryPhone: phone.trim(),
+          detailedAddress: address.trim(),
+          preferredDeliveryTime: deliveryTime,
+        });
+      } catch (err) {
+        if (err?.response?.status === 409 && /pending checkout/i.test(String(err?.response?.data?.message ?? ""))) {
+          created = await findPendingCheckout();
+          if (!created) throw err;
+          toast.info("لديك طلب دفع معلق سابق، سنكمل الدفع عليه.");
+        } else {
+          throw err;
+        }
+      }
+      setCheckout(created);
+      await confirm(created);
+    } catch (err) {
+      setFormError(getErrorMessage(err, "تعذر إتمام الاشتراك، يرجى المحاولة مجدداً."));
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const afterTopUp = async (amount) => {
+    setMissing((value) => Math.max(0, value - amount));
+    await walletQuery.refetch();
+    if (checkout) {
+      setWorking(true);
+      setMissing(0);
+      await confirm(checkout);
+      setWorking(false);
+    }
+  };
+
+  const addChildLink = `/addchild?next=${encodeURIComponent(`/completesub?planId=${planId ?? ""}`)}`;
+
+  if (plans.length === 0) {
+    return <ErrorState title="لا توجد باقات متاحة" message="عودي لاحقاً لاختيار باقة." className="min-h-[50vh]" />;
+  }
+
+  return (
+    <div className="bg-bg2 py-8 sm:py-10">
+      <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
+        <nav aria-label="مسار التنقل" className="mb-4 flex items-center gap-1.5 text-xs text-stone">
+          <Link to="/" className="hover:text-olive">الرئيسية</Link>
+          <LuChevronLeft className="h-3 w-3" aria-hidden="true" />
+          <Link to="/sub" className="hover:text-olive">باقات الاشتراك</Link>
+          <LuChevronLeft className="h-3 w-3" aria-hidden="true" />
+          <span className="font-bold text-olive">إتمام الاشتراك</span>
+        </nav>
+        <Stepper />
+
+        <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
-            {/* Beneficiary Child Selection */}
-            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
-              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center justify-start gap-3 text-right">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-[#1E8349]">
-                    <LuSparkles className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 className="font-title text-base font-bold text-text sm:text-lg">
-                      اختيار الطفل المستفيد
-                    </h2>
-                    <p className="text-xs font-medium text-text">
-                      اختر الطفل لتخصيص المقاسات والألوان الموسمية المناسبة له
-                    </p>
-                  </div>
+            {/* Child */}
+            <section aria-labelledby="pick-child" className="rounded-[24px] border border-sand-line bg-white p-5 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 id="pick-child" className="font-title text-xl font-bold text-olive">اختيار الطفل المستفيد</h2>
+                  <p className="text-xs text-stone">اختاري الطفل لتخصيص المقاسات والألوان الموسمية المناسبة له</p>
                 </div>
-                <Button
-                  type="button"
-                  onClick={handleAddChildClick}
-                  radius="rounded-full"
-                  className="inline-flex h-9 items-center gap-1.5 !border-[#cce5d6] !bg-[#EDE2D0] px-3.5 text-xs font-extrabold !text-[#1E8349] hover:!bg-[#e7f5ed]"
+                <Link
+                  to={addChildLink}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sand-line bg-cream px-3 text-xs font-bold text-olive hover:bg-sand-deep"
                 >
                   <LuPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>إضافة طفل جديد</span>
-                </Button>
+                  إضافة طفل جديد
+                </Link>
               </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {isLoading ? (
-                  <p className="col-span-2 py-6 text-center text-sm text-text">
-                    جاري تحميل الأطفال...
-                  </p>
-                ) : isError ? (
-                  <div className="col-span-2 rounded-xl bg-red-50 p-4 text-sm text-red-600">
-                    {error?.response?.data?.message ||
-                      "حدث خطأ أثناء تحميل بيانات الأطفال."}
-                  </div>
-                ) : children.length === 0 ? (
-                  <div className="col-span-2 rounded-xl bg-card p-5 text-center">
-                    <p className="mb-3 text-sm font-bold text-text">
-                      لا يوجد أطفال مسجلون في حسابك.
-                    </p>
-                    <p className="text-xs text-text/70">
-                      أضيفي طفلاً جديداً للمتابعة.
-                    </p>
-                  </div>
-                ) : (
-                  children.map((child) => {
-                    const isSelected =
-                      String(child.id) === String(selectedChildId);
-
-                    const isFemale = child.genderLabel === "إناث";
-
+              {childrenList.length === 0 ? (
+                <div className="rounded-2xl border-2 border-dashed border-sand-line p-6 text-center">
+                  <p className="mb-3 text-sm font-bold text-ink">لا يوجد أطفال في حسابك بعد</p>
+                  <Link to={addChildLink} className="inline-flex h-10 items-center rounded-xl bg-olive px-4 text-sm font-bold text-white">
+                    أنشئي ملف طفلك أولاً
+                  </Link>
+                </div>
+              ) : (
+                <div role="radiogroup" aria-labelledby="pick-child" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {childrenList.map((c) => {
+                    const selected = c.id === childId;
+                    const active = activeFor(c.id);
                     return (
                       <button
-                        key={child.id}
+                        key={c.id}
                         type="button"
-                        onClick={() => setSelectedChildId(child.id)}
-                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
-                          isSelected
-                            ? "border-[#1E8349] bg-card ring-1 ring-[#1E8349]"
-                            : "border-border/80 bg-white hover:border-[#1E8349]/40"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          setChildId(c.id);
+                          setCheckout(null);
+                          setErrors((prev) => ({ ...prev, child: undefined }));
+                        }}
+                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 text-right transition-colors ${
+                          selected ? "border-olive bg-sage-pale/40" : "border-sand-line bg-cream hover:bg-sand-deep/60"
                         }`}
                       >
-                        {/* Selection Indicator */}
+                        <span
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl ${
+                            genderOf(c) === "girl" ? "bg-peach/60" : "bg-sage-pale"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {genderOf(c) === "girl" ? "👧" : "👦"}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold text-ink">{c.name}</span>
+                          <span className="block text-xs text-stone">
+                            {ageFromBirthDate(c.birthDate)}
+                            {genderLabel(c) ? ` · ${genderLabel(c)}` : ""} · {c.height} سم
+                          </span>
+                          {active && (
+                            <span className="mt-1 block text-[11px] font-bold text-peach-ink">
+                              مشترك حالياً في {active.plan?.name}
+                            </span>
+                          )}
+                        </span>
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                            isSelected
-                              ? "border-[#1E8349] bg-primary text-white"
-                              : "border-border bg-white"
+                            selected ? "border-olive bg-olive text-white" : "border-sand-line bg-white"
                           }`}
+                          aria-hidden="true"
                         >
-                          {isSelected && <LuCheck className="h-3 w-3" />}
+                          {selected && <LuCheck className="h-3 w-3" />}
                         </span>
-
-                        {/* Child Information */}
-                        <div className="flex flex-1 items-center justify-end gap-3">
-                          <div>
-                            <p className="text-sm font-extrabold text-text">
-                              {child.name}
-                            </p>
-
-                            <p className="text-[11px] font-medium text-text">
-                              {child.ageLabel}
-                            </p>
-
-                            <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
-                              {child.genderLabel && (
-                                <span
-                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                    isFemale
-                                      ? "bg-[#fdecea] text-[#c45b4b]"
-                                      : "bg-[#e7f3ec] text-[#266444]"
-                                  }`}
-                                >
-                                  {child.genderLabel}
-                                </span>
-                              )}
-
-                              <span className="rounded-full bg-[#f3f5f4] px-2.5 py-0.5 text-[10px] font-bold text-text/80">
-                                {child.sizeLabel}
-                              </span>
-                            </div>
-                          </div>
-
-                          {child.avatar ? (
-                            <img
-                              src={child.avatar}
-                              alt={child.name}
-                              className="h-12 w-12 shrink-0 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e6f4ec] text-lg font-extrabold text-[#1E8349]">
-                              {child.name?.charAt(0)}
-                            </div>
-                          )}
-                        </div>
                       </button>
                     );
-                  })
-                )}
-              </div>
-            </div>
-
-            {/* Plan & Billing Cycle Selection */}
-            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="text-right">
-                  <h2 className="font-title text-base font-bold text-text sm:text-lg">
-                    تفاصيل الباقة والدورة المختارة
-                  </h2>
-                  <p className="text-xs font-medium text-text">
-                    {SUBSCRIPTION_CONFIG.planTitle} (من 1 إلى 4 سنوات)
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#cce5d6] bg-[#EDE2D0] px-3 py-1 text-[11px] font-extrabold text-primary">
-                  <LuCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>الأكثر طلباً للعائلات</span>
-                </span>
-              </div>
-
-              {/* Perks Strip */}
-              <div className="mb-5 grid grid-cols-1 gap-2.5 rounded-2xl bg-bg2 p-3 text-xs font-bold text-text/85 sm:grid-cols-3">
-                <div className="flex items-center justify-center gap-2">
-                  <span>تأمين بقع شامل 100%</span>
-                  <LuShieldCheck
-                    className="h-4 w-4 shrink-0 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <span>استبدال مقاسات فوري مجاني</span>
-                  <LuRefreshCw
-                    className="h-4 w-4 shrink-0 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <span>12 قطعة موسمية منسقة</span>
-                  <LuSparkles
-                    className="h-4 w-4 shrink-0 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
-
-              {/* Billing Cycle Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {SUBSCRIPTION_CONFIG.cycles.map((cycle) => {
-                  const isSelected = cycle.id === selectedCycle.id;
-
-                  return (
-                    <button
-                      key={cycle.id}
-                      type="button"
-                      onClick={() => setSelectedCycleId(cycle.id)}
-                      className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-right transition-all ${
-                        isSelected
-                          ? "border-[#EDE2D0] bg-card ring-1"
-                          : "border-border/80 bg-white hover:border-[#1E8349]/40"
-                      }`}
-                    >
-                      {cycle.badge && (
-                        <span className="absolute -top-2.5 left-4 rounded-full bg-[#1E8349] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
-                          {cycle.badge}
-                        </span>
-                      )}
-
-                      <div>
-                        <p className="font-title text-lg font-extrabold text-text">
-                          {cycle.price.toLocaleString("en-US")}
-                        </p>
-                        <p className="text-[11px] font-medium text-text">
-                          {cycle.unit}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-extrabold text-text sm:text-sm">
-                          {cycle.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-text">
-                          {cycle.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Delivery Address in Syria */}
-            <div className="rounded-[24px] border border-border/70 bg-bg2 p-5 shadow-2xs sm:p-6">
-              <div className="mb-5 flex items-center justify-start gap-3 text-right">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fdeae4] text-[#c25934]">
-                  <LuTruck className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="font-title text-base font-bold text-text sm:text-lg">
-                    عنوان التوصيل في سوريا
-                  </h2>
-                  <p className="text-xs font-medium text-text">
-                    توصيل مجاني معقم لباب المنزل عبر فريق ما كبرت
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {/* Row 1: Governorate & District */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="delivery-governorate"
-                      className="mb-1.5 block text-right text-xs font-bold text-text/85"
-                    >
-                      المحافظة
-                    </label>
-                    <input
-                      id="delivery-governorate"
-                      type="text"
-                      value={address.governorate}
-                      onChange={(e) =>
-                        setAddress((prev) => ({
-                          ...prev,
-                          governorate: e.target.value,
-                        }))
-                      }
-                      placeholder="دمشق"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text /80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="delivery-district"
-                      className="mb-1.5 block text-right text-xs font-bold text-text/85"
-                    >
-                      الحي / المنطقة
-                    </label>
-                    <input
-                      id="delivery-district"
-                      type="text"
-                      value={address.district}
-                      onChange={(e) =>
-                        setAddress((prev) => ({
-                          ...prev,
-                          district: e.target.value,
-                        }))
-                      }
-                      placeholder="المالكي"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Row 2: Detailed Address */}
-                <div>
-                  <label
-                    htmlFor="delivery-details"
-                    className="mb-1.5 block text-right text-xs font-bold text-text/85"
-                  >
-                    العنوان التفصيلي
-                  </label>
-                  <input
-                    id="delivery-details"
-                    type="text"
-                    value={address.streetDetails}
-                    onChange={(e) =>
-                      setAddress((prev) => ({
-                        ...prev,
-                        streetDetails: e.target.value,
-                      }))
-                    }
-                    placeholder="شارع عبد المنعم رياض، بناء رقم 14، الطابق الثالث"
-                    className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                {/* Row 3: Mobile Number & Preferred Delivery Time */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="delivery-phone"
-                      className="mb-1.5 block text-right text-xs font-bold text-text/85"
-                    >
-                      رقم الموبايل للتواصل مع المندوب
-                    </label>
-                    <input
-                      id="delivery-phone"
-                      type="tel"
-                      dir="ltr"
-                      value={address.phone}
-                      onChange={(e) =>
-                        setAddress((prev) => ({
-                          ...prev,
-                          phone: e.target.value,
-                        }))
-                      }
-                      placeholder="0933 456 789"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-left text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="delivery-time"
-                      className="mb-1.5 block text-right text-xs font-bold text-text/85"
-                    >
-                      وقت التوصيل المفضل
-                    </label>
-                    <input
-                      id="delivery-time"
-                      type="text"
-                      value={address.preferredTime}
-                      onChange={(e) =>
-                        setAddress((prev) => ({
-                          ...prev,
-                          preferredTime: e.target.value,
-                        }))
-                      }
-                      placeholder="مساءً (4:00 م - 8:00 م)"
-                      className="h-11 w-full rounded-xl border border-border/70 bg-card px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Payment Method */}
-            <div className="rounded-[24px] border border-border/70 bg-card p-5 shadow-2xs sm:p-6">
-              <div className="mb-5 flex items-center justify-start gap-3 text-right">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-primary">
-                  <LuBanknote className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="font-title text-base font-bold text-text sm:text-lg">
-                    طريقة الدفع
-                  </h2>
-                  <p className="text-xs font-medium text-text">
-                    خيارات دفع آمنة ومعتمدة تناسبكم
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {PAYMENT_METHODS.map((method) => {
-                  const isSelected = paymentMethodId === method.id;
-
-                  return (
-                    <button
-                      key={method.id}
-                      type="button"
-                      onClick={() => setPaymentMethodId(method.id)}
-                      className={`flex w-full cursor-pointer items-center justify-start gap-3.5 rounded-2xl border p-4 text-right transition-all ${
-                        isSelected
-                          ? "border-[#1E8349] bg-[#EDE2D0] ring-1 "
-                          : "border-border/70 bg-[#f7faf8] hover:border-[#1E8349]/40 hover:bg-white"
-                      }`}
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-white">
-                        <PaymentMethodIcon type={method.icon} />
-                      </span>
-
-                      <div className="flex-1 text-right">
-                        <p className="text-xs font-extrabold text-text sm:text-sm">
-                          {method.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-medium text-muted">
-                          {method.subtitle}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Sticky Summary Sidebar */}
-          <aside className="rounded-[24px] border border-border/70 bg-card p-5 shadow-2xs sm:p-6 lg:sticky lg:top-6 lg:col-span-4">
-            <h2 className="font-title mb-4 text-base font-bold text-text">
-              ملخص الاشتراك
-            </h2>
-
-            {/* Selected Plan Mini Card */}
-            <div className="mb-5 flex items-center justify-start gap-3 rounded-2xl bg-[#f4f8f6] p-3">
-              <img
-                src={SUBSCRIPTION_CONFIG.planImage}
-                alt={SUBSCRIPTION_CONFIG.planTitle}
-                className="h-12 w-14 shrink-0 rounded-xl object-cover"
-              />
-              <div className="text-right">
-                <p className="text-xs font-extrabold text-text sm:text-sm">
-                  {SUBSCRIPTION_CONFIG.planTitle}
-                </p>
-                <p className="text-[11px] font-medium text-text">
-                  {SUBSCRIPTION_CONFIG.planSubtitle}
-                </p>
-              </div>
-            </div>
-
-            {/* Line Items */}
-            <div className="space-y-3 border-b border-border/70 pb-4 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-extrabold text-text">
-                  {selectedCycle.price.toLocaleString("en-US")} ل.س
-                </span>
-                <span className="font-medium text-text">
-                  قيمة الباقة (
-                  {selectedCycle.id === "monthly" ? "شهري" : "فصلي"})
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="font-extrabold text-[#1E8349]">
-                  {SUBSCRIPTION_CONFIG.shippingLabel}
-                </span>
-                <span className="font-medium text-text">
-                  التوصيل والتعقيم المخبري
-                </span>
-              </div>
-
-              {walletDeduction > 0 && (
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-[#1E8349]">
-                    -{walletDeduction.toLocaleString("en-US")} ل.س
-                  </span>
-                  <span className="font-medium text-text">رصيد المحفظة</span>
+                  })}
                 </div>
               )}
-            </div>
+              {errors.child && <p className="mt-2 text-xs font-bold text-rose-ink">{errors.child}</p>}
+            </section>
 
-            {/* Wallet & Promo Box */}
-            <div className="my-4 space-y-3 rounded-2xl bg-card p-3.5">
-              <label className="flex cursor-pointer items-center justify-between gap-2 text-right">
+            {/* Plan */}
+            <section aria-labelledby="plan-details" className="rounded-[24px] border border-sand-line bg-white p-5 sm:p-6">
+              <h2 id="plan-details" className="font-title mb-1 text-xl font-bold text-olive">تفاصيل الباقة والدورة المختارة</h2>
+              <p className="mb-4 text-xs text-stone">يمكنك تغيير الباقة قبل التأكيد</p>
+              <div role="radiogroup" aria-labelledby="plan-details" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {plans.map((p) => {
+                  const selected = p.id === planId;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setPlanId(p.id);
+                        setCheckout(null);
+                      }}
+                      className={`cursor-pointer rounded-2xl border p-4 text-right transition-colors ${
+                        selected ? "border-olive bg-olive text-white" : "border-sand-line bg-cream text-ink hover:bg-sand-deep/60"
+                      }`}
+                    >
+                      <span className="block text-sm font-bold">{p.name}</span>
+                      <span className={`block text-xs ${selected ? "text-white/80" : "text-stone"}`}>
+                        {p.itemsCount} قطع · {p.durationMonths} شهراً
+                      </span>
+                      <span className="mt-2 block font-title text-lg font-bold">{formatPrice(p.monthlyPrice)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 rounded-xl bg-cream px-4 py-3 text-xs font-bold text-olive">
+                <li className="flex items-center gap-1.5"><LuBox className="h-4 w-4" aria-hidden="true" />{plan?.itemsCount} قطعة موسمية منسقة</li>
+                <li className="flex items-center gap-1.5"><LuTruck className="h-4 w-4" aria-hidden="true" />توصيل واسترجاع مجاني</li>
+                <li className="flex items-center gap-1.5"><LuShieldCheck className="h-4 w-4" aria-hidden="true" />تأمين بقع شامل 100%</li>
+              </ul>
+              <p className="mt-3 text-xs text-stone">
+                الدفع شهري: تدفعين الشهر الأول الآن، والدفعات التالية من حسابك عند استحقاقها. يمكنك الإيقاف أو الإلغاء في أي وقت.
+              </p>
+            </section>
+
+            {/* Delivery */}
+            <section aria-labelledby="delivery" className="rounded-[24px] border border-sand-line bg-white p-5 sm:p-6">
+              <h2 id="delivery" className="font-title mb-1 text-xl font-bold text-olive">عنوان التوصيل في سوريا</h2>
+              <p className="mb-4 text-xs text-stone">توصيل مجاني معقم لباب المنزل عبر فريق شرنقة</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="sub-governorate" className="mb-1.5 block text-sm font-bold text-ink">المحافظة</label>
+                  <select
+                    id="sub-governorate"
+                    value={governorate}
+                    onChange={(e) => {
+                      setGovernorate(e.target.value);
+                      setAreaId("");
+                    }}
+                    className={inputClass(errors.area && !governorate)}
+                    disabled={areasQuery.isLoading}
+                  >
+                    <option value="">{areasQuery.isLoading ? "جاري التحميل..." : "اختاري المحافظة"}</option>
+                    {governorates.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="sub-area" className="mb-1.5 block text-sm font-bold text-ink">الحي / المنطقة</label>
+                  <select
+                    id="sub-area"
+                    value={areaId}
+                    onChange={(e) => {
+                      setAreaId(e.target.value);
+                      setErrors((prev) => ({ ...prev, area: undefined }));
+                    }}
+                    disabled={!governorate}
+                    className={inputClass(errors.area)}
+                  >
+                    <option value="">اختاري الحي</option>
+                    {areasInGovernorate.map((a) => (
+                      <option key={a.id} value={a.id}>{a.area}</option>
+                    ))}
+                  </select>
+                  {errors.area && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.area}</p>}
+                  {areasQuery.isError && <p className="mt-1 text-xs font-bold text-rose-ink">تعذر تحميل مناطق التوصيل.</p>}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="sub-address" className="mb-1.5 block text-sm font-bold text-ink">العنوان التفصيلي</label>
+                  <input
+                    id="sub-address"
+                    value={address}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      setErrors((prev) => ({ ...prev, address: undefined }));
+                    }}
+                    placeholder="الشارع، رقم البناء، الطابق"
+                    aria-invalid={Boolean(errors.address)}
+                    className={inputClass(errors.address)}
+                  />
+                  {errors.address && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.address}</p>}
+                </div>
+                <div>
+                  <label htmlFor="sub-phone" className="mb-1.5 block text-sm font-bold text-ink">رقم الموبايل للتواصل مع المندوب</label>
+                  <input
+                    id="sub-phone"
+                    dir="ltr"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setErrors((prev) => ({ ...prev, phone: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.phone)}
+                    className={`${inputClass(errors.phone)} text-left`}
+                  />
+                  {errors.phone && <p className="mt-1 text-xs font-bold text-rose-ink">{errors.phone}</p>}
+                </div>
+                <div>
+                  <label htmlFor="sub-time" className="mb-1.5 block text-sm font-bold text-ink">وقت التوصيل المفضل</label>
+                  <select id="sub-time" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)} className={inputClass(false)}>
+                    {DELIVERY_TIMES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-bold text-ink">
                 <input
                   type="checkbox"
-                  checked={useWallet}
-                  onChange={(e) => setUseWallet(e.target.checked)}
-                  className="h-4 w-4 rounded border-border accent-[#1E8349]"
+                  checked={saveAddress}
+                  onChange={(e) => setSaveAddress(e.target.checked)}
+                  className="h-4 w-4 accent-olive"
                 />
-                <div className="flex flex-1 items-center justify-start gap-2">
-                  <div>
-                    <p className="text-xs font-extrabold text-text">
-                      استخدام رصيد المحفظة
-                    </p>
-                    <p className="text-[11px] font-bold text-primary">
-                      {SUBSCRIPTION_CONFIG.walletBalance.toLocaleString(
-                        "en-US",
-                      )}{" "}
-                      ل.س متاح
-                    </p>
-                  </div>
-                  <LuPiggyBank
-                    className="h-4 w-4 shrink-0 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                </div>
+                حفظ هذا العنوان في حسابي لتوصيل الصناديق القادمة
               </label>
+            </section>
+          </div>
 
-              <form
-                onSubmit={handleApplyPromo}
-                className="flex items-center gap-2"
+          {/* Summary */}
+          <aside className="space-y-5 lg:col-span-4">
+            <div className="rounded-[24px] border border-sand-line bg-sand-deep/60 p-5 lg:sticky lg:top-24">
+              <h2 className="font-title mb-4 text-xl font-bold text-olive">ملخص الاشتراك</h2>
+              <div className="mb-4 rounded-2xl bg-white p-4">
+                <p className="text-sm font-bold text-ink">{plan?.name}</p>
+                <p className="text-xs text-stone">
+                  {child ? `للطفل ${child.name}` : "اختاري الطفل"} · {plan?.itemsCount} قطعة
+                </p>
+              </div>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-stone">قيمة الباقة (شهرياً)</dt>
+                  <dd className="font-bold text-ink">{formatPrice(plan?.monthlyPrice)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-stone">التوصيل والتعقيم</dt>
+                  <dd className="font-bold text-olive">مجاني</dd>
+                </div>
+                {otherItems.length > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-stone">قطع أخرى في سلتك ({otherItems.length})</dt>
+                    <dd className="font-bold text-ink">{formatPrice(otherTotal)}</dd>
+                  </div>
+                )}
+                {shippingFee > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-stone">شحن القطع المشتراة</dt>
+                    <dd className="font-bold text-ink">{formatPrice(shippingFee)}</dd>
+                  </div>
+                )}
+              </dl>
+              {otherItems.length > 0 && (
+                <p className="mt-2 rounded-xl bg-peach/40 px-3 py-2 text-xs font-bold text-peach-ink">
+                  سلتك تحتوي على قطع أخرى، وسيتم دفعها مع الاشتراك في الطلب نفسه.
+                </p>
+              )}
+
+              <div className="my-4 rounded-2xl border border-sand-line bg-white p-4">
+                <p className="mb-2 text-sm font-bold text-ink">طريقة الدفع</p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3 rounded-xl border border-olive bg-sage-pale/40 px-3 py-2.5">
+                    <LuWallet className="h-5 w-5 text-olive" aria-hidden="true" />
+                    <span className="flex-1">
+                      <span className="block text-sm font-bold text-ink">محفظة شرنقة</span>
+                      <span className="block text-xs text-stone" data-testid="checkout-balance">الرصيد المتاح: {formatPrice(balance)}</span>
+                    </span>
+                    <LuCheck className="h-4 w-4 text-olive" aria-hidden="true" />
+                  </div>
+                  {[
+                    { label: "الدفع عند الاستلام", Icon: LuBanknote },
+                    { label: "بطاقة بنكية", Icon: LuCreditCard },
+                  ].map(({ label, Icon }) => (
+                    <div
+                      key={label}
+                      aria-disabled="true"
+                      className="flex items-center gap-3 rounded-xl border border-sand-line px-3 py-2.5 opacity-60"
+                    >
+                      <Icon className="h-5 w-5 text-stone" aria-hidden="true" />
+                      <span className="flex-1 text-sm font-bold text-stone">{label}</span>
+                      <span className="rounded-full bg-sand-deep px-2 py-0.5 text-[10px] font-bold text-olive">قريباً</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-4 flex items-baseline justify-between">
+                <span className="text-base font-bold text-ink">الإجمالي المستحق الآن</span>
+                <span className="font-title text-2xl font-bold text-olive" data-testid="checkout-total">{formatPrice(estimatedTotal)}</span>
+              </div>
+
+              {missing > 0 && (
+                <div role="alert" className="mb-4 rounded-2xl border border-peach bg-peach/30 p-4">
+                  <p className="mb-1 text-sm font-bold text-peach-ink">رصيد المحفظة غير كافٍ</p>
+                  <p className="mb-3 text-xs text-peach-ink">ينقصك {formatPrice(missing)} لإتمام الدفع. اشحني المحفظة ثم أكملي الاشتراك.</p>
+                  <button
+                    type="button"
+                    onClick={() => setTopUpOpen(true)}
+                    className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-olive text-sm font-bold text-white hover:bg-ink"
+                  >
+                    <LuWallet className="h-4 w-4" aria-hidden="true" />
+                    شحن المحفظة الآن
+                  </button>
+                </div>
+              )}
+
+              {formError && (
+                <p role="alert" className="mb-4 rounded-xl border border-rose bg-[#fff2f0] px-3 py-2 text-xs font-bold text-rose-ink">
+                  {formError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={working || childrenList.length === 0}
+                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-olive text-sm font-bold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <input
-                  type="text"
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="أدخل كود الخصم..."
-                  className="h-9 w-full rounded-xl border border-border/80 bg-white px-3 text-right text-xs text-text placeholder:text-text focus:border-[#1E8349] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="h-9 shrink-0 cursor-pointer rounded-xl border border-border/80 bg-white px-3 text-xs font-bold text-text/80 transition-colors hover:bg-surface"
-                >
-                  تطبيق
-                </button>
-              </form>
-            </div>
-
-            {/* Total Due */}
-            <div className="mb-5 flex items-baseline justify-between pt-1">
-              <span className="font-title text-2xl font-extrabold text-primary">
-                {totalDue.toLocaleString("en-US")} ل.س
-              </span>
-              <span className="text-xs font-extrabold text-text">
-                الإجمالي المستحق
-              </span>
-            </div>
-
-            {/* Primary CTA */}
-            <Button
-              type="button"
-              onClick={handleConfirmSubscription}
-              radius="rounded-full"
-              className="flex h-12 w-full items-center justify-center gap-2 !border-transparent !bg-primary px-5 text-sm font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
-            >
-              <span>تأكيد وإتمام الاشتراك</span>
-              <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </Button>
-
-            {/* Footer Guarantees */}
-            <div className="mt-4 space-y-2 text-[11px] font-medium text-text ">
-              <div className="flex items-center justify-start gap-2">
-                <LuCalendarCheck
-                  className="h-3.5 w-3.5 shrink-0 text-[#1E8349]"
-                  aria-hidden="true"
-                />
-                <span>إلغاء مرن أو إيقاف مؤقت في أي وقت</span>
-              </div>
-              <div className="flex items-center justify-start gap-2">
-                <LuMicroscope
-                  className="h-3.5 w-3.5 shrink-0 text-[#1E8349]"
-                  aria-hidden="true"
-                />
-                <span>تعقيم مخبري 100% وفحص جودة لكل قطعة</span>
-              </div>
+                {working ? "جاري إتمام الاشتراك..." : checkout ? "تأكيد الدفع من المحفظة" : "تأكيد وإتمام الاشتراك"}
+                {!working && <LuArrowLeft className="h-4 w-4" aria-hidden="true" />}
+              </button>
+              <p className="mt-3 text-center text-[11px] text-stone">الإلغاء أو الإيقاف المؤقت متاح في أي وقت من حسابك</p>
             </div>
           </aside>
-        </div>
+        </form>
       </div>
-    </section>
+
+      <WalletTopUpModal
+        open={topUpOpen}
+        suggestedAmount={missing || undefined}
+        currentBalance={balance}
+        onClose={() => setTopUpOpen(false)}
+        onSuccess={afterTopUp}
+      />
+    </div>
   );
 }
 
