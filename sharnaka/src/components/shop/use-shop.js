@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../../Store/auth-store";
 import { toast } from "../../Store/toast-store";
 import { useAddPurchaseToCart, useCart } from "../../hooks/use-cart";
+import { useMyCheckouts } from "../../hooks/use-checkout";
 import { shopErrorMessage } from "./shop-errors";
 
 // Returns ensureLogin(): true when logged in; otherwise sends the visitor to
@@ -57,6 +58,22 @@ export function useAddPurchase() {
     pendingId: mutation.isPending ? mutation.variables : null,
     isPending: mutation.isPending,
   };
+}
+
+// The user's unpaid, unexpired checkout, or null. The backend allows only one
+// at a time and has already emptied the cart into it.
+export function usePendingCheckout() {
+  const query = useMyCheckouts({ page: 1, limit: 5 });
+  // Compare with the fetch time, so render stays pure.
+  const fetchedAt = query.dataUpdatedAt;
+  const checkout = useMemo(
+    () =>
+      (query.data?.items ?? []).find(
+        (item) => item.status === "PENDING" && Date.parse(item.expiresAt) > fetchedAt,
+      ) ?? null,
+    [query.data, fetchedAt],
+  );
+  return { checkout, isLoading: query.isLoading };
 }
 
 // Catalog filters kept in the URL search params.

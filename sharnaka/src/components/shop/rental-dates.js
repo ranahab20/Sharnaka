@@ -40,6 +40,14 @@ export function rangeHasBooking(start, end, booked = []) {
   return booked.some((range) => toDay(range.startDate) <= end && start <= toDay(range.endDate));
 }
 
+// 1 -> "يوم واحد", 2 -> "يومان", 3 -> "3 أيام", 11 -> "11 يوماً".
+export function daysLabel(count) {
+  if (count === 1) return "يوم واحد";
+  if (count === 2) return "يومان";
+  if (count >= 3 && count <= 10) return `${count} أيام`;
+  return `${count} يوماً`;
+}
+
 // "2026-12-15" -> "15/12/2026".
 export function formatDay(day) {
   const value = toDay(day);

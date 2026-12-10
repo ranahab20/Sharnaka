@@ -1,568 +1,293 @@
 import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  LuTruck,
-  LuDroplets,
   LuArrowLeft,
+  LuBox,
+  LuCalendarDays,
+  LuClock,
   LuLock,
   LuShieldCheck,
-  LuRotateCcw,
+  LuShoppingBag,
   LuTrash2,
-  LuPlus,
-  LuMinus,
-  LuTicket,
+  LuTruck,
   LuWallet,
 } from "react-icons/lu";
-import { FiCheckCircle } from "react-icons/fi";
-import SectionHeading from "../../components/SectionHeading";
 import Button from "../../components/Button";
-import { useNavigate } from "react-router-dom";
-import { useCartStore } from "../../Store/cart-store";
+import EmptyState from "../../components/EmptyState";
+import ErrorState from "../../components/ErrorState";
+import Spinner from "../../components/Spinner";
+import { useCart, useRemoveCartItem } from "../../hooks/use-cart";
+import { useWallet } from "../../hooks/use-wallet";
+import { formatPrice } from "../../lib/format";
+import { CART_ITEM_TYPE_LABELS } from "../../lib/labels";
+import { toast } from "../../Store/toast-store";
+import { cartLines, hasPurchase, lineDetail } from "../../components/shop/order-lines";
+import { shopErrorMessage } from "../../components/shop/shop-errors";
+import { usePendingCheckout } from "../../components/shop/use-shop";
 
-const FREE_SHIPPING_THRESHOLD = 100000;
-const WALLET_AVAILABLE_BALANCE = 25000;
+const TYPE_ICON = { PURCHASE: LuShoppingBag, RENTAL: LuCalendarDays, SUBSCRIPTION: LuBox };
 
-function parseNumericPrice(value, fallback = 0) {
-  if (typeof value === "number" && !Number.isNaN(value)) return value;
-  if (typeof value === "string") {
-    const cleaned = Number(value.replace(/[^\d.-]/g, ""));
-    if (!Number.isNaN(cleaned)) return cleaned;
-  }
-  return fallback;
-}
+// One cart line with an inline "remove?" confirmation (Figma 822:21306).
+function CartLine({ line, onRemove, isRemoving }) {
+  const [confirming, setConfirming] = useState(false);
+  const Icon = TYPE_ICON[line.type] ?? LuShoppingBag;
+  const detailsPath =
+    line.type === "RENTAL" ? `/rent/product/${line.itemId}` : line.itemId ? `/productdetails/${line.itemId}` : null;
 
-function formatSyp(amount) {
-  return `${Number(amount || 0).toLocaleString("en-US")} ل.س`;
-}
-
-function Cart({
-  walletBalance = WALLET_AVAILABLE_BALANCE,
-  onContinueShopping,
-  className = "",
-}) {
-  const cartItems = useCartStore((state) => state.items);
-  const updateQuantity = useCartStore((state) => state.updateQuantity);
-  const removeFromCart = useCartStore((state) => state.removeFromCart);
-
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState(null);
-  const [promoFeedback, setPromoFeedback] = useState("");
-  const [useWalletCredit, setUseWalletCredit] = useState(false);
-  const navigate = useNavigate();
-
-  const normalizedItems = useMemo(
-    () =>
-      cartItems.map((item) => {
-        const unitPrice = parseNumericPrice(
-          item.rawPrice ?? item.salePrice ?? item.price,
-          0,
-        );
-        const unitComparePrice = parseNumericPrice(
-          item.rawOldPrice ?? item.compareAtPrice ?? item.oldPrice,
-          0,
-        );
-
-        return {
-          ...item,
-          title: item.title || item.name || "قطعة ملابس أطفال",
-          brand: item.brand || "شرنقة",
-          size: item.size || item.ageGroup || "متوفر",
-          condition: item.conditionBadge || item.condition || "ممتاز",
-          hygieneBadge: item.hygieneBadge || "تعقيم مخبري 100%",
-          quantity: item.quantity || 1,
-          price: unitPrice,
-          compareAtPrice: unitComparePrice > 0 ? unitComparePrice : null,
-          waterSavedLiters: item.waterSavedLiters || 400,
-          image:
-            item.image ||
-            item.imageUrl ||
-            "https://placehold.co/180x180/e9f5ee/245c43?text=Sharnaqa",
-        };
-      }),
-    [cartItems],
+  const image = line.image ? (
+    <img src={line.image} alt={line.title} className="h-full w-full object-cover" />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center text-olive">
+      <Icon className="h-10 w-10" aria-hidden="true" />
+    </span>
   );
-
-  const totalPieces = useMemo(
-    () => normalizedItems.reduce((sum, item) => sum + item.quantity, 0),
-    [normalizedItems],
-  );
-
-  const subtotal = useMemo(
-    () =>
-      normalizedItems.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0,
-      ),
-    [normalizedItems],
-  );
-
-  const originalSubtotal = useMemo(
-    () =>
-      normalizedItems.reduce(
-        (sum, item) =>
-          sum + (item.compareAtPrice || item.price) * item.quantity,
-        0,
-      ),
-    [normalizedItems],
-  );
-
-  const totalWaterSaved = useMemo(
-    () =>
-      normalizedItems.reduce(
-        (sum, item) => sum + item.waterSavedLiters * item.quantity,
-        0,
-      ),
-    [normalizedItems],
-  );
-
-  const freeShippingProgress = Math.min(
-    100,
-    Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100),
-  );
-  const hasFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0;
-
-  const promoDiscount = useMemo(() => {
-    if (!appliedPromo || subtotal === 0) return 0;
-    if (appliedPromo.type === "percent") {
-      return Math.round(subtotal * appliedPromo.value);
-    }
-    return Math.min(appliedPromo.value, subtotal);
-  }, [appliedPromo, subtotal]);
-
-  const afterPromoTotal = Math.max(0, subtotal - promoDiscount);
-
-  const walletDiscount = useMemo(() => {
-    if (!useWalletCredit || afterPromoTotal === 0) return 0;
-    return Math.min(walletBalance, afterPromoTotal);
-  }, [useWalletCredit, walletBalance, afterPromoTotal]);
-
-  const finalTotal = Math.max(0, afterPromoTotal - walletDiscount);
-  const totalSavingsVsNew = Math.max(
-    0,
-    originalSubtotal - subtotal + promoDiscount + walletDiscount,
-  );
-
-  const handleQuantityChange = (id, currentQty, delta) => {
-    updateQuantity(id, currentQty + delta);
-  };
-
-  const handleRemoveItem = (id) => {
-    removeFromCart(id);
-  };
-
-  const handleApplyPromo = (e) => {
-    e.preventDefault();
-    const code = promoInput.trim().toUpperCase();
-    if (!code) {
-      setPromoFeedback("يرجى إدخال رمز الخصم أولاً.");
-      return;
-    }
-
-    if (code === "SHARNAQA10" || code === "MAKABERT10") {
-      setAppliedPromo({ code, type: "percent", value: 0.1 });
-      setPromoFeedback(`تم تطبيق كود الخصم (${code}) بخصم 10%.`);
-    } else {
-      setAppliedPromo(null);
-      setPromoFeedback("رمز الخصم غير صالح. جرّبي SHARNAQA10.");
-    }
-  };
-
-  const handleContinue = () => {
-    if (onContinueShopping) {
-      onContinueShopping();
-    } else {
-      navigate("/products");
-    }
-  };
 
   return (
-    <section
-      dir="rtl"
-      aria-label="سلة التسوق"
-      className={`bg-[#eaebe8] py-8 text-right sm:py-10 ${className}`}
-    >
-      <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
-        {/* Top Breadcrumb & Heading */}
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-          <SectionHeading
-            title="سلة التسوق"
-            subtitle=""
-            align="right"
-            className="space-y-0"
-          />
-          <div className="flex items-center gap-2 text-xs font-bold text-text">
-            <span>حقيبة المشتريات المستدامة</span>
-            <span aria-hidden="true">•</span>
-            <span className="text-[#1E8349]">{totalPieces} قطع مختارة</span>
-          </div>
-        </div>
-
-        {/* Free Shipping Progress Banner */}
-        <div className="mb-6 rounded-[20px] border border-[#cde7d7] bg-card px-5 py-4 shadow-2xs">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <p className="text-xs font-extrabold text-[#156336] sm:text-sm">
-                {hasFreeShipping
-                  ? "مبارك! حصلتِ على شحن مجاني بالكامل"
-                  : `أضيفي ${formatSyp(FREE_SHIPPING_THRESHOLD - subtotal)} للحصول على شحن مجاني`}
-              </p>
-              <p className="text-[11px] font-medium text-[#2d6a46]">
-                طلبك مؤهل للتوصيل المجاني المعقم لباب المنزل
-              </p>
-              <div className="h-1.5 w-full max-w-[540px] overflow-hidden rounded-full bg-[#cde5d6]">
-                <div
-                  className="h-full rounded-full bg-[#1E8349] transition-all duration-300"
-                  style={{ width: `${freeShippingProgress}%` }}
-                />
-              </div>
-            </div>
-
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1E8349] shadow-2xs">
-              <LuTruck className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </div>
-        </div>
-
-        {/* Main 2-Column Content */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Right Column in RTL (8 cols): Cart Items + Promo & Wallet */}
-          <div className="space-y-4 lg:col-span-8">
-            {normalizedItems.length === 0 ? (
-              <div className="rounded-[24px] border border-border/80 bg-white p-8 text-center shadow-2xs">
-                <p className="font-title text-base font-bold text-text">
-                  سلة التسوق فارغة حالياً
-                </p>
-                <p className="mt-1 text-xs font-medium text-text">
-                  تصفحي القطع المعتمدة والمعقمة لإضافتها إلى حقيبتك.
-                </p>
-                <div className="mt-4 flex justify-center">
-                  <Button
-                    type="button"
-                    onClick={handleContinue}
-                    radius="rounded-xl"
-                    className="h-10 !border-transparent !bg-primary px-5 text-xs font-extrabold !text-white"
-                  >
-                    متابعة التسوق
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              normalizedItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-[24px] border border-border/80 bg-card p-4 shadow-2xs sm:p-5"
-                >
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    {/* Right Side: Product Image + Info */}
-                    <div className="flex items-start gap-4">
-                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/60 bg-[#f6f8f7] sm:h-28 sm:w-28">
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          className="h-full w-full object-cover"
-                        />
-                        <span className="absolute top-2 right-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-text shadow-2xs">
-                          {item.condition}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1.5 text-right">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-text">
-                          <span className="font-extrabold text-primary">
-                            {item.brand}
-                          </span>
-                          <span aria-hidden="true">•</span>
-                          <span>المقاس: {item.size}</span>
-                        </div>
-
-                        <h2 className="font-title text-sm font-bold text-text sm:text-base">
-                          {item.title}
-                        </h2>
-
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef8f2] px-2.5 py-0.5 text-[10px] font-bold text-primary">
-                            <FiCheckCircle
-                              className="h-3 w-3"
-                              aria-hidden="true"
-                            />
-                            <span>{item.hygieneBadge}</span>
-                          </span>
-                        </div>
-
-                        {/* Quantity & Remove Controls */}
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                          <div className="inline-flex items-center rounded-xl border border-border/80 bg-[#f8faf9]">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleQuantityChange(item.id, item.quantity, 1)
-                              }
-                              aria-label="زيادة الكمية"
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
-                            >
-                              <LuPlus
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
-                            </button>
-                            <span className="min-w-6 text-center text-xs font-extrabold text-text">
-                              {item.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleQuantityChange(item.id, item.quantity, -1)
-                              }
-                              aria-label="إنقاص الكمية"
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
-                            >
-                              <LuMinus
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem(item.id)}
-                            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-text transition-colors hover:text-[#c25934]"
-                          >
-                            <LuTrash2
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>إزالة</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Left Side in RTL: Item Price */}
-                    <div className="flex items-baseline justify-between gap-2 border-t border-border/50 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-t-0 sm:pt-0">
-                      <span className="font-title text-base font-extrabold text-primary">
-                        {formatSyp(item.price * item.quantity)}
-                      </span>
-                      {item.compareAtPrice && (
-                        <span className="text-[11px] font-medium text-text line-through">
-                          {formatSyp(item.compareAtPrice * item.quantity)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))
-            )}
-
-            {/* Promo Code + Wallet Credit Box */}
-            <div className="rounded-[24px] border border-border/80 bg-card p-4 shadow-2xs sm:p-5">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
-                {/* Promo Code Input */}
-                <form
-                  onSubmit={handleApplyPromo}
-                  className="space-y-2 md:col-span-7"
-                >
-                  <label
-                    htmlFor="promo-code-input"
-                    className="flex items-center gap-1.5 text-xs font-extrabold text-text"
-                  >
-                    <LuTicket
-                      className="h-4 w-4 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>هل لديك كود خصم؟</span>
-                  </label>
-
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="promo-code-input"
-                      type="text"
-                      dir="ltr"
-                      value={promoInput}
-                      onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder="أدخلي الكود (مثال: SHARNAQA10)"
-                      className="h-10 flex-1 rounded-xl border border-border/90 bg-[#f8faf9] px-3 text-left text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
-                    />
-                    <Button
-                      type="submit"
-                      radius="rounded-xl"
-                      className="h-10 shrink-0 !border-transparent !bg-primary px-4 text-xs font-extrabold !text-white transition-colors hover:!bg-[#186b3b]"
-                    >
-                      تطبيق
-                    </Button>
-                  </div>
-
-                  {promoFeedback && (
-                    <p
-                      className={`text-[11px] font-bold ${
-                        appliedPromo ? "text-[#1E8349]" : "text-[#c25934]"
-                      }`}
-                    >
-                      {promoFeedback}
-                    </p>
-                  )}
-                </form>
-
-                {/* Wallet Credit Toggle */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dcece2] bg-[#EDE2D0] p-3.5 md:col-span-5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE2D0] text-primary">
-                      <LuWallet className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-extrabold text-text">
-                        محفظة شرنقة
-                      </p>
-                      <p className="text-[11px] font-extrabold text-primary">
-                        الرصيد المتاح: {formatSyp(walletBalance)}
-                      </p>
-                      <p className="text-[10px] font-medium text-text">
-                        رصيد مكتسب من استبدال ملابس طفلك السابقة
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={useWalletCredit}
-                    aria-label="استخدام رصيد المحفظة"
-                    onClick={() => setUseWalletCredit((prev) => !prev)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                      useWalletCredit ? "bg-primary" : "bg-border"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        useWalletCredit ? "-translate-x-6" : "-translate-x-1"
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Left Column in RTL (4 cols): Order Summary */}
-          <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-4">
-            <div className="rounded-[24px] border border-border/80 bg-card p-5 shadow-2xs">
-              <h2 className="font-title mb-4 text-lg font-bold text-text">
-                ملخص الطلب
-              </h2>
-
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between font-bold text-text/85">
-                  <span>المجموع الفرعي ({totalPieces} قطع)</span>
-                  <span>{formatSyp(subtotal)}</span>
-                </div>
-
-                <div className="flex items-center justify-between font-bold text-text/85">
-                  <span>رسوم الشحن والتعقيم</span>
-                  <span className="rounded-md bg-[#EDE2D0] px-2 py-0.5 text-[11px] font-extrabold text-primary">
-                    {hasFreeShipping ? "مجاني" : formatSyp(15000)}
-                  </span>
-                </div>
-
-                {promoDiscount > 0 && (
-                  <div className="flex items-center justify-between font-bold text-primary">
-                    <span>خصم الكود ({appliedPromo?.code})</span>
-                    <span>- {formatSyp(promoDiscount)}</span>
-                  </div>
-                )}
-
-                {walletDiscount > 0 && (
-                  <div className="flex items-center justify-between font-bold text-primary">
-                    <span>رصيد المحفظة</span>
-                    <span>- {formatSyp(walletDiscount)}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Circular Positive Impact Card */}
-              <div className="my-4 flex items-center justify-between gap-3 rounded-2xl border border-[#d6ede0] bg-[#EDE2D0] p-3.5">
-                <div className="space-y-0.5 text-right">
-                  <p className="text-[11px] font-extrabold text-primary">
-                    أثرك الدائري الإيجابي
-                  </p>
-                  <p className="text-[11px] leading-relaxed font-bold text-text/85">
-                    وفرتِ {formatSyp(totalSavingsVsNew)} مقارنة بالشراء الجديد +
-                    حافظتِ على {totalWaterSaved.toLocaleString("en-US")} لتر ماء
-                  </p>
-                </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
-                  <LuDroplets className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-
-              {/* Final Total Box */}
-              <div className="mb-4 flex items-center justify-between rounded-2xl bg-[#EDE2D0] px-4 py-3">
-                <span className="text-xs font-extrabold text-text">
-                  الإجمالي النهائي
-                </span>
-                <span className="font-title text-lg font-extrabold text-primary">
-                  {formatSyp(finalTotal)}
-                </span>
-              </div>
-
-              {/* Checkout CTA */}
-              <Button
-                type="button"
-                onClick={() => navigate("/completepur")}
-                disabled={normalizedItems.length === 0}
-                radius="rounded-xl"
-                className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-primary text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-50"
-              >
-                <span>إتمام الطلب والشراء</span>
-                <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </Button>
-
-              {/* Continue Shopping Link */}
-              <div className="mt-3 text-center">
-                <button
-                  type="button"
-                  onClick={handleContinue}
-                  className="cursor-pointer text-xs font-bold text-text transition-colors hover:text-[#1E8349]"
-                >
-                  متابعة التسوق
-                </button>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border/60 pt-4 text-center">
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
-                  <LuRotateCcw
-                    className="h-4 w-4 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[10px] font-bold text-text/80">
-                    إرجاع سهل
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
-                  <LuShieldCheck
-                    className="h-4 w-4 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[10px] font-bold text-text/80">
-                    تعقيم مخبري 100%
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
-                  <LuLock
-                    className="h-4 w-4 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[10px] font-bold text-text/80">
-                    دفع آمن
-                  </span>
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
+    <li className="flex flex-col gap-4 rounded-[24px] bg-card p-5 sm:flex-row sm:items-stretch">
+      <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-2xl bg-sand sm:w-32">
+        {detailsPath ? (
+          <Link to={detailsPath} className="block h-full">
+            {image}
+          </Link>
+        ) : (
+          image
+        )}
+        {line.condition && (
+          <span className="absolute top-2 right-2 rounded-full bg-cream/95 px-2 py-0.5 text-[10px] font-bold text-olive">
+            {line.condition}
+          </span>
+        )}
       </div>
-    </section>
+
+      <div className="flex flex-1 flex-col justify-between gap-3">
+        <div>
+          <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-bold text-text/70">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-0.5 text-olive">
+              <Icon className="h-3 w-3" aria-hidden="true" />
+              {CART_ITEM_TYPE_LABELS[line.type]}
+            </span>
+            {line.brand && <span>{line.brand}</span>}
+          </div>
+          <h3 className="font-title text-lg font-bold text-text">
+            {detailsPath ? <Link to={detailsPath} className="hover:underline">{line.title}</Link> : line.title}
+          </h3>
+          <p className="mt-1 text-xs font-medium text-text/75">{lineDetail(line)}</p>
+          {line.type === "RENTAL" && line.unitPrice && (
+            <p className="mt-0.5 text-[11px] text-text/60">{formatPrice(line.unitPrice)} لليوم</p>
+          )}
+        </div>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-sand-deep px-3 py-1 text-[11px] font-bold text-olive">
+          <LuShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          تعقيم مخبري 100%
+        </span>
+      </div>
+
+      <div className="flex flex-row items-center justify-between gap-3 sm:flex-col sm:items-end">
+        <p className="font-title text-xl font-bold text-text">{formatPrice(line.price)}</p>
+        {confirming ? (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تأكيد الإزالة">
+            <button
+              type="button"
+              onClick={() => onRemove(line.id)}
+              disabled={isRemoving}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-rose-ink px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+            >
+              {isRemoving && <Spinner size="sm" label="جاري الإزالة" />}
+              تأكيد الإزالة
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              disabled={isRemoving}
+              className="cursor-pointer rounded-xl border border-sand-line bg-white/60 px-3 py-1.5 text-xs font-bold text-text"
+            >
+              إلغاء
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold text-rose-ink transition-colors hover:bg-rose"
+          >
+            <LuTrash2 className="h-4 w-4" aria-hidden="true" />
+            إزالة
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Cart() {
+  const navigate = useNavigate();
+  const cartQuery = useCart();
+  const walletQuery = useWallet();
+  const removeMutation = useRemoveCartItem();
+  const { checkout: pendingCheckout } = usePendingCheckout();
+
+  const lines = useMemo(() => cartLines(cartQuery.data), [cartQuery.data]);
+  const total = Number(cartQuery.data?.total ?? 0);
+  const walletBalance = Number(walletQuery.data?.walletBalance ?? 0);
+  const needsDelivery = hasPurchase(lines);
+
+  const handleRemove = (cartItemId) => {
+    removeMutation.mutate(cartItemId, {
+      onSuccess: () => toast.success("تمت إزالة القطعة من السلة."),
+      onError: (error) => toast.error(shopErrorMessage(error)),
+    });
+  };
+
+  let body;
+  if (cartQuery.isLoading) {
+    body = <Spinner fullPage showLabel label="جاري تحميل السلة..." />;
+  } else if (cartQuery.isError) {
+    body = <ErrorState error={cartQuery.error} onRetry={cartQuery.refetch} className="min-h-[40vh]" />;
+  } else if (lines.length === 0) {
+    body = (
+      <div className="rounded-[28px] bg-card">
+        <EmptyState
+          icon={LuShoppingBag}
+          title="سلتك فارغة حالياً"
+          description="أضيفي قطعة من المتجر أو احجزي قطعة للإيجار لتتمكني من المتابعة."
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/products" className="rounded-xl bg-olive px-5 py-2.5 text-sm font-bold text-white hover:bg-ink">
+                تصفّحي المتجر
+              </Link>
+              <Link
+                to="/rent"
+                className="rounded-xl border border-olive bg-white/60 px-5 py-2.5 text-sm font-bold text-olive hover:bg-white"
+              >
+                تأجير المناسبات
+              </Link>
+            </div>
+          }
+          className="py-16"
+        />
+      </div>
+    );
+  } else {
+    body = (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <ul className="space-y-4 lg:col-span-8" aria-label="القطع في السلة">
+          {lines.map((line) => (
+            <CartLine
+              key={line.key}
+              line={line}
+              onRemove={handleRemove}
+              isRemoving={removeMutation.isPending && removeMutation.variables === line.id}
+            />
+          ))}
+
+          <li className="flex items-center gap-4 rounded-[24px] bg-card p-5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sand-deep text-olive">
+              <LuWallet className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-text">محفظة شرنقة</p>
+              <p className="text-xs text-text/75">
+                الرصيد المتاح:{" "}
+                <span className="font-bold text-text">
+                  {walletQuery.isLoading ? "..." : formatPrice(walletBalance)}
+                </span>
+              </p>
+              <p className="mt-0.5 text-[11px] text-text/60">يتم الدفع من رصيد المحفظة عند تأكيد الطلب.</p>
+            </div>
+            {!walletQuery.isLoading && walletBalance < total && (
+              <span className="rounded-full bg-peach px-3 py-1 text-[11px] font-bold text-peach-ink">
+                الرصيد أقل من الإجمالي
+              </span>
+            )}
+          </li>
+        </ul>
+
+        <aside className="rounded-[28px] bg-card p-6 shadow-sm lg:sticky lg:top-6 lg:col-span-4" aria-label="ملخص الطلب">
+          <h2 className="mb-5 font-title text-xl font-bold text-text">ملخص الطلب</h2>
+          <dl className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <dt className="font-bold text-text">المجموع الفرعي ({lines.length} قطع)</dt>
+              <dd className="font-bold">{formatPrice(total)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="font-bold text-text">رسوم التوصيل</dt>
+              <dd className="text-left text-xs text-text/75">
+                {needsDelivery ? "تُحسب حسب المنطقة عند إتمام الطلب" : "لا يوجد توصيل"}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="my-5 flex items-center justify-between rounded-2xl bg-white/50 px-4 py-4">
+            <span className="font-title text-base font-bold text-text">الإجمالي</span>
+            <span className="font-title text-2xl font-bold text-text">{formatPrice(total)}</span>
+          </div>
+
+          {pendingCheckout ? (
+            <p className="mb-3 rounded-2xl bg-peach px-4 py-3 text-xs font-bold text-peach-ink">
+              لديك طلب سابق بانتظار الدفع. أكملي دفعه أولاً ثم أتمي هذه السلة.
+            </p>
+          ) : null}
+
+          <Button
+            onClick={() => navigate(pendingCheckout ? `/checkout?id=${pendingCheckout.id}` : "/checkout")}
+            radius="rounded-2xl"
+            className="flex h-13 w-full items-center justify-center gap-3 !border-transparent !bg-olive py-3.5 text-sm font-extrabold !text-white hover:!bg-ink"
+          >
+            {pendingCheckout ? "إكمال الطلب السابق" : "إتمام الطلب والشراء"}
+            <LuArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </Button>
+          <Link to="/products" className="mt-3 block text-center text-xs font-bold text-text/80 hover:text-text">
+            متابعة التسوق
+          </Link>
+
+          <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-text">
+            <li className="flex flex-col items-center gap-1 rounded-2xl bg-white/40 px-1 py-3">
+              <LuLock className="h-4 w-4 text-olive" aria-hidden="true" />
+              دفع آمن
+            </li>
+            <li className="flex flex-col items-center gap-1 rounded-2xl bg-white/40 px-1 py-3">
+              <LuShieldCheck className="h-4 w-4 text-olive" aria-hidden="true" />
+              تعقيم مخبري
+            </li>
+            <li className="flex flex-col items-center gap-1 rounded-2xl bg-white/40 px-1 py-3">
+              <LuTruck className="h-4 w-4 text-olive" aria-hidden="true" />
+              توصيل للمنزل
+            </li>
+          </ul>
+        </aside>
+      </div>
+    );
+  }
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-bg2">
+      <div className="mx-auto max-w-[1216px] px-4 py-10 sm:px-6 lg:px-8">
+        <header className="mb-8">
+          <p className="mb-1 text-xs font-bold text-text/70">
+            حقيبة المشتريات المستدامة
+            {lines.length > 0 && ` • ${lines.length} قطع مختارة`}
+          </p>
+          <h1 className="font-title text-3xl font-bold text-text">سلة التسوق</h1>
+        </header>
+
+        {pendingCheckout && lines.length === 0 && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-peach px-5 py-4 text-peach-ink">
+            <p className="flex items-center gap-2 text-sm font-bold">
+              <LuClock className="h-5 w-5" aria-hidden="true" />
+              لديك طلب رقم #{pendingCheckout.id} بانتظار الدفع بقيمة {formatPrice(pendingCheckout.total)}.
+            </p>
+            <Link
+              to={`/checkout?id=${pendingCheckout.id}`}
+              className="rounded-xl bg-olive px-4 py-2 text-xs font-bold text-white hover:bg-ink"
+            >
+              إكمال الدفع
+            </Link>
+          </div>
+        )}
+
+        {body}
+      </div>
+    </div>
   );
 }
 
