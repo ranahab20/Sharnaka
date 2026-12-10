@@ -6,6 +6,7 @@ import Spinner from "../../../components/Spinner";
 // The parent owns the search text and the query, and passes the results in.
 //   options: records; getKey(option); renderOption(option) -> node
 //   selected: the picked record or null; renderSelected(selected) -> node
+//   hideSearch: the parent renders its own search controls above the list
 function SearchPicker({
   id,
   search,
@@ -22,6 +23,7 @@ function SearchPicker({
   emptyText = "لا توجد نتائج مطابقة",
   isSelected,
   maxHeight = "max-h-56",
+  hideSearch = false,
 }) {
   if (selected && renderSelected) {
     return (
@@ -41,7 +43,7 @@ function SearchPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
+      <div className={hideSearch ? "hidden" : "relative"}>
         <LuSearch
           className="pointer-events-none absolute top-1/2 right-4 h-[18px] w-[18px] -translate-y-1/2 text-stone"
           aria-hidden="true"

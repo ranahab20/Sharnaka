@@ -38,6 +38,8 @@ export function recentMonthOptions(count = 12, now = new Date()) {
 }
 
 // Display numbers. The boxes search understands "#SH-1042" (box id 1042).
-export const boxNumber = (id) => (id ? `#SH-${id}` : "—");
-export const rentalNumber = (id) => (id ? `#R-${id}` : "—");
-export const orderNumber = (id) => (id ? `#P-${id}` : "—");
+// Wrapped in Unicode LTR isolates so "#SH-20" keeps its order inside Arabic text.
+const ltr = (text) => `\u2066${text}\u2069`;
+export const boxNumber = (id) => (id ? ltr(`#SH-${id}`) : "—");
+export const rentalNumber = (id) => (id ? ltr(`#R-${id}`) : "—");
+export const orderNumber = (id) => (id ? ltr(`#P-${id}`) : "—");
