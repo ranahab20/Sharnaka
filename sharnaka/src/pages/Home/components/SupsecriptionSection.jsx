@@ -1,198 +1,145 @@
-import {
-  FaCheckCircle,
-  FaBaby,
-  FaWalking,
-  FaGraduationCap,
-} from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaCheckCircle } from "react-icons/fa";
+import { LuPackage } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
-import Button from "../../../components/Button";
+import Spinner from "../../../components/Spinner";
+import ErrorState from "../../../components/ErrorState";
+import EmptyState from "../../../components/EmptyState";
+import { usePlans } from "../../../hooks/use-catalog";
+import { formatNumber, toNumber } from "../../../lib/format";
 
-const PLANS = [
-  {
-    id: "newborn",
-    ageBadge: "من عمر 0 إلى 12 شهر",
-    title: "باقة المواليد الجدد",
-    description: "للنمو السريع والتغيير المستمر خلال العام الأول الحسّاس.",
-    price: "140,000",
-    currency: "ل.س / شهرياً",
-    ctaLabel: "اختيار باقة المواليد",
-    iconKey: "baby",
-    popularBadge: "",
-    featured: false,
-    features: [
-      "8 قطع قطنية عضوية في كل شحنة",
-      "تبديل مقاس مجاني مرتين بالموسم",
-      "تعقيم طبي لطيف على بشرة الرضيع",
-      "تأمين البقع العادية مشمول بالكامل",
-    ],
-  },
-  {
-    id: "explorer",
-    ageBadge: "من 1 إلى 4 سنوات",
-    title: "باقة المستكشف الصغير",
-    description: "مثالية لمرحلة المشي واللعب والاستكشاف النشط والحركة الدائمة.",
-    price: "195,000",
-    currency: "ل.س / شهرياً",
-    ctaLabel: "ابدأي اشتراك المستكشف",
-    iconKey: "walking",
-    popularBadge: "الأكثر توفيراً للعائلات",
-    featured: true,
-    features: [
-      "12 قطعة متنوعة ومريحة للألعاب اليومية",
-      "تبديل مقاسات فوري غير محدود",
-      "توصيل واسترجاع مجاني من الباب",
-      "خصم 20% دائم على متجر المستعمل",
-    ],
-  },
-  {
-    id: "elegance",
-    ageBadge: "من 5 إلى 8 سنوات",
-    title: "باقة الأناقة الكاملة",
-    description: "تنسيقات عصرية للمدرسة والزيارات والمناسبات الاجتماعية.",
-    price: "240,000",
-    currency: "ل.س / شهرياً",
-    ctaLabel: "اختيار باقة الأناقة",
-    iconKey: "graduation",
-    popularBadge: "",
-    featured: false,
-    features: [
-      "15 قطعة متكاملة مع إكسسوارات موسمية",
-      "تشمل قطعة مناسبة فاخرة شهرياً",
-      "أولوية الحجز لأزياء العيد والاحتفالات",
-      "إمكانية الاحتفاظ بأي قطعة بسعر رمزي",
-    ],
-  },
-];
+function monthsText(months) {
+  if (months === 1) return "شهر واحد";
+  if (months === 2) return "شهران";
+  if (months >= 3 && months <= 10) return `${months} أشهر`;
+  return `${months} شهراً`;
+}
 
-const PLAN_ICONS = {
-  baby: FaBaby,
-  walking: FaWalking,
-  graduation: FaGraduationCap,
-};
+// Home: active subscription plans from GET /catalog/plans. Each card goes to /sub.
+function SubscriptionSection() {
+  const { data, isLoading, isError, error, refetch } = usePlans();
+  const plans = Array.isArray(data) ? data : [];
+  // The middle plan (or the only one) is highlighted, like the Figma plan cards.
+  const featuredIndex = plans.length >= 3 ? 1 : -1;
 
-function SubscriptionSection({ plans = PLANS, onSelectPlan }) {
+  let content;
+  if (isLoading) {
+    content = (
+      <div className="flex justify-center py-12 text-primary">
+        <Spinner label="جاري تحميل الباقات..." showLabel />
+      </div>
+    );
+  } else if (isError) {
+    content = (
+      <ErrorState
+        error={error}
+        title="تعذّر تحميل الباقات"
+        onRetry={refetch}
+        className="rounded-3xl border border-border/80 bg-card"
+      />
+    );
+  } else if (plans.length === 0) {
+    content = (
+      <EmptyState
+        icon={LuPackage}
+        title="لا توجد باقات متاحة حالياً"
+        description="نعمل على باقات جديدة، عودي قريباً."
+        className="rounded-3xl border border-border/80 bg-card"
+      />
+    );
+  } else {
+    content = (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {plans.map((plan, index) => {
+          const featured = index === featuredIndex;
+          const items = toNumber(plan.itemsCount) ?? 0;
+          const months = toNumber(plan.durationMonths) ?? 0;
+          const features = [
+            `${items} قطع معقمة في كل صندوق`,
+            `مدة الاشتراك ${monthsText(months)}`,
+            "تبديل المقاس عند تغيّر مقاس طفلك",
+            "توصيل الصندوق حتى باب المنزل",
+          ];
+
+          return (
+            <article
+              key={plan.id}
+              className={`relative flex h-full flex-col justify-between rounded-[28px] border p-7 transition-transform duration-300 hover:-translate-y-1 ${
+                featured
+                  ? "border-olive bg-olive text-white shadow-md"
+                  : "border-border/80 bg-card text-text shadow-sm"
+              }`}
+            >
+              {featured && (
+                <span className="absolute -top-3.5 right-1/2 translate-x-1/2 whitespace-nowrap rounded-full bg-terracotta px-4 py-1 text-[11px] font-bold text-white shadow-sm">
+                  الأكثر طلباً
+                </span>
+              )}
+
+              <div>
+                <h3 className={`font-title text-xl font-bold ${featured ? "text-white" : "text-text"}`}>
+                  {plan.name}
+                </h3>
+
+                <div className="mt-4 mb-6 flex items-baseline gap-2 border-b border-current/10 pb-5">
+                  <span className="font-title text-4xl font-bold tracking-tight">
+                    {formatNumber(plan.monthlyPrice)}
+                  </span>
+                  <span className={`text-xs font-semibold ${featured ? "text-white/80" : "text-text/70"}`}>
+                    ل.س / شهرياً
+                  </span>
+                </div>
+
+                <ul className="space-y-3 text-right text-sm font-semibold">
+                  {features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2.5">
+                      <FaCheckCircle
+                        className={`h-4 w-4 shrink-0 ${featured ? "text-white" : "text-primary"}`}
+                        aria-hidden="true"
+                      />
+                      <span className={featured ? "text-white/95" : "text-text/90"}>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <Link
+                to="/sub"
+                className={`mt-8 block w-full rounded-full py-3 text-center text-sm font-extrabold transition-colors ${
+                  featured
+                    ? "bg-white text-olive hover:bg-cream"
+                    : "bg-sage-pale text-olive hover:bg-olive hover:text-white"
+                }`}
+              >
+                اختاري {plan.name}
+              </Link>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
-    <section className="bg-bg py-16 lg:py-24">
+    <section className="bg-bg2 py-16 lg:py-20">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         <SectionHeading
           titleTag="h2"
           size="md"
           align="center"
           eyebrow="باقات اشتراك ذكية"
-          eyebrowClass="bg-transparent text-muted px-0 py-0 text-xs font-bold"
+          eyebrowClass="bg-transparent text-primary px-0 py-0 text-xs font-extrabold"
           title="خزانة متجددة بدون هدر شهري"
-          subtitle="اختاري الباقة المناسبة لعمر طفلك، استلمي القطع نظيفة كالحرير وبدّلي عند تغير مقاسه مجاناً."
-          className="mb-14 [&_p]:max-w-2xl"
+          subtitle="اختاري الباقة المناسبة لطفلك، واستلمي القطع نظيفة ومعقمة، وبدّلي المقاس عندما يكبر."
+          className="mb-12 [&_p]:max-w-2xl"
         />
 
-        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-3 lg:gap-6">
-          {plans.map((plan) => {
-            const Icon = PLAN_ICONS[plan.iconKey] || FaBaby;
+        {content}
 
-            return (
-              <article
-                key={plan.id}
-                className={`group relative flex h-full flex-col justify-between rounded-[28px] border p-7 sm:p-8 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary hover:bg-primary hover:text-white hover:shadow-md ${
-                  plan.featured
-                    ? "border-primary bg-primary text-white shadow-md lg:scale-[1.03]"
-                    : "border-border/80 bg-white text-text shadow-sm"
-                }`}
-              >
-                {plan.popularBadge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                    <span className="inline-block whitespace-nowrap rounded-full bg-[#9e472a] px-4 py-1 text-[11px] font-bold text-white shadow-sm">
-                      {plan.popularBadge}
-                    </span>
-                  </div>
-                )}
-
-                <div>
-                  {/* Top Icon + Age Badge */}
-                  <div className="mb-5 flex items-center justify-between gap-3">
-                    <span
-                      className={`text-xl transition-colors duration-300 group-hover:text-white ${
-                        plan.featured ? "text-white" : "text-muted"
-                      }`}
-                    >
-                      <Icon aria-hidden="true" />
-                    </span>
-
-                    <span
-                      className={`rounded-full px-3.5 py-1 text-[11px] font-bold transition-colors duration-300 group-hover:bg-white/15 group-hover:text-white ${
-                        plan.featured
-                          ? "bg-white/15 text-white"
-                          : "bg-[#e3f4fc] text-[#2a7da1]"
-                      }`}
-                    >
-                      {plan.ageBadge}
-                    </span>
-                  </div>
-
-                  {/* Title & Description via SectionHeading */}
-                  <SectionHeading
-                    titleTag="h3"
-                    size="sm"
-                    align="right"
-                    title={plan.title}
-                    subtitle={plan.description}
-                    isDark={plan.featured}
-                    className="mb-6 gap-2 [&>h3]:transition-colors [&>h3]:duration-300 [&>h3]:group-hover:text-white [&>p]:transition-colors [&>p]:duration-300 [&>p]:group-hover:text-[#e6f4ee]"
-                  />
-
-                  {/* Price Row */}
-                  <div className="mb-6 flex items-baseline justify-end gap-2 border-b border-current/10 pb-5">
-                    <span
-                      className={`text-xs font-semibold transition-colors duration-300 group-hover:text-white/80 ${
-                        plan.featured ? "text-white/80" : "text-muted"
-                      }`}
-                    >
-                      {plan.currency}
-                    </span>
-                    <span className="font-title text-4xl font-bold tracking-tight sm:text-[42px]">
-                      {plan.price}
-                    </span>
-                  </div>
-
-                  {/* Features Checklist */}
-                  <ul className="space-y-3 text-right text-xs font-semibold sm:text-sm">
-                    {plan.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center gap-2.5">
-                        <FaCheckCircle
-                          className={`h-4 w-4 shrink-0 transition-colors duration-300 group-hover:text-white ${
-                            plan.featured ? "text-white" : "text-primary"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span
-                          className={`transition-colors duration-300 group-hover:text-white ${
-                            plan.featured ? "text-white/95" : "text-text/90"
-                          }`}
-                        >
-                          {feature}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Action Button */}
-                <div className="mt-8">
-                  <Button
-                    type="button"
-                    onClick={() => onSelectPlan?.(plan)}
-                    radius="rounded-full"
-                    className={`w-full py-3 text-xs sm:text-sm font-extrabold transition-all duration-300 ${
-                      plan.featured
-                        ? "!border-white !bg-white !text-primary hover:!bg-[#eef8f3]"
-                        : "!border-transparent !bg-[#d5effa] !text-[#267396] group-hover:!bg-white group-hover:!text-primary"
-                    }`}
-                  >
-                    {plan.ctaLabel}
-                  </Button>
-                </div>
-              </article>
-            );
-          })}
+        <div className="mt-8 flex justify-center">
+          <Link to="/sub" className="text-sm font-bold text-primary underline-offset-4 hover:underline">
+            قارني الباقات بالتفصيل
+          </Link>
         </div>
       </div>
     </section>

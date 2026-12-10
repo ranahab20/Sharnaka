@@ -1,120 +1,99 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { LuShoppingBag } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
-import ProductCard, {
-  BrowseStoreButton,
-} from "../../../components/ProductCard";
-import cloth1 from "../../../assets/cloth1.png";
-import cloth2 from "../../../assets/cloth2.png";
-import cloth3 from "../../../assets/cloth3.png";
-import cloth4 from "../../../assets/cloth4.png";
+import ProductCard, { BrowseStoreButton } from "../../../components/ProductCard";
+import Spinner from "../../../components/Spinner";
+import EmptyState from "../../../components/EmptyState";
+import ErrorState from "../../../components/ErrorState";
+import { useCatalogItems } from "../../../hooks/use-catalog";
+import { CATEGORY_LABELS } from "../../../lib/labels";
+import { toCardProduct } from "../../../components/shop/catalog-card";
+import { useAddPurchase, useCartItemIds } from "../../../components/shop/use-shop";
 
-const AGE_FILTERS = [
-  { id: "all", label: "الكل" },
-  { id: "newborn", label: "حديثي الولادة (0-12 شهر)" },
-  { id: "toddler", label: "خطوات أولى (1-3 سنوات)" },
-  { id: "kids", label: "مغامرون صغار (4-8 سنوات)" },
+// Category tabs. Values are backend categories ("" = all).
+const CATEGORY_TABS = [
+  { value: "", label: "الكل" },
+  { value: "newborn", label: CATEGORY_LABELS.newborn },
+  { value: "girls", label: CATEGORY_LABELS.girls },
+  { value: "boys", label: CATEGORY_LABELS.boys },
 ];
 
-// Placeholder UI data — swap or pass `products` prop from React Query + Axios later
-const INITIAL_PRODUCTS = [
-  {
-    id: "prod-1",
-    image: cloth1,
-    categoryId: "newborn",
-    title: "أوفرول كتان بيج ناعم بأزرار خشبية",
-    brand: "Zara Baby",
-    material: "كتان نقي",
-    ageGroup: "12-18 شهر",
-    conditionBadge: "بحالة ممتازة كالجديد",
-    secondaryBadge: "معقم 100%",
-    price: "68,000",
-    oldPrice: "180,000",
-    currency: "ل.س",
-    isRental: false,
-  },
-  {
-    id: "prod-2",
-    image: cloth2,
-    categoryId: "newborn",
-    title: "كنزة تريكو خضراء مريمية دافئة",
-    brand: "H&M Conscious",
-    material: "صوف عضوي",
-    ageGroup: "3-6 أشهر",
-    conditionBadge: "جديد بالبطاقة",
-    secondaryBadge: "",
-    price: "52,000",
-    oldPrice: "145,000",
-    currency: "ل.س",
-    isRental: false,
-  },
-  {
-    id: "prod-3",
-    image: cloth3,
-    categoryId: "toddler",
-    title: "فستان مناسبات دراقي مطرز بالدانتيل",
-    brand: "Mayoral",
-    material: "دانتيل إسباني",
-    ageGroup: "3-4 سنوات",
-    conditionBadge: "متاح للإيجار أو الشراء",
-    secondaryBadge: "",
-    price: "68,000",
-    oldPrice: "",
-    currency: "ل.س",
-    rentalNote: "تأجير يومين",
-    isRental: true,
-  },
-  {
-    id: "prod-4",
-    image: cloth4,
-    categoryId: "kids",
-    title: "سترة ربيعية مضادة للرياح مع قبعة",
-    brand: "Next UK",
-    material: "مقاوم للمطر",
-    ageGroup: "5-6 سنوات",
-    conditionBadge: "بحالة ممتازة كالجديد",
-    secondaryBadge: "",
-    price: "75,000",
-    oldPrice: "220,000",
-    currency: "ل.س",
-    isRental: false,
-  },
-];
+const FEATURED_LIMIT = 4;
 
-function ProductsSection({
-  products = INITIAL_PRODUCTS,
-  onProductAction,
-  onToggleFavorite,
-  onBrowseAll,
-}) {
-  const [activeFilter, setActiveFilter] = useState("all");
-  const navigate = useNavigate();
+// Home: newest items for sale from the public catalog.
+function ProductsSection() {
+  const [category, setCategory] = useState("");
+  const query = useCatalogItems({ mode: "buy", limit: FEATURED_LIMIT, sort: "newest", category });
+  const { add, pendingId } = useAddPurchase();
+  const cartIds = useCartItemIds();
 
-  const filteredProducts = useMemo(() => {
-    if (activeFilter === "all") return products;
-    return products.filter((item) => item.categoryId === activeFilter);
-  }, [products, activeFilter]);
+  const products = useMemo(
+    () => (query.data?.items ?? []).map((item) => toCardProduct(item, { mode: "buy" })),
+    [query.data],
+  );
 
-  const handleBrowseAll = () => {
-    if (onBrowseAll) {
-      onBrowseAll();
-    } else {
-      navigate("/products");
-    }
-  };
+  const storeLink = category ? `/products?category=${category}` : "/products";
 
-  const handleProductAction = (product) => {
-    if (onProductAction) {
-      onProductAction(product);
-    } else if (product?.id) {
-      navigate(`/products/${product.id}`, { state: { product } });
-    }
-  };
+  let content;
+  if (query.isLoading) {
+    content = (
+      <div className="flex justify-center py-16 text-primary">
+        <Spinner label="جاري تحميل القطع..." showLabel />
+      </div>
+    );
+  } else if (query.isError) {
+    content = (
+      <ErrorState
+        error={query.error}
+        title="تعذّر تحميل القطع"
+        onRetry={query.refetch}
+        className="rounded-3xl border border-border/80 bg-card"
+      />
+    );
+  } else if (products.length === 0) {
+    content = (
+      <EmptyState
+        icon={LuShoppingBag}
+        title="لا توجد قطع متاحة حالياً"
+        description="نضيف قطعاً جديدة باستمرار. تصفحي المتجر أو عودي لاحقاً."
+        action={
+          <Link
+            to="/products"
+            className="inline-flex items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-deep"
+          >
+            تصفحي المتجر
+          </Link>
+        }
+        className="rounded-3xl border border-border/80 bg-card"
+      />
+    );
+  } else {
+    content = (
+      <div
+        className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 ${query.isFetching ? "opacity-70" : ""}`}
+      >
+        {products.map((product) => {
+          const inCart = cartIds.has(product.id);
+          return (
+            <ProductCard
+              key={product.id}
+              product={product}
+              to={`/productdetails/${product.id}`}
+              onAction={() => add(product.id)}
+              actionLabel={inCart ? "القطعة موجودة في السلة" : `أضيفي ${product.title} إلى السلة`}
+              actionDisabled={inCart}
+              actionPending={pendingId === product.id}
+            />
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <section className="bg-bg2 py-16 lg:py-24">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
-        {/* Top Header Row: Heading on Right, Filter Pills on Left in RTL */}
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeading
             titleTag="h2"
@@ -126,48 +105,32 @@ function ProductsSection({
             className="gap-1.5"
           />
 
-          <div
-            role="tablist"
-            aria-label="تصنيف الفئات العمرية"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {AGE_FILTERS.map((filter) => {
-              const isActive = activeFilter === filter.id;
-
+          <div role="tablist" aria-label="تصنيفات القطع" className="flex flex-wrap items-center gap-2">
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = category === tab.value;
               return (
                 <button
-                  key={filter.id}
+                  key={tab.value || "all"}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveFilter(filter.id)}
+                  onClick={() => setCategory(tab.value)}
                   className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 ${
                     isActive
                       ? "bg-primary text-white shadow-xs"
-                      : "border border-border/80 bg-bg2 text-text hover:border-primary/50 hover:text-text"
+                      : "border border-border/80 bg-bg2 text-text hover:border-primary/50"
                   }`}
                 >
-                  {filter.label}
+                  {tab.label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 4-Column Product Grid */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onToggleFavorite={onToggleFavorite}
-              onAction={() => handleProductAction(product)}
-            />
-          ))}
-        </div>
+        {content}
 
-        {/* Bottom Centered Store CTA */}
-        <BrowseStoreButton onClick={handleBrowseAll} />
+        <BrowseStoreButton to={storeLink} />
       </div>
     </section>
   );

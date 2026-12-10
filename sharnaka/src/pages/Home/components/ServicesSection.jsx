@@ -15,6 +15,7 @@ const servicesData = [
     description:
       "صندوق ملابس موسمي معقم يصلك بانتظام ويتبدل مجاناً مع كل مرحلة نمو.",
     ctaLabel: "اكتشفي الباقات",
+    to: "/sub",
     theme: "mint",
   },
   {
@@ -25,6 +26,7 @@ const servicesData = [
     description:
       "تسوّقي ماركات أوروبية وعالمية مفحوصة بدقة بحالة كالجديد بأسعار رمزية.",
     ctaLabel: "تصفحي المتجر",
+    to: "/products",
     theme: "sky",
   },
   {
@@ -35,6 +37,7 @@ const servicesData = [
     description:
       "كبر قياس طفلك فجأة؟ بدّلي القطع فوراً بالقياس الأكبر بدون دفع ثمن جديد.",
     ctaLabel: "كيف أتبادل؟",
+    to: "/how-it-works#exchange",
     theme: "coral",
   },
   {
@@ -45,6 +48,7 @@ const servicesData = [
     description:
       "أرسلي حقيبة الملابس التي صغرت على طفلك ونحن نتولى الفحص والبيع والتسليم.",
     ctaLabel: "احسبي عائدك",
+    to: "/sell",
     theme: "amber",
   },
   {
@@ -55,11 +59,12 @@ const servicesData = [
     description:
       "فساتين وبدلات فاخرة لليلة واحدة، معقمة وتصل لباب بيتك مع إرجاع ميسّر.",
     ctaLabel: "عرض الخزانة",
+    to: "/rent",
     theme: "sky",
   },
 ];
 
-function ServicesSection({ services = servicesData, onSelectService }) {
+function ServicesSection({ services = servicesData }) {
   return (
     <section className="py-16 lg:py-20 bg-bg2">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
@@ -84,7 +89,7 @@ function ServicesSection({ services = servicesData, onSelectService }) {
               description={service.description}
               ctaLabel={service.ctaLabel}
               theme={service.theme}
-              onAction={() => onSelectService?.(service)}
+              to={service.to}
             />
           ))}
         </div>

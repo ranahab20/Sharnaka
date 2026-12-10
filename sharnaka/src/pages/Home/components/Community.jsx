@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../../Store/auth-store";
+import { toast } from "../../../Store/toast-store";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
 import lockIcon from "../../../assets/lock.png";
@@ -20,16 +23,20 @@ const HIGHLIGHT_CARDS = [
   },
 ];
 
-function Community({ onJoin, className = "" }) {
+// Join banner. Logged out: the form opens /register with the contact pre-filled
+// in router state. Logged in: the newsletter is not built yet, so it says "soon".
+function Community({ className = "" }) {
   const [contact, setContact] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!contact.trim()) return;
-    onJoin?.(contact.trim());
-    setSubmitted(true);
-    setContact("");
+    if (isAuthenticated) {
+      toast.info("النشرة البريدية قريباً. تابعي جديد القطع من المتجر.");
+      return;
+    }
+    navigate("/register", { state: { contact: contact.trim() } });
   };
 
   return (
@@ -65,7 +72,7 @@ function Community({ onJoin, className = "" }) {
                 size="md"
                 align="right"
                 isDark
-                title="ابدأي اليوم خزانة طفلك الذكية واحصلي على 20,000 ل.س رصيد ترحيبي"
+                title="ابدأي اليوم خزانة طفلك الذكية مع شرنقة"
                 subtitle="سجلي الآن لتنضمي إلى آلاف الأمهات اللواتي وفرن ميزانياتهن وقمن بحماية بيئة أطفالهن بكل حب وأناقة."
                 className="mb-7 gap-3 [&>h2]:leading-[1.25] [&>p]:max-w-xl [&>p]:text-white/80"
               />
@@ -77,12 +84,8 @@ function Community({ onJoin, className = "" }) {
               >
                 <input
                   type="text"
-                  required
                   value={contact}
-                  onChange={(e) => {
-                    setContact(e.target.value);
-                    if (submitted) setSubmitted(false);
-                  }}
+                  onChange={(e) => setContact(e.target.value)}
                   placeholder="رقم هاتفك أو بريدك الإلكتروني"
                   aria-label="رقم هاتفك أو بريدك الإلكتروني"
                   className="h-12 flex-1 rounded-2xl bg-white px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 shadow-xs focus:ring-2 focus:ring-white/60 focus:outline-none sm:text-sm"
@@ -97,15 +100,9 @@ function Community({ onJoin, className = "" }) {
                 </Button>
               </form>
 
-              {submitted ? (
-                <p className="mt-2.5 text-xs font-bold text-[#c8f0da]">
-                  تم تسجيلك بنجاح! أضيفي الرصيد الترحيبي عند إتمام أول طلب.
-                </p>
-              ) : (
-                <p className="mt-2.5 text-[11px] font-medium text-white/65">
-                  بدون التزامات معقدة • إلغاء أو تبديل في أي وقت بكل سهولة.
-                </p>
-              )}
+              <p className="mt-2.5 text-[11px] font-medium text-white/65">
+                بدون التزامات معقدة • إلغاء أو تبديل في أي وقت بكل سهولة.
+              </p>
             </div>
 
             {/* Left Column in RTL (5 cols): Two Translucent Feature Boxes */}

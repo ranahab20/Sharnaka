@@ -5,8 +5,8 @@ import {
   FaStar,
   FaShieldAlt,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import SectionHeading from "../../../components/SectionHeading";
-import Button from "../../../components/Button";
 import childPlayingImg from "../../../assets/playing.png";
 import vector from "../../../assets/Vector.png";
 
@@ -35,25 +35,21 @@ function Hero({ heroImage = childPlayingImg }) {
 
             {/* CTA Buttons */}
             <div className="mb-10 flex flex-wrap items-center gap-4">
-              <Button
-                variant="primary"
-                color="primary"
-                radius="rounded-full"
-                className="flex items-center gap-2.5 px-7 py-3 text-base font-bold shadow-sm"
+              <Link
+                to="/products"
+                className="flex items-center gap-2.5 rounded-full border border-primary bg-primary px-7 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-primary-deep"
               >
-                <FaRocket className="h-4 w-4" />
+                <FaRocket className="h-4 w-4" aria-hidden="true" />
                 <span>اكتشفي خدماتنا</span>
-              </Button>
+              </Link>
 
-              <Button
-                variant="outline"
-                color="secondary"
-                radius="rounded-full"
-                className="flex items-center gap-2.5 border-primary/40 bg-transparent px-7 py-3 text-base font-bold text-text hover:border-primary"
+              <Link
+                to="/how-it-works"
+                className="flex items-center gap-2.5 rounded-full border border-primary/40 bg-transparent px-7 py-3 text-base font-bold text-text transition-colors hover:border-primary hover:bg-primary/10"
               >
-                <FaRegPlayCircle className="h-4 w-4 text-primary" />
+                <FaRegPlayCircle className="h-4 w-4 text-primary" aria-hidden="true" />
                 <span>تعرّفي علينا</span>
-              </Button>
+              </Link>
             </div>
 
             {/* Trust Metrics / Social Proof */}
@@ -144,7 +140,7 @@ function Hero({ heroImage = childPlayingImg }) {
                 <p>جودة ونعومة مضمونة </p>
               </div>
               <div className="absolute py-1 px-7 top-7 ">
-                <img src={vector} />
+                <img src={vector} alt="" aria-hidden="true" />
               </div>
             </div>
           </div>

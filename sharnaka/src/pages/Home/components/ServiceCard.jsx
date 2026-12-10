@@ -1,6 +1,6 @@
 import { FaArrowLeft } from "react-icons/fa";
 import SectionHeading from "../../../components/SectionHeading";
-import Button from "../../../components/Button";
+import { Link } from "react-router-dom";
 
 const CARD_STYLES = {
   mint: {
@@ -35,7 +35,7 @@ function ServiceCard({
   title,
   description,
   ctaLabel,
-  onAction,
+  to,
   theme = "mint",
   className = "",
 }) {
@@ -43,7 +43,7 @@ function ServiceCard({
 
   return (
     <article
-      className={`flex h-full flex-col justify-between rounded-3xl border border-border/80 bg-white p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1 ${className}`}
+      className={`flex h-full flex-col justify-between rounded-3xl border border-border/80 bg-card p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1 ${className}`}
     >
       <div>
         <div className="mb-4 flex items-center justify-between">
@@ -67,15 +67,13 @@ function ServiceCard({
       </div>
 
       <div className="mt-6">
-        <Button
-          type="button"
-          onClick={onAction}
-          radius="rounded-full"
-          className={`flex w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-extrabold ${current.button}`}
+        <Link
+          to={to}
+          className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-colors ${current.button}`}
         >
           <span>{ctaLabel}</span>
           <FaArrowLeft className="h-3 w-3" aria-hidden="true" />
-        </Button>
+        </Link>
       </div>
     </article>
   );
