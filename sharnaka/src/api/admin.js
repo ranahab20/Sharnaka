@@ -19,8 +19,8 @@ export const getAdminUsers = (params) => get("/admin/users", params);
 // params: page, limit, search -> children with user { id, name, phone } and _count { subscriptions }
 export const getAdminChildren = (params) => get("/admin/children", params);
 
-// -> ADMIN users
-export const getTeam = () => api.get("/admin/team");
+// params: page, limit -> ADMIN users
+export const getTeam = (params) => get("/admin/team", params);
 
 // { name, email, phone, password } -> new ADMIN
 export const createTeamMember = (data) => api.post("/admin/team", data);

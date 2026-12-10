@@ -52,8 +52,9 @@ export const useAdminUsers = (params = {}) =>
 export const useAdminChildren = (params = {}) =>
   useAdminList(qk.admin.children(params), adminApi.getAdminChildren, params);
 
-// -> data: { items, meta }
-export const useTeam = () => useAdminList(qk.admin.team, adminApi.getTeam);
+// params: { page, limit } -> data: { items, meta }
+export const useTeam = (params = {}) =>
+  useAdminList([...qk.admin.team, params], adminApi.getTeam, params);
 
 // mutate({ name, email, phone, password })
 export const useCreateTeamMember = () =>
