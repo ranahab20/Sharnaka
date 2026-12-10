@@ -12,6 +12,10 @@ export const createCheckout = (data = {}) => api.post("/checkout", cleanParams(d
 // -> { alreadyPaid, checkout }. 400 "Insufficient wallet balance" when the wallet is too low.
 export const confirmCheckout = (checkoutId) => api.post(`/checkout/${checkoutId}/confirm`);
 
+// Owner only. -> checkout (status CANCELLED). Releases the holds and puts the
+// lines back in the cart. 404 when not the caller's, 409 "Checkout is not pending".
+export const cancelCheckout = (checkoutId) => api.post(`/checkout/${checkoutId}/cancel`);
+
 // -> checkout with the same includes as the create response
 export const getCheckout = (checkoutId) => api.get(`/checkout/${checkoutId}`);
 

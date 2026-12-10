@@ -16,6 +16,7 @@ import { toast } from "../../Store/toast-store";
 import { cartLines, checkoutLines, hasPurchase } from "../../components/shop/order-lines";
 import { isPendingCheckoutError, shopErrorMessage } from "../../components/shop/shop-errors";
 import { usePendingCheckout } from "../../components/shop/use-shop";
+import CancelCheckoutButton from "../../components/shop/CancelCheckoutButton";
 import CheckoutSummary from "./CheckoutSummary";
 import DeliveryForm from "./DeliveryForm";
 import { validateDelivery } from "./delivery-validation";
@@ -196,10 +197,24 @@ function CompletePurchase() {
         </PageShell>
       );
     }
+    if (checkout?.status === "CANCELLED") {
+      return (
+        <PageShell>
+          <EmptyState
+            icon={LuShoppingBag}
+            title="تم إلغاء هذا الطلب"
+            description={`الطلب رقم #${checkout.id} ملغى، ولم يُخصم أي مبلغ من المحفظة. قطعه عادت إلى السلة.`}
+            action={
+              <Link to="/cart" className="rounded-xl bg-olive px-5 py-2.5 text-sm font-bold text-white">
+                الذهاب إلى السلة
+              </Link>
+            }
+          />
+        </PageShell>
+      );
+    }
     const expired =
-      checkout?.status === "EXPIRED" ||
-      checkout?.status === "CANCELLED" ||
-      Date.parse(checkout?.expiresAt) <= checkoutQuery.dataUpdatedAt;
+      checkout?.status === "EXPIRED" || Date.parse(checkout?.expiresAt) <= checkoutQuery.dataUpdatedAt;
     if (!checkout || expired) {
       return (
         <PageShell>
@@ -224,13 +239,14 @@ function CompletePurchase() {
       <PageShell>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="space-y-6 lg:col-span-7">
-            <div className="flex items-start gap-3 rounded-[24px] bg-peach/50 p-5 text-sm text-peach-ink">
+            <div className="flex flex-wrap items-start gap-3 rounded-[24px] bg-peach/50 p-5 text-sm text-peach-ink">
               <LuClock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <p className="font-bold">
+              <p className="min-w-0 flex-1 font-bold">
                 الطلب رقم #{checkout.id} محجوز لك حتى{" "}
                 {new Date(checkout.expiresAt).toLocaleTimeString("ar-SY-u-nu-latn", { hour: "2-digit", minute: "2-digit" })}.
-                أكّدي الدفع قبل ذلك وإلا تُلغى القطع من الطلب.
+                أكّدي الدفع قبل ذلك وإلا تُلغى القطع من الطلب. تريدين تعديله؟ ألغيه لتعود قطعه إلى السلة.
               </p>
+              <CancelCheckoutButton checkoutId={checkout.id} />
             </div>
             {checkout.detailedAddress && (
               <section className="rounded-[24px] border border-border bg-cream/60 p-6">
@@ -333,12 +349,13 @@ function CompletePurchase() {
             total={total}
           >
             {createError && isPendingCheckoutError(createError) && pendingCheckout ? (
-              <Link
-                to={`/checkout?id=${pendingCheckout.id}`}
-                className="block rounded-2xl bg-peach px-4 py-3 text-xs font-bold text-peach-ink"
-              >
-                لديك طلب رقم #{pendingCheckout.id} بانتظار الدفع. اضغطي هنا لإكماله أولاً.
-              </Link>
+              <div className="rounded-2xl bg-peach px-4 py-3 text-xs font-bold text-peach-ink">
+                <Link to={`/checkout?id=${pendingCheckout.id}`} className="block underline">
+                  لديك طلب رقم #{pendingCheckout.id} بانتظار الدفع. اضغطي هنا لإكماله أولاً.
+                </Link>
+                <p className="mt-1">أو ألغيه لتعود قطعه إلى السلة مع القطع الحالية.</p>
+                <CancelCheckoutButton checkoutId={pendingCheckout.id} className="mt-2 w-full" />
+              </div>
             ) : null}
             <ConfirmBlock
               label="تأكيد وإتمام الطلب"

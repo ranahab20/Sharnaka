@@ -24,6 +24,7 @@ import { toast } from "../../Store/toast-store";
 import { cartLines, hasPurchase, lineDetail } from "../../components/shop/order-lines";
 import { shopErrorMessage } from "../../components/shop/shop-errors";
 import { usePendingCheckout } from "../../components/shop/use-shop";
+import CancelCheckoutButton from "../../components/shop/CancelCheckoutButton";
 
 const TYPE_ICON = { PURCHASE: LuShoppingBag, RENTAL: LuCalendarDays, SUBSCRIPTION: LuBox };
 
@@ -223,9 +224,13 @@ function Cart() {
           </div>
 
           {pendingCheckout ? (
-            <p className="mb-3 rounded-2xl bg-peach px-4 py-3 text-xs font-bold text-peach-ink">
-              لديك طلب سابق بانتظار الدفع. أكملي دفعه أولاً ثم أتمي هذه السلة.
-            </p>
+            <div className="mb-3 rounded-2xl bg-peach px-4 py-3 text-xs font-bold text-peach-ink">
+              <p>
+                لديك طلب سابق رقم #{pendingCheckout.id} بانتظار الدفع. أكملي دفعه أولاً، أو ألغيه لتعود قطعه إلى
+                هذه السلة.
+              </p>
+              <CancelCheckoutButton checkoutId={pendingCheckout.id} className="mt-2 w-full" />
+            </div>
           ) : null}
 
           <Button
@@ -276,12 +281,15 @@ function Cart() {
               <LuClock className="h-5 w-5" aria-hidden="true" />
               لديك طلب رقم #{pendingCheckout.id} بانتظار الدفع بقيمة {formatPrice(pendingCheckout.total)}.
             </p>
-            <Link
-              to={`/checkout?id=${pendingCheckout.id}`}
-              className="rounded-xl bg-olive px-4 py-2 text-xs font-bold text-white hover:bg-ink"
-            >
-              إكمال الدفع
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={`/checkout?id=${pendingCheckout.id}`}
+                className="rounded-xl bg-olive px-4 py-2 text-xs font-bold text-white hover:bg-ink"
+              >
+                إكمال الدفع
+              </Link>
+              <CancelCheckoutButton checkoutId={pendingCheckout.id} />
+            </div>
           </div>
         )}
 
