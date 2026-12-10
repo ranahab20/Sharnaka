@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { CiHeart } from "react-icons/ci";
 import { FaHeart, FaArrowLeft } from "react-icons/fa";
 import { MdAddShoppingCart } from "react-icons/md";

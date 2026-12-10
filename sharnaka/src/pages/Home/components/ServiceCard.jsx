@@ -1,4 +1,3 @@
-import React from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
 import lockIcon from "../../../assets/lock.png";

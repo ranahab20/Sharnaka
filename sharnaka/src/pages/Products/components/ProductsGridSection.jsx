@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { HiChevronDown } from "react-icons/hi2";
 import { MdAddShoppingCart } from "react-icons/md";
 import Button from "../../../components/Button";

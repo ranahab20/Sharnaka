@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LuCamera,
   LuRefreshCw,
@@ -208,6 +208,7 @@ function ItemDetails({
 
     onSubmitSellRequest?.({
       description,
+      images: Object.values(photos).filter(Boolean),
     });
   };
 

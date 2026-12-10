@@ -1,4 +1,3 @@
-import React from "react";
 import { FiSliders } from "react-icons/fi";
 import { LuShieldCheck } from "react-icons/lu";
 

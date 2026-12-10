@@ -1,4 +1,3 @@
-import React from "react";
 import { LuChevronLeft, LuRuler, LuSlidersHorizontal } from "react-icons/lu";
 
 function calculateAge(birthDate) {

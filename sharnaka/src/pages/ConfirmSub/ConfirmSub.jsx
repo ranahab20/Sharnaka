@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LuCheck,
@@ -14,11 +13,7 @@ import {
   LuMapPin,
   LuTruck,
   LuLayoutGrid,
-  LuEye,
-  LuFileDown,
-  LuMessageCircle,
 } from "react-icons/lu";
-import Button from "../../components/Button";
 import StepCard from "./components/StepCard";
 
 const DEFAULT_CONFIRMATION_DATA = {

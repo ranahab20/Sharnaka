@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { LuShieldCheck } from "react-icons/lu";
 import { FiSearch } from "react-icons/fi";
 import SectionHeading from "../../../components/SectionHeading";

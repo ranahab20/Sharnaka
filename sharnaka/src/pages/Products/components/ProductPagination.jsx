@@ -1,4 +1,3 @@
-import React from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 
 function getPaginationItems(currentPage, totalPages) {

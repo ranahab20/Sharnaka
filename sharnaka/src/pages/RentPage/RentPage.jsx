@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   LuCalendarDays,
   LuHeart,
@@ -115,7 +115,6 @@ function RentPage() {
   const [activeCategory, setActiveCategory] = useState("الكل");
   const [selectedColor, setSelectedColor] = useState(null);
   const [favorites, setFavorites] = useState([]);
-  const [rentedItems, setRentedItems] = useState([]);
   const navigate = useNavigate();
   const filteredProducts = PRODUCTS.filter((product) => {
     return activeCategory === "الكل" || product.category === activeCategory;
@@ -125,10 +124,6 @@ function RentPage() {
     setFavorites((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
-  };
-
-  const handleRent = (id) => {
-    setRentedItems((prev) => (prev.includes(id) ? prev : [...prev, id]));
   };
 
   return (

@@ -1,4 +1,3 @@
-import React from "react";
 import { IoMdPhotos } from "react-icons/io";
 import { AiOutlineShop } from "react-icons/ai";
 import { MdFindReplace } from "react-icons/md";

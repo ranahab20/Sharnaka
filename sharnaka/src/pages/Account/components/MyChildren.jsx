@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import ChildCard from "./ChildCard";

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAddChild } from "../../hooks/use-children";
 
@@ -92,8 +92,6 @@ function getRecommendedSizeAndPlan(heightCm, ageString) {
 }
 function AddChild({
   onBack,
-  onSubscript,
-  onContinueToPayment,
   onHelpClick,
   className = "",
 }) {

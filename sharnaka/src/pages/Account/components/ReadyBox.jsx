@@ -1,4 +1,3 @@
-import React from "react";
 import { LuTruck, LuPackageCheck, LuEye } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";

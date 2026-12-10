@@ -1,4 +1,3 @@
-import React from "react";
 import { CgBoy } from "react-icons/cg";
 import { HiOutlineArchiveBox } from "react-icons/hi2";
 import { MdSwapHoriz } from "react-icons/md";

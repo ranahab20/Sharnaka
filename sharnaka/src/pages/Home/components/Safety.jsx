@@ -1,4 +1,3 @@
-import React from "react";
 import SectionHeading from "../../../components/SectionHeading";
 import icon1 from "../../../assets/icon1.svg";
 import icon2 from "../../../assets/icon2.svg";

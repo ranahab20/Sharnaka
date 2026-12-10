@@ -1,4 +1,3 @@
-import React from "react";
 import { LuCheck } from "react-icons/lu";
 
 function StepCard({

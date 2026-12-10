@@ -1,4 +1,3 @@
-import React from "react";
 import { LuTruck, LuShieldCheck, LuPiggyBank, LuLeaf } from "react-icons/lu";
 import SectionHeading from "../../../components/SectionHeading";
 import sellImg from "../../../assets/sell.jpg";

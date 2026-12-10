@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { LuX, LuCheck, LuArrowLeft, LuPartyPopper } from "react-icons/lu";
 
