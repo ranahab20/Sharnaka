@@ -1,14 +1,105 @@
-import { LuCircleDot, LuMenu, LuSunDim, LuX } from "react-icons/lu";
+import {
+  LuChevronDown,
+  LuCircleDot,
+  LuLayoutDashboard,
+  LuLogOut,
+  LuMenu,
+  LuShoppingBag,
+  LuSunDim,
+  LuUser,
+  LuX,
+} from "react-icons/lu";
 import { IoIosArrowBack, IoIosStarOutline } from "react-icons/io";
-import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { FaRegMoon, FaRegSun, FaUser } from "react-icons/fa";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { FaRegMoon, FaUser } from "react-icons/fa";
 import Button from "./Button";
 import sharn from "../assets/sharnaka.png";
-import { getUser, logout } from "../utils/token-storage";
-import { LuShoppingBag } from "react-icons/lu";
-import { useCartStore } from "../Store/cart-store";
-import { LuLogOut } from "react-icons/lu";
+import { useAuthStore } from "../Store/auth-store";
+import { useCartCount } from "../hooks/use-cart";
+
+const NAV_LINKS = [
+  { to: "/", label: "الرئيسية", end: true },
+  { to: "/sub", label: "اشتراكات الصناديق" },
+  { to: "/products", label: "شراء مستعمل ممتاز" },
+  { to: "/sell", label: "بيع واستبدال" },
+  { to: "/rent", label: "تأجير المناسبات" },
+];
+
+// Avatar pill that opens the account menu (account / admin / logout).
+function UserMenu({ user, isAdmin, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (!ref.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const itemClass =
+    "flex w-full items-center gap-2 px-4 py-2.5 text-right text-[13px] font-bold text-text transition-colors hover:bg-surface";
+
+  return (
+    <div ref={ref} className="relative hidden md:block">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex cursor-pointer items-center gap-2 rounded-full border border-border p-1.5 pr-3 transition-colors hover:bg-surface"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-soft-teal text-xs font-bold text-primary">
+          {(user?.name || "ش").trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="max-w-[100px] truncate text-[13px] font-bold text-text">
+          {(user?.name || "حسابي").split(" ")[0]}
+        </span>
+        <LuChevronDown className="h-4 w-4 text-text" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute left-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-border bg-white py-1 shadow-md dark:bg-surface"
+        >
+          <Link to="/account" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+            <LuUser className="h-4 w-4" aria-hidden="true" />
+            حسابي
+          </Link>
+          {isAdmin && (
+            <Link to="/admin" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+              <LuLayoutDashboard className="h-4 w-4" aria-hidden="true" />
+              لوحة الإدارة
+            </Link>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+            className={`${itemClass} cursor-pointer !text-red-600`}
+          >
+            <LuLogOut className="h-4 w-4" aria-hidden="true" />
+            تسجيل الخروج
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Header() {
   const [isDark, setIsDark] = useState(() => {
@@ -18,20 +109,17 @@ function Header() {
     return dark;
   });
   const [isToggled, setToggle] = useState(false);
-  const [user, setUser] = useState(() => getUser());
+
+  // Auth store: updates immediately on login and logout.
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  const logout = useAuthStore((state) => state.logout);
+
+  // Backend cart (only fetched when logged in).
+  const cartCount = useCartCount();
 
   const navigate = useNavigate();
-  const location = useLocation();
-
-  // Inside Header():
-  const cartCount = useCartStore((state) =>
-    state.items.reduce((sum, item) => sum + (item.quantity || 1), 0),
-  );
-
-  useEffect(() => {
-    setUser(getUser());
-    setToggle(false);
-  }, [location.pathname]);
 
   const toggleTheme = () => {
     setIsDark((prev) => {
@@ -46,9 +134,11 @@ function Header() {
     setToggle((prev) => !prev);
   };
 
+  const closeMenu = () => setToggle(false);
+
   const handleLogout = () => {
+    closeMenu();
     logout();
-    setUser(null);
     navigate("/");
   };
 
@@ -90,40 +180,24 @@ function Header() {
               to="/"
               className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-bg2 flex items-center justify-center shadow-md shrink-0"
             >
-              <img
-                src={sharn}
-                alt="شرنقة"
-                className="w-full h-full object-contain"
-              />
+              <img src={sharn} alt="شرنقة" className="w-full h-full object-contain" />
             </Link>
 
             <Link to="/" className="flex flex-col justify-center no-underline">
-              <span className="text-2xl font-black text-text leading-none">
-                شرنقة
-              </span>
+              <span className="text-2xl font-black text-text leading-none">شرنقة</span>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex gap-4 lg:gap-6 justify-center items-center">
-            <NavLink to="/" className={desktopNavLinkClass}>
-              الرئيسية
-            </NavLink>
-            <NavLink to="/sub" className={desktopNavLinkClass}>
-              اشتراكات الصناديق
-            </NavLink>
-            <NavLink to="/products" className={desktopNavLinkClass}>
-              شراء مستعمل ممتاز
-            </NavLink>
-            <NavLink to="/sell" className={desktopNavLinkClass}>
-              بيع واستبدال
-            </NavLink>
-            <NavLink to="/rent" className={desktopNavLinkClass}>
-              تأجير المناسبات
-            </NavLink>
+            {NAV_LINKS.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className={desktopNavLinkClass}>
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
 
-          {/* Actions (Theme Toggle, Auth / User Pill, Mobile Menu Button) */}
+          {/* Actions (Theme Toggle, Cart, User Menu / Auth, Mobile Menu Button) */}
           <div className="flex items-center gap-2 md:gap-3">
             <Button
               type="button"
@@ -137,11 +211,11 @@ function Header() {
               {isDark ? <LuSunDim size={20} /> : <FaRegMoon />}
             </Button>
 
-            {user ? (
+            {isAuthenticated ? (
               <>
                 <Link
                   to="/cart"
-                  aria-label="سلة التسوق"
+                  aria-label={cartCount > 0 ? `سلة التسوق: ${cartCount} قطع` : "سلة التسوق"}
                   className="relative w-9 h-9 md:w-10 md:h-10 rounded-[17px] border border-border flex items-center justify-center text-text hover:border-primary hover:text-primary transition-colors"
                 >
                   <LuShoppingBag size={19} />
@@ -153,25 +227,7 @@ function Header() {
                   )}
                 </Link>
 
-                <Link
-                  to="/account"
-                  className="hidden md:flex items-center gap-2 hover:bg-surface-alt p-1.5 pr-3 rounded-full transition-colors border border-border"
-                >
-                  <span className="w-7 h-7 bg-soft-teal text-primary rounded-full flex items-center justify-center text-xs font-bold">
-                    {(user?.name || "U").charAt(0).toUpperCase()}
-                  </span>
-                  <span className="text-[13px] font-bold text-text max-w-[100px] truncate">
-                    {(user?.name || "حسابي").split(" ")[0]}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="hidden md:flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-[12px] font-bold text-red-500 transition-colors hover:bg-red-50"
-                >
-                  <LuLogOut size={16} />
-                  تسجيل الخروج
-                </button>
+                <UserMenu user={user} isAdmin={isAdmin} onLogout={handleLogout} />
               </>
             ) : (
               <>
@@ -180,16 +236,11 @@ function Header() {
                     تسجيل دخول
                   </strong>
                 </Link>
-                <Link to="/register" className="hidden md:flex">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    color="primary"
-                    radius="rounded-xl"
-                    className="!text-[13px] !py-2 !px-4 hover:-translate-y-1"
-                  >
-                    إنشاء حساب
-                  </Button>
+                <Link
+                  to="/register"
+                  className="hidden md:inline-flex items-center rounded-xl border border-primary bg-primary px-4 py-2 text-[13px] text-white transition-all duration-200 hover:-translate-y-1 hover:bg-primary-deep"
+                >
+                  إنشاء حساب
                 </Link>
               </>
             )}
@@ -200,6 +251,7 @@ function Header() {
               color="secondary"
               radius="rounded-[17px]"
               aria-label="القائمة"
+              aria-expanded={isToggled}
               onClick={handleToggle}
               className="md:hidden w-9 h-9 !p-0 flex items-center justify-center"
             >
@@ -215,45 +267,47 @@ function Header() {
             className="absolute top-full right-0 left-0 z-50 bg-white dark:bg-surface shadow-lg p-4 md:hidden border-b border-border"
           >
             <nav className="flex flex-col">
-              <NavLink to="/" className={mobileNavLinkClass}>
-                الرئيسية <IoIosArrowBack size={18} />
-              </NavLink>
-              <NavLink to="/sub" className={mobileNavLinkClass}>
-                اشتراكات الصناديق <IoIosArrowBack size={18} />
-              </NavLink>
-              <NavLink to="/products" className={mobileNavLinkClass}>
-                شراء مستعمل ممتاز <IoIosArrowBack size={18} />
-              </NavLink>
-              <NavLink to="/exchange" className={mobileNavLinkClass}>
-                بيع واستبدال <IoIosArrowBack size={18} />
-              </NavLink>
-              <NavLink to="/rent" className={mobileNavLinkClass}>
-                تأجير المناسبات <IoIosArrowBack size={18} />
-              </NavLink>
-              <NavLink to="/how-it-works" className={mobileNavLinkClass}>
+              {NAV_LINKS.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  onClick={closeMenu}
+                  className={mobileNavLinkClass}
+                >
+                  {link.label} <IoIosArrowBack size={18} />
+                </NavLink>
+              ))}
+              <NavLink to="/how-it-works" onClick={closeMenu} className={mobileNavLinkClass}>
                 كيف نعمل <IoIosArrowBack size={18} />
               </NavLink>
 
-              {user ? (
+              {isAuthenticated ? (
                 <>
-                  <NavLink to="/account" className={mobileNavLinkClass}>
-                    الملف الشخصي <FaUser />
+                  <NavLink to="/account" onClick={closeMenu} className={mobileNavLinkClass}>
+                    حسابي <FaUser />
                   </NavLink>
+                  {isAdmin && (
+                    <NavLink to="/admin" onClick={closeMenu} className={mobileNavLinkClass}>
+                      لوحة الإدارة <LuLayoutDashboard size={18} />
+                    </NavLink>
+                  )}
                   <button
                     type="button"
                     onClick={handleLogout}
                     className="flex items-center justify-between w-full font-bold py-3 text-sm text-red-500 cursor-pointer"
                   >
-                    تسجيل الخروج
+                    تسجيل الخروج <LuLogOut size={18} />
                   </button>
                 </>
               ) : (
                 <>
-                  <NavLink to="/login" className={mobileNavLinkClass}>
+                  <NavLink to="/login" onClick={closeMenu} className={mobileNavLinkClass}>
                     تسجيل الدخول <IoIosArrowBack size={18} />
                   </NavLink>
                   <NavLink
                     to="/register"
+                    onClick={closeMenu}
                     className="flex items-center justify-between w-full font-bold py-3 text-sm text-text"
                   >
                     إنشاء حساب <IoIosArrowBack size={18} />

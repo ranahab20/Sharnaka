@@ -16,7 +16,7 @@ import { FiCheckCircle } from "react-icons/fi";
 import SectionHeading from "../../components/SectionHeading";
 import Button from "../../components/Button";
 import { useNavigate } from "react-router-dom";
-import { useCartStore } from "../../store/cart-store";
+import { useCartStore } from "../../Store/cart-store";
 
 const FREE_SHIPPING_THRESHOLD = 100000;
 const WALLET_AVAILABLE_BALANCE = 25000;

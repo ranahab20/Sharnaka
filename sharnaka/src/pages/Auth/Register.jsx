@@ -1,12 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff, FiUser, FiMail } from "react-icons/fi";
+import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/Button";
 import motherChildImg from "../../assets/mother.png";
 import leave from "../../assets/Container.png";
 import { useRegister } from "../../hooks/use-auth";
-import { setToken, setUser } from "../../utils/token-storage"; // adjust path if needed
+import { getRedirectTarget } from "../../lib/navigation";
+import { getErrorMessage } from "../../lib/errors";
+
+// Backend rule: at least 8 characters with an upper-case letter, a lower-case letter and a digit.
+const isStrongPassword = (value) =>
+  value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
 
 function getPasswordStrength(password) {
   if (!password) return { score: 0, label: "" };
@@ -44,6 +50,17 @@ function RegisterPage({
     confirmPassword.length > 0 && password !== confirmPassword;
 
   const { mutate: registerMutate, isPending } = useRegister();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleLoginNavigate = () => {
+    if (onLoginClick) {
+      onLoginClick();
+    } else {
+      // Keep state.from, so login also returns to the page that asked for it.
+      navigate("/login", { state: location.state });
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -51,6 +68,18 @@ function RegisterPage({
 
     if (!fullName.trim() || !phone.trim() || !email.trim() || !password) {
       setErrorMessage("يرجى تعبئة جميع الحقول المطلوبة.");
+      return;
+    }
+
+    if (!isPhoneValid) {
+      setErrorMessage("رقم الهاتف غير صالح. أدخلي من 8 إلى 15 رقماً.");
+      return;
+    }
+
+    if (!isStrongPassword(password)) {
+      setErrorMessage(
+        "كلمة المرور يجب أن تكون 8 خانات على الأقل وتحتوي على حرف كبير وحرف صغير ورقم.",
+      );
       return;
     }
 
@@ -73,26 +102,16 @@ function RegisterPage({
     };
 
     registerMutate(payload, {
-      onSuccess: (responseData) => {
-        const result = responseData?.data ?? responseData;
-        if (result?.accessToken) {
-          setToken(result.accessToken);
-        }
-        if (result?.user) {
-          setUser(result.user);
-        }
+      // useRegister stores the user and both tokens in the auth store.
+      onSuccess: (result) => {
         onRegisterSuccess?.(result);
+        let target = getRedirectTarget(location.state, "/account");
+        if (target.startsWith("/admin")) target = "/account";
+        navigate(target, { replace: true });
       },
       onError: (err) => {
-        const apiMessage = err?.response?.data?.message;
-        const formattedApiMessage = Array.isArray(apiMessage)
-          ? apiMessage.join("، ")
-          : apiMessage;
-
         setErrorMessage(
-          formattedApiMessage ||
-            err?.message ||
-            "تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى.",
+          getErrorMessage(err, "تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى."),
         );
       },
     });
@@ -349,7 +368,7 @@ function RegisterPage({
             لديك حساب؟{" "}
             <button
               type="button"
-              onClick={() => onLoginClick?.()}
+              onClick={handleLoginNavigate}
               className="cursor-pointer font-extrabold text-primary hover:underline"
             >
               تسجيل الدخول

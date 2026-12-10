@@ -1,31 +1,43 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { GiThreeLeaves } from "react-icons/gi";
 import { FiMessageSquare } from "react-icons/fi";
 import { BiMessageDetail } from "react-icons/bi";
 import { MdOutlineSanitizer } from "react-icons/md";
 import Button from "./Button";
 
+// Items with `to` link to an existing route; items without it are plain text
+// until a page exists for them.
 const SERVICES_LINKS = [
-  { label: "صناديق الاشتراكات الذكية", href: "#subscriptions" },
-  { label: "متجر القطع المعتمدة", href: "#store" },
-  { label: "برنامج التبديل والبيع", href: "#swap" },
-  { label: "تأجير المناسبات والأعياد", href: "#rentals" },
-  { label: "معايير النظافة والجودة", href: "#hygiene" },
+  { label: "صناديق الاشتراكات الذكية", to: "/sub" },
+  { label: "متجر القطع المعتمدة", to: "/products" },
+  { label: "برنامج التبديل والبيع", to: "/sell" },
+  { label: "تأجير المناسبات والأعياد", to: "/rent" },
+  { label: "كيف نعمل ومعايير النظافة", to: "/how-it-works" },
 ];
 
 const SUPPORT_LINKS = [
-  { label: "الأسئلة الشائعة", href: "#faq" },
-  { label: "الشحن والتوصيل في سوريا", href: "#shipping" },
-  { label: "دليل القياسات والمراحل", href: "#size-guide" },
-  { label: "تواصل معنا", href: "#contact" },
-  { label: "الشروط وسياسة الخصوصية", href: "#terms" },
+  { label: "الأسئلة الشائعة", to: "/sub" },
+  { label: "الشحن والتوصيل في سوريا" },
+  { label: "دليل القياسات والمراحل" },
+  { label: "تواصل معنا" },
+  { label: "الشروط وسياسة الخصوصية" },
 ];
 
 const SOCIAL_ITEMS = [
-  { id: "eco", label: "الاستدامة", icon: GiThreeLeaves, href: "#" },
-  { id: "chat", label: "المحادثة", icon: FiMessageSquare, href: "#" },
-  { id: "support", label: "الدعم", icon: BiMessageDetail, href: "#" },
+  { id: "eco", label: "الاستدامة", icon: GiThreeLeaves },
+  { id: "chat", label: "المحادثة", icon: FiMessageSquare },
+  { id: "support", label: "الدعم", icon: BiMessageDetail },
 ];
+
+function FooterLink({ link }) {
+  if (!link.to) return <span>{link.label}</span>;
+  return (
+    <Link to={link.to} className="transition-colors duration-200 hover:text-primary">
+      {link.label}
+    </Link>
+  );
+}
 
 function Footer({ onSubscribe }) {
   const [email, setEmail] = useState("");
@@ -46,12 +58,12 @@ function Footer({ onSubscribe }) {
         <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Column 1 (Rightmost in RTL): Brand Info & Sanitization Pill */}
           <div className="flex flex-col items-start text-right lg:col-span-4">
-            <a
-              href="/"
+            <Link
+              to="/"
               className="font-title mb-3 text-2xl font-bold text-primary transition-opacity hover:opacity-90"
             >
               شرنقة
-            </a>
+            </Link>
             <p className="mb-5 max-w-sm text-xs leading-relaxed font-medium text-text sm:text-[13px]">
               المنصة الدائرية الأولى في سوريا لرعاية وتبادل وتأجير ملابس
               الأطفال. نضمن لطفلك أناقة مستدامة وفحصاً معقماً 100% يوفر
@@ -74,12 +86,7 @@ function Footer({ onSubscribe }) {
             <ul className="space-y-2.5 text-xs font-medium text-text sm:text-[13px]">
               {SERVICES_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors duration-200 hover:text-primary"
-                  >
-                    {link.label}
-                  </a>
+                  <FooterLink link={link} />
                 </li>
               ))}
             </ul>
@@ -93,12 +100,7 @@ function Footer({ onSubscribe }) {
             <ul className="space-y-2.5 text-xs font-medium text-text sm:text-[13px]">
               {SUPPORT_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors duration-200 hover:text-primary"
-                  >
-                    {link.label}
-                  </a>
+                  <FooterLink link={link} />
                 </li>
               ))}
             </ul>
@@ -149,14 +151,14 @@ function Footer({ onSubscribe }) {
               {SOCIAL_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <a
+                  <span
                     key={item.id}
-                    href={item.href}
-                    aria-label={item.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dff1fb] text-text/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-white"
+                    title={item.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dff1fb] text-text/80"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                    <span className="sr-only">{item.label}</span>
+                  </span>
                 );
               })}
             </div>
@@ -166,20 +168,12 @@ function Footer({ onSubscribe }) {
         {/* Bottom Divider & Copyright Bar */}
         <div className="flex flex-col-reverse items-center justify-between gap-4 border-t border-border pt-6 text-[11px] font-medium text-muted sm:flex-row">
           <p className="text-center sm:text-right">
-            © 2025 ما كبرت (Ma Kabert). جميع الحقوق محفوظة • معاً لأجل جيل واعٍ
-            وبيئة مستدامة
+            © 2026 شرنقة. جميع الحقوق محفوظة • معاً لأجل جيل واعٍ وبيئة مستدامة
           </p>
 
           <div className="flex items-center gap-6">
-            <a href="#privacy" className="transition-colors hover:text-primary">
-              سياسة الخصوصية
-            </a>
-            <a
-              href="#terms-of-use"
-              className="transition-colors hover:text-primary"
-            >
-              شروط الاستخدام
-            </a>
+            <span>سياسة الخصوصية</span>
+            <span>شروط الاستخدام</span>
           </div>
         </div>
       </div>

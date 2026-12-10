@@ -1,14 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { LuShieldCheck, LuLogIn } from "react-icons/lu";
 import Button from "../../components/Button";
 import login from "../../assets/login.png";
-import { setToken, setRefreshToken, setUser } from "../../utils/token-storage";
 import { useLogin } from "../../hooks/use-auth";
-import { useNavigate } from "react-router-dom";
-import login22 from "../../assets/login22.png"
+import { useLocation, useNavigate } from "react-router-dom";
+import { getRedirectTarget } from "../../lib/navigation";
+import { getErrorMessage } from "../../lib/errors";
 function getPasswordStrengthLabel(password) {
   if (!password) return null;
   const hasMinLength = password.length >= 8;
@@ -43,12 +43,14 @@ function LoginPage({
   const passwordStrength = getPasswordStrengthLabel(password);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleRegisterNavigate = () => {
     if (onRegisterClick) {
       onRegisterClick();
     } else {
-      navigate("/register");
+      // Keep state.from, so register also returns to the page that asked for login.
+      navigate("/register", { state: location.state });
     }
   };
   const handleSubmit = (e) => {
@@ -68,26 +70,26 @@ function LoginPage({
     };
 
     loginMutate(payload, {
-      onSuccess: (responseData) => {
-        const result = responseData?.data ?? responseData;
-
+      // The session is already stored by useLogin (auth store).
+      onSuccess: (result) => {
         onLoginSuccess?.({
           ...result,
           rememberMe,
         });
 
-        navigate("/account", { replace: true });
+        let target;
+        if (result?.user?.role === "ADMIN") {
+          const from = getRedirectTarget(location.state, "/admin");
+          target = from.startsWith("/admin") ? from : "/admin";
+        } else {
+          target = getRedirectTarget(location.state, "/account");
+          if (target.startsWith("/admin")) target = "/account";
+        }
+        navigate(target, { replace: true });
       },
       onError: (err) => {
-        const apiMessage = err?.response?.data?.message;
-        const formattedApiMessage = Array.isArray(apiMessage)
-          ? apiMessage.join("، ")
-          : apiMessage;
-
         setErrorMessage(
-          formattedApiMessage ||
-            err?.message ||
-            "تعذر تسجيل الدخول، يرجى التحقق من البيانات.",
+          getErrorMessage(err, "تعذر تسجيل الدخول، يرجى التحقق من البيانات."),
         );
       },
     });
@@ -250,7 +252,7 @@ function LoginPage({
                   <span />
                 )}
                 <span className="text-text">
-                  الحد الأدنى ٨ خانات تشمل حرفاً ورقماً
+                  ٨ خانات على الأقل: حرف كبير وحرف صغير ورقم
                 </span>
               </div>
             </div>
