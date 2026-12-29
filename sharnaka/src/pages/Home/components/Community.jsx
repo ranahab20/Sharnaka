@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
 import lockIcon from "../../../assets/lock.png";
@@ -21,15 +22,21 @@ const HIGHLIGHT_CARDS = [
 ];
 
 function Community({ onJoin, className = "" }) {
+  const navigate = useNavigate();
   const [contact, setContact] = useState("");
-  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!contact.trim()) return;
-    onJoin?.(contact.trim());
-    setSubmitted(true);
-    setContact("");
+
+    const identifier = contact.trim();
+
+    if (!identifier) return;
+
+    navigate("/register", {
+      state: {
+        identifier,
+      },
+    });
   };
 
   return (
@@ -79,10 +86,7 @@ function Community({ onJoin, className = "" }) {
                   type="text"
                   required
                   value={contact}
-                  onChange={(e) => {
-                    setContact(e.target.value);
-                    if (submitted) setSubmitted(false);
-                  }}
+                  onChange={(e) => setContact(e.target.value)}
                   placeholder="رقم هاتفك أو بريدك الإلكتروني"
                   aria-label="رقم هاتفك أو بريدك الإلكتروني"
                   className="h-12 flex-1 rounded-2xl bg-white px-4 text-right text-xs font-semibold text-text placeholder:text-text/80 shadow-xs focus:ring-2 focus:ring-white/60 focus:outline-none sm:text-sm"
@@ -97,15 +101,9 @@ function Community({ onJoin, className = "" }) {
                 </Button>
               </form>
 
-              {submitted ? (
-                <p className="mt-2.5 text-xs font-bold text-[#c8f0da]">
-                  تم تسجيلك بنجاح! أضيفي الرصيد الترحيبي عند إتمام أول طلب.
-                </p>
-              ) : (
-                <p className="mt-2.5 text-[11px] font-medium text-white/65">
-                  بدون التزامات معقدة • إلغاء أو تبديل في أي وقت بكل سهولة.
-                </p>
-              )}
+              <p className="mt-2.5 text-[11px] font-medium text-white/65">
+                بدون التزامات معقدة • إلغاء أو تبديل في أي وقت بكل سهولة.
+              </p>
             </div>
 
             {/* Left Column in RTL (5 cols): Two Translucent Feature Boxes */}

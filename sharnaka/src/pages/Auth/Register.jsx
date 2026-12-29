@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import { FaApple } from "react-icons/fa";
 import { FiEye, FiEyeOff, FiUser, FiMail } from "react-icons/fi";
@@ -29,9 +30,17 @@ function RegisterPage({
   onPrivacyClick,
   onTermsClick,
 }) {
+  const location = useLocation();
+
+  const identifier = location.state?.identifier?.trim() || "";
+
+  const isEmail = identifier.includes("@");
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+
+  const [phone, setPhone] = useState(!isEmail ? identifier : "");
+
+  const [email, setEmail] = useState(isEmail ? identifier : "");
+
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -202,7 +211,6 @@ function RegisterPage({
                   placeholder="0933456789"
                   className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-3 pl-9 text-left text-xs font-medium text-text placeholder:text-primary/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
                 />
-               
               </div>
             </div>
 
@@ -309,7 +317,6 @@ function RegisterPage({
                       : "border-border/90 bg-[#f8faf9] focus:border-[#1E8349]"
                   }`}
                 />
-                
               </div>
               {passwordsMismatch && (
                 <p className="mt-1 text-[10px] font-bold text-[#c25934]">
