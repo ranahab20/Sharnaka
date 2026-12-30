@@ -1,11 +1,7 @@
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  LuCircleCheck,
-  LuSparkles,
-} from "react-icons/lu";
-
+import { LuCircleCheck, LuSparkles } from "react-icons/lu";
+import { getToken } from "../../../utils/token-storage";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
 
@@ -39,10 +35,7 @@ const TRUST_STRIP_ITEMS = [
   },
 ];
 
-function SubscriptionsSection({
-  onSelectPlan,
-  className = "",
-}) {
+function SubscriptionsSection({ onSelectPlan, className = "" }) {
   const navigate = useNavigate();
 
   const {
@@ -55,7 +48,23 @@ function SubscriptionsSection({
   // The API returns { success, message, data: [...] }
   const plans = plansResponse?.data ?? [];
 
+  // Check authentication before choosing a plan
   const handleChoosePlan = (plan) => {
+    const token = getToken();
+
+    // If the user is not logged in, redirect to Login
+    if (!token) {
+      navigate("/login", {
+        state: {
+          from: "/completesub",
+          planId: plan.id,
+        },
+      });
+
+      return;
+    }
+
+    // User is logged in
     const selectionPayload = {
       plan,
       planId: plan.id,
@@ -66,7 +75,9 @@ function SubscriptionsSection({
     onSelectPlan?.(selectionPayload);
 
     navigate("/completesub", {
-      state: selectionPayload,
+      state: {
+        planId: plan.id,
+      },
     });
   };
 
@@ -77,15 +88,12 @@ function SubscriptionsSection({
       className={`bg-bg2 py-12 text-right sm:py-16 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
-
         {/* Top Eyebrow Pill */}
         <div className="mb-4 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#d6e8de] bg-card px-4 py-1.5 text-[11px] font-bold text-text shadow-2xs">
             <span>نظام الاشتراك الذكي للملابس الدائرية</span>
             <span className="text-muted">•</span>
-            <span className="text-text/80">
-              سورية • دمشق وباقي المحافظات
-            </span>
+            <span className="text-text/80">سورية • دمشق وباقي المحافظات</span>
           </span>
         </div>
 
@@ -133,8 +141,7 @@ function SubscriptionsSection({
         {/* Error */}
         {isError && (
           <div className="rounded-xl bg-red-50 p-4 text-center text-sm font-bold text-red-600">
-            {error?.response?.data?.message ||
-              "حدث خطأ أثناء تحميل الباقات."}
+            {error?.response?.data?.message || "حدث خطأ أثناء تحميل الباقات."}
           </div>
         )}
 
@@ -149,9 +156,9 @@ function SubscriptionsSection({
         {!isLoading && !isError && plans.length > 0 && (
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
             {plans.map((plan) => {
-              const formattedPrice = Number(
-                plan.monthlyPrice
-              ).toLocaleString("en-US");
+              const formattedPrice = Number(plan.monthlyPrice).toLocaleString(
+                "en-US",
+              );
 
               return (
                 <article
@@ -193,9 +200,7 @@ function SubscriptionsSection({
                     {/* Features */}
                     <ul className="mb-7 space-y-3">
                       <li className="flex items-center justify-end gap-2.5 text-xs font-bold text-text">
-                        <span>
-                          {plan.itemsCount} قطع ملابس في الباقة
-                        </span>
+                        <span>{plan.itemsCount} قطع ملابس في الباقة</span>
 
                         <LuCircleCheck className="h-4 w-4 shrink-0 text-[#1E8349]" />
                       </li>
