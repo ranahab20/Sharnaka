@@ -138,7 +138,7 @@ function LoginPage({
             <button
               type="button"
               onClick={() => onOAuthLogin?.("google")}
-              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-white px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
+              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-mint px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
             >
               <FcGoogle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>حساب Google</span>
@@ -147,7 +147,7 @@ function LoginPage({
             <button
               type="button"
               onClick={() => onOAuthLogin?.("apple")}
-              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-white px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
+              className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border/90 bg-mint px-3 text-xs font-bold text-text transition-colors hover:bg-surface"
             >
               <FaApple
                 className="h-4 w-4 shrink-0 text-text"
@@ -160,7 +160,7 @@ function LoginPage({
           {/* Divider */}
           <div className="relative my-4 flex items-center justify-center">
             <span className="w-full border-t border-border/80" />
-            <span className="bg-white px-3 text-[11px] font-medium whitespace-nowrap text-text">
+            <span className="bg-mint px-3 text-[11px] font-medium whitespace-nowrap text-text">
               أو باستخدام بيانات الحساب
             </span>
             <span className="w-full border-t border-border/80" />
@@ -181,7 +181,7 @@ function LoginPage({
             <div>
               <label
                 htmlFor="login-identifier"
-                className="mb-1.5 block text-xs font-bold text-text"
+                className="mb-1.5 block text-xs font-bold text-primary"
               >
                 البريد الإلكتروني أو رقم الهاتف
               </label>
@@ -193,7 +193,7 @@ function LoginPage({
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="nour.alzahra@example.com"
-                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-9 pl-3 text-left text-xs font-medium text-text placeholder:text-text/60 focus:border-primary focus:bg-white focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-9 pl-3 text-left text-xs font-medium text-black placeholder:text-black/60 focus:border-primary focus:bg-white focus:outline-none"
                 />
               </div>
               {isAccountVerified && (
@@ -211,7 +211,7 @@ function LoginPage({
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-xs font-bold text-text"
+                className="mb-1.5 block text-xs font-bold text-primary"
               >
                 كلمة المرور
               </label>
@@ -223,7 +223,7 @@ function LoginPage({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-9 pl-3 text-left text-xs font-medium text-text placeholder:text-text/60 focus:border-primary focus:bg-white focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-border/90 bg-[#f8faf9] pr-9 pl-3 text-left text-xs font-medium text-black placeholder:text-black/60 focus:border-primary focus:bg-white focus:outline-none"
                 />
                 <button
                   type="button"
@@ -301,7 +301,7 @@ function LoginPage({
               </button>
             </p>
 
-            <div className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f4f8f6] px-3 py-1.5 text-[10px] font-semibold text-text">
+            <div className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f4f8f6] px-3 py-1.5 text-[10px] font-semibold text-primary">
               <LuShieldCheck
                 className="h-3.5 w-3.5 shrink-0 text-primary"
                 aria-hidden="true"

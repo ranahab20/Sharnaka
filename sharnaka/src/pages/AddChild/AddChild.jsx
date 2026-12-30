@@ -221,7 +221,7 @@ function AddChild({
                   type="button"
                   onClick={onHelpClick}
                   aria-label="التواصل مع خدمة الأمهات"
-                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EDE2D0] text-primary transition-colors hover:bg-[#dff1e6]"
+                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface text-primary transition-colors hover:bg-mint-frame"
                 >
                   <LuHeadphones className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -251,7 +251,7 @@ function AddChild({
                       value={childName}
                       onChange={(e) => setChildName(e.target.value)}
                       placeholder="زين"
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-primary focus:outline-none"
                     />
                     <LuIdCard
                       className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text"
@@ -273,7 +273,7 @@ function AddChild({
                       type="date"
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-left text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-left text-xs font-bold text-text focus:border-primary focus:outline-none"
                     />
                     <LuCalendar
                       className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text"
@@ -298,8 +298,8 @@ function AddChild({
                       onClick={() => setGender("male")}
                       className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-xs font-extrabold transition-all ${
                         gender === "male"
-                          ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                          : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
+                          ? "border-primary bg-primary text-white shadow-2xs"
+                          : "border-border/80 bg-bg2 text-text/80 hover:border-primary/40"
                       }`}
                     >
                       <LuUser className="h-4 w-4" aria-hidden="true" />
@@ -311,8 +311,8 @@ function AddChild({
                       onClick={() => setGender("female")}
                       className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border text-xs font-extrabold transition-all ${
                         gender === "female"
-                          ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                          : "border-border/80 bg-white text-text/80 hover:border-[#1E8349]/40"
+                          ? "border-primary bg-primary text-white shadow-2xs"
+                          : "border-border/80 bg-bg2 text-text/80 hover:border-primary/40"
                       }`}
                     >
                       <LuUserCheck className="h-4 w-4" aria-hidden="true" />
@@ -322,7 +322,7 @@ function AddChild({
                 </div>
 
                 {/* Sensitive Skin Box */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-[#f7faf8] p-3.5 sm:mt-5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-surface p-3.5 sm:mt-5">
                   <button
                     type="button"
                     role="switch"
@@ -369,7 +369,7 @@ function AddChild({
                       max="160"
                       value={heightCm}
                       onChange={(e) => setHeightCm(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-primary focus:outline-none"
                     />
                     <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[11px] font-bold text-text">
                       سم
@@ -393,7 +393,7 @@ function AddChild({
                       max="60"
                       value={weightKg}
                       onChange={(e) => setWeightKg(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-[#1E8349] focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-border/80 bg-bg2 pr-4 pl-10 text-right text-xs font-bold text-text focus:border-primary focus:outline-none"
                     />
                     <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[11px] font-bold text-text">
                       كغ
@@ -417,8 +417,8 @@ function AddChild({
                         onClick={() => setShoeSize(size)}
                         className={`h-10 cursor-pointer rounded-xl border text-xs font-extrabold transition-all ${
                           active
-                            ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                            : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
+                            ? "border-primary bg-primary text-white shadow-2xs"
+                            : "border-border/80 bg-bg2 text-text/80 hover:border-primary/40"
                         }`}
                       >
                         {size}
@@ -443,8 +443,8 @@ function AddChild({
                         onClick={() => toggleStyle(styleItem.id)}
                         className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-4 text-xs font-extrabold transition-all ${
                           isSelected
-                            ? "border-[#1E8349] bg-primary text-white shadow-2xs"
-                            : "border-border/80 bg-bg2 text-text/80 hover:border-[#1E8349]/40"
+                            ? "border-primary bg-primary text-white shadow-2xs"
+                            : "border-border/80 bg-bg2 text-text/80 hover:border-primary/40"
                         }`}
                       >
                         {isSelected && (
@@ -468,7 +468,7 @@ function AddChild({
                   type="submit"
                   disabled={addChildMutation.isPending}
                   radius="rounded-xl"
-                  className="inline-flex h-11 items-center gap-2 !border-transparent !bg-primary px-6 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-[#186b3b]"
+                  className="inline-flex h-11 items-center gap-2 !border-transparent !bg-primary px-6 text-xs font-extrabold !text-white shadow-xs transition-colors hover:!bg-primary-deep"
                 >
                   <span>
                     {addChildMutation.isPending
@@ -482,7 +482,7 @@ function AddChild({
                 <button
                   type="button"
                   onClick={() => (onBack ? onBack() : navigate(-1))}
-                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border/80 bg-white px-5 text-xs font-extrabold text-text/80 transition-colors hover:bg-[#f4f8f6]"
+                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border/80 bg-bg2 px-5 text-xs font-extrabold text-text/80 transition-colors hover:bg-mint-frame"
                 >
                   <LuArrowRight className="h-4 w-4" aria-hidden="true" />
                   <span>رجوع</span>
@@ -506,10 +506,10 @@ function SummaryChild({
   planDescription,
 }) {
   return (
-    <div className="relative overflow-hidden rounded-[26px] border border-[#cde6d8] bg-bg2 p-5 shadow-2xs">
+    <div className="relative overflow-hidden rounded-[26px] border border-border bg-bg2 p-5 shadow-2xs">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-[#EDE2D0]/70"
+        className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-surface/70"
       />
 
       <div className="relative z-10 space-y-4">
@@ -530,7 +530,7 @@ function SummaryChild({
         </div>
 
         {/* Approved Size Card */}
-        <div className="rounded-2xl border border-white/70 bg-bg2/60 p-4 backdrop-blur-[2px]">
+        <div className="rounded-2xl border border-border/70 bg-card/60 p-4 backdrop-blur-[2px]">
           <div className="mb-1 flex items-center justify-start gap-1.5 text-[11px] font-extrabold text-primary">
             <LuShieldCheck
               className="h-3.5 w-3.5 shrink-0"
@@ -550,7 +550,7 @@ function SummaryChild({
         </div>
 
         {/* Recommended Plan Card */}
-        <div className="rounded-2xl border border-white/70 bg-bg2/65 p-4">
+        <div className="rounded-2xl border border-border/70 bg-card/65 p-4">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-text">
               الباقة الموصى بها

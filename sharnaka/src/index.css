@@ -20,21 +20,37 @@
     --sharnaqa-card: #EDE2D080;
 }
 
+
 .dark {
-    --sharnaqa-bg: #0c1613;
-    --sharnaqa-surface: #13221d;
-    --sharnaqa-surface-alt: #182b25;
-    --sharnaqa-bg2: #12201b;
-    --sharnaqa-text: rgb(95, 95, 95);
-    --sharnaqa-muted: #9eb3ac;
-    --sharnaqa-border: #243b33;
-    --sharnaqa-primary: #27a45c;
-    --sharnaqa-primary-deep: #1b6e3e;
-    --sharnaqa-mint-frame: #1f3f34;
-    --sharnaqa-dark: #0a1411;
-    --sharnaqa-dark-deep: #070e0c;
-    --sharnaqa-soft-teal: #1b3129;
+    /* Main backgrounds */
+    --sharnaqa-bg: #111B17;
+    --sharnaqa-bg2: #19251F;
+
+    /* Surfaces and cards */
+    --sharnaqa-surface: #202E25;
+    --sharnaqa-surface-alt: #304137;
+    --sharnaqa-card: #26342B;
+
+    /* Text */
+    --sharnaqa-text: #F2EDE3;
+    --sharnaqa-muted: #B7C3B4;
+
+    /* Borders */
+    --sharnaqa-border: #405047;
+
+    /* Brand colors */
+    --sharnaqa-primary: #A9C59C;
+    --sharnaqa-primary-deep: #8DAD80;
+
+    /* Decorative backgrounds */
+    --sharnaqa-mint-frame: #30483A;
+    --sharnaqa-soft-teal: #293E32;
+
+    /* Deep backgrounds */
+    --sharnaqa-dark: #0E1712;
+    --sharnaqa-dark-deep: #0A110D;
 }
+
 
 @theme {
     --color-bg: var(--sharnaqa-bg);

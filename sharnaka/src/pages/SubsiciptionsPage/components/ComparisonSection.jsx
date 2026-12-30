@@ -103,14 +103,14 @@ function CriterionIcon({ type }) {
 }
 
 function ComparisonCell({ cell }) {
-  if (!cell) return <span className="text-muted">–</span>;
+  if (!cell) return <span className="text-primary">–</span>;
 
   return (
     <span
       className={`inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13px] ${
         cell.highlight
           ? "font-extrabold text-primary"
-          : "font-semibold text-muted"
+          : "font-semibold text-primary"
       }`}
     >
       <span>{cell.text}</span>
@@ -141,17 +141,17 @@ function ComparisonSection({
           className="mx-auto mb-8 max-w-2xl"
         />
 
-        <div className="overflow-x-auto rounded-[24px] border border-border/80 bg-white shadow-2xs">
+        <div className="overflow-x-auto rounded-[24px] border border-border/80  shadow-2xs">
           <table className="w-full min-w-[760px] border-collapse text-center">
             <thead>
-              <tr className="border-b border-border/80 bg-[#EDE2D0]">
+              <tr className="border-b border-border/80 bg-surface">
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     scope="col"
                     className={`px-4 py-4 text-xs font-extrabold sm:text-sm ${
                       col.featured
-                        ? "bg-[#EDE2D0] text-text"
+                        ? "bg-surface text-text"
                         : "text-text/80"
                     }`}
                   >
@@ -178,7 +178,7 @@ function ComparisonSection({
                     <td
                       key={col.key}
                       className={`px-4 py-4 ${
-                        col.featured ? "bg-[#f2faf5]/70" : "bg-card"
+                        col.featured ? "bg-/70" : "bg-card"
                       }`}
                     >
                       <ComparisonCell cell={row[col.key]} />

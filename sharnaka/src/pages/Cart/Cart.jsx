@@ -22,11 +22,15 @@ const FREE_SHIPPING_THRESHOLD = 100000;
 const WALLET_AVAILABLE_BALANCE = 25000;
 
 function parseNumericPrice(value, fallback = 0) {
-  if (typeof value === "number" && !Number.isNaN(value)) return value;
+  if (typeof value === "number" && !Number.isNaN(value)) {
+    return value;
+  }
+
   if (typeof value === "string") {
     const cleaned = Number(value.replace(/[^\d.-]/g, ""));
     if (!Number.isNaN(cleaned)) return cleaned;
   }
+
   return fallback;
 }
 
@@ -47,6 +51,7 @@ function Cart({
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoFeedback, setPromoFeedback] = useState("");
   const [useWalletCredit, setUseWalletCredit] = useState(false);
+
   const navigate = useNavigate();
 
   const normalizedItems = useMemo(
@@ -56,6 +61,7 @@ function Cart({
           item.rawPrice ?? item.salePrice ?? item.price,
           0,
         );
+
         const unitComparePrice = parseNumericPrice(
           item.rawOldPrice ?? item.compareAtPrice ?? item.oldPrice,
           0,
@@ -118,24 +124,31 @@ function Cart({
     100,
     Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100),
   );
+
   const hasFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0;
 
   const promoDiscount = useMemo(() => {
     if (!appliedPromo || subtotal === 0) return 0;
+
     if (appliedPromo.type === "percent") {
       return Math.round(subtotal * appliedPromo.value);
     }
+
     return Math.min(appliedPromo.value, subtotal);
   }, [appliedPromo, subtotal]);
 
   const afterPromoTotal = Math.max(0, subtotal - promoDiscount);
 
   const walletDiscount = useMemo(() => {
-    if (!useWalletCredit || afterPromoTotal === 0) return 0;
+    if (!useWalletCredit || afterPromoTotal === 0) {
+      return 0;
+    }
+
     return Math.min(walletBalance, afterPromoTotal);
   }, [useWalletCredit, walletBalance, afterPromoTotal]);
 
   const finalTotal = Math.max(0, afterPromoTotal - walletDiscount);
+
   const totalSavingsVsNew = Math.max(
     0,
     originalSubtotal - subtotal + promoDiscount + walletDiscount,
@@ -151,14 +164,21 @@ function Cart({
 
   const handleApplyPromo = (e) => {
     e.preventDefault();
+
     const code = promoInput.trim().toUpperCase();
+
     if (!code) {
       setPromoFeedback("يرجى إدخال رمز الخصم أولاً.");
       return;
     }
 
     if (code === "SHARNAQA10" || code === "MAKABERT10") {
-      setAppliedPromo({ code, type: "percent", value: 0.1 });
+      setAppliedPromo({
+        code,
+        type: "percent",
+        value: 0.1,
+      });
+
       setPromoFeedback(`تم تطبيق كود الخصم (${code}) بخصم 10%.`);
     } else {
       setAppliedPromo(null);
@@ -178,7 +198,7 @@ function Cart({
     <section
       dir="rtl"
       aria-label="سلة التسوق"
-      className={`bg-[#eaebe8] py-8 text-right sm:py-10 ${className}`}
+      className={`bg-bg2 py-8 text-right text-text sm:py-10 transition-colors duration-300 ${className}`}
     >
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
         {/* Top Breadcrumb & Heading */}
@@ -189,34 +209,41 @@ function Cart({
             align="right"
             className="space-y-0"
           />
+
           <div className="flex items-center gap-2 text-xs font-bold text-text">
             <span>حقيبة المشتريات المستدامة</span>
             <span aria-hidden="true">•</span>
-            <span className="text-[#1E8349]">{totalPieces} قطع مختارة</span>
+            <span className="text-primary">{totalPieces} قطع مختارة</span>
           </div>
         </div>
 
         {/* Free Shipping Progress Banner */}
-        <div className="mb-6 rounded-[20px] border border-[#cde7d7] bg-card px-5 py-4 shadow-2xs">
+        <div className="mb-6 rounded-[20px] border border-border bg-card px-5 py-4 shadow-2xs">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-extrabold text-[#156336] sm:text-sm">
+              <p className="text-xs font-extrabold text-primary sm:text-sm">
                 {hasFreeShipping
                   ? "مبارك! حصلتِ على شحن مجاني بالكامل"
-                  : `أضيفي ${formatSyp(FREE_SHIPPING_THRESHOLD - subtotal)} للحصول على شحن مجاني`}
+                  : `أضيفي ${formatSyp(
+                      FREE_SHIPPING_THRESHOLD - subtotal,
+                    )} للحصول على شحن مجاني`}
               </p>
-              <p className="text-[11px] font-medium text-[#2d6a46]">
+
+              <p className="text-[11px] font-medium text-text/75">
                 طلبك مؤهل للتوصيل المجاني المعقم لباب المنزل
               </p>
-              <div className="h-1.5 w-full max-w-[540px] overflow-hidden rounded-full bg-[#cde5d6]">
+
+              <div className="h-1.5 w-full max-w-[540px] overflow-hidden rounded-full bg-mint-frame">
                 <div
-                  className="h-full rounded-full bg-[#1E8349] transition-all duration-300"
-                  style={{ width: `${freeShippingProgress}%` }}
+                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  style={{
+                    width: `${freeShippingProgress}%`,
+                  }}
                 />
               </div>
             </div>
 
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1E8349] shadow-2xs">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg2 text-primary shadow-2xs">
               <LuTruck className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
@@ -224,22 +251,24 @@ function Cart({
 
         {/* Main 2-Column Content */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Right Column in RTL (8 cols): Cart Items + Promo & Wallet */}
+          {/* Cart Items + Promo & Wallet */}
           <div className="space-y-4 lg:col-span-8">
             {normalizedItems.length === 0 ? (
-              <div className="rounded-[24px] border border-border/80 bg-white p-8 text-center shadow-2xs">
+              <div className="rounded-[24px] border border-border/80 bg-card p-8 text-center shadow-2xs">
                 <p className="font-title text-base font-bold text-text">
                   سلة التسوق فارغة حالياً
                 </p>
-                <p className="mt-1 text-xs font-medium text-text">
+
+                <p className="mt-1 text-xs font-medium text-text/70">
                   تصفحي القطع المعتمدة والمعقمة لإضافتها إلى حقيبتك.
                 </p>
+
                 <div className="mt-4 flex justify-center">
                   <Button
                     type="button"
                     onClick={handleContinue}
                     radius="rounded-xl"
-                    className="h-10 !border-transparent !bg-primary px-5 text-xs font-extrabold !text-white"
+                    className="h-10 !border-transparent !bg-primary px-5 text-xs font-extrabold !text-white dark:!text-[#17241B]"
                   >
                     متابعة التسوق
                   </Button>
@@ -252,15 +281,16 @@ function Cart({
                   className="rounded-[24px] border border-border/80 bg-card p-4 shadow-2xs sm:p-5"
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    {/* Right Side: Product Image + Info */}
+                    {/* Product Image + Info */}
                     <div className="flex items-start gap-4">
-                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/60 bg-[#f6f8f7] sm:h-28 sm:w-28">
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/60 bg-surface sm:h-28 sm:w-28">
                         <img
                           src={item.image}
                           alt={item.title}
                           className="h-full w-full object-cover"
                         />
-                        <span className="absolute top-2 right-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-text shadow-2xs">
+
+                        <span className="absolute top-2 right-2 rounded-md bg-bg2/95 px-2 py-0.5 text-[10px] font-extrabold text-text shadow-2xs">
                           {item.condition}
                         </span>
                       </div>
@@ -270,7 +300,9 @@ function Cart({
                           <span className="font-extrabold text-primary">
                             {item.brand}
                           </span>
+
                           <span aria-hidden="true">•</span>
+
                           <span>المقاس: {item.size}</span>
                         </div>
 
@@ -279,41 +311,44 @@ function Cart({
                         </h2>
 
                         <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef8f2] px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-mint-frame px-2.5 py-0.5 text-[10px] font-bold text-text">
                             <FiCheckCircle
-                              className="h-3 w-3"
+                              className="h-3 w-3 text-primary"
                               aria-hidden="true"
                             />
+
                             <span>{item.hygieneBadge}</span>
                           </span>
                         </div>
 
-                        {/* Quantity & Remove Controls */}
+                        {/* Quantity & Remove */}
                         <div className="flex flex-wrap items-center gap-3 pt-2">
-                          <div className="inline-flex items-center rounded-xl border border-border/80 bg-[#f8faf9]">
+                          <div className="inline-flex items-center rounded-xl border border-border/80 bg-bg2">
                             <button
                               type="button"
                               onClick={() =>
                                 handleQuantityChange(item.id, item.quantity, 1)
                               }
                               aria-label="زيادة الكمية"
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-primary"
                             >
                               <LuPlus
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
                             </button>
+
                             <span className="min-w-6 text-center text-xs font-extrabold text-text">
                               {item.quantity}
                             </span>
+
                             <button
                               type="button"
                               onClick={() =>
                                 handleQuantityChange(item.id, item.quantity, -1)
                               }
                               aria-label="إنقاص الكمية"
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-[#1E8349]"
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center text-text/80 transition-colors hover:text-primary"
                             >
                               <LuMinus
                                 className="h-3.5 w-3.5"
@@ -325,25 +360,27 @@ function Cart({
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(item.id)}
-                            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-text transition-colors hover:text-[#c25934]"
+                            className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-text transition-colors hover:text-red-500"
                           >
                             <LuTrash2
                               className="h-3.5 w-3.5"
                               aria-hidden="true"
                             />
+
                             <span>إزالة</span>
                           </button>
                         </div>
                       </div>
                     </div>
 
-                    {/* Left Side in RTL: Item Price */}
+                    {/* Item Price */}
                     <div className="flex items-baseline justify-between gap-2 border-t border-border/50 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-t-0 sm:pt-0">
                       <span className="font-title text-base font-extrabold text-primary">
                         {formatSyp(item.price * item.quantity)}
                       </span>
+
                       {item.compareAtPrice && (
-                        <span className="text-[11px] font-medium text-text line-through">
+                        <span className="text-[11px] font-medium text-text/55 line-through">
                           {formatSyp(item.compareAtPrice * item.quantity)}
                         </span>
                       )}
@@ -353,10 +390,10 @@ function Cart({
               ))
             )}
 
-            {/* Promo Code + Wallet Credit Box */}
+            {/* Promo Code + Wallet Credit */}
             <div className="rounded-[24px] border border-border/80 bg-card p-4 shadow-2xs sm:p-5">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
-                {/* Promo Code Input */}
+                {/* Promo Code */}
                 <form
                   onSubmit={handleApplyPromo}
                   className="space-y-2 md:col-span-7"
@@ -369,6 +406,7 @@ function Cart({
                       className="h-4 w-4 text-primary"
                       aria-hidden="true"
                     />
+
                     <span>هل لديك كود خصم؟</span>
                   </label>
 
@@ -380,12 +418,13 @@ function Cart({
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
                       placeholder="أدخلي الكود (مثال: SHARNAQA10)"
-                      className="h-10 flex-1 rounded-xl border border-border/90 bg-[#f8faf9] px-3 text-left text-xs font-bold text-text placeholder:text-text/60 focus:border-[#1E8349] focus:bg-white focus:outline-none"
+                      className="h-10 flex-1 rounded-xl border border-border/90 bg-bg2 px-3 text-left text-xs font-bold text-text placeholder:text-text/50 focus:border-primary focus:bg-surface focus:outline-none"
                     />
+
                     <Button
                       type="submit"
                       radius="rounded-xl"
-                      className="h-10 shrink-0 !border-transparent !bg-primary px-4 text-xs font-extrabold !text-white transition-colors hover:!bg-[#186b3b]"
+                      className="h-10 shrink-0 !border-transparent !bg-primary px-4 text-xs font-extrabold !text-white dark:!text-[#17241B] transition-colors hover:!bg-primary-deep"
                     >
                       تطبيق
                     </Button>
@@ -394,7 +433,7 @@ function Cart({
                   {promoFeedback && (
                     <p
                       className={`text-[11px] font-bold ${
-                        appliedPromo ? "text-[#1E8349]" : "text-[#c25934]"
+                        appliedPromo ? "text-primary" : "text-red-500"
                       }`}
                     >
                       {promoFeedback}
@@ -403,19 +442,22 @@ function Cart({
                 </form>
 
                 {/* Wallet Credit Toggle */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dcece2] bg-[#EDE2D0] p-3.5 md:col-span-5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 md:col-span-5">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE2D0] text-primary">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint-frame text-primary">
                       <LuWallet className="h-4 w-4" aria-hidden="true" />
                     </span>
+
                     <div>
                       <p className="text-xs font-extrabold text-text">
                         محفظة شرنقة
                       </p>
+
                       <p className="text-[11px] font-extrabold text-primary">
                         الرصيد المتاح: {formatSyp(walletBalance)}
                       </p>
-                      <p className="text-[10px] font-medium text-text">
+
+                      <p className="text-[10px] font-medium text-text/70">
                         رصيد مكتسب من استبدال ملابس طفلك السابقة
                       </p>
                     </div>
@@ -442,7 +484,7 @@ function Cart({
             </div>
           </div>
 
-          {/* Left Column in RTL (4 cols): Order Summary */}
+          {/* Order Summary */}
           <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-4">
             <div className="rounded-[24px] border border-border/80 bg-card p-5 shadow-2xs">
               <h2 className="font-title mb-4 text-lg font-bold text-text">
@@ -457,7 +499,8 @@ function Cart({
 
                 <div className="flex items-center justify-between font-bold text-text/85">
                   <span>رسوم الشحن والتعقيم</span>
-                  <span className="rounded-md bg-[#EDE2D0] px-2 py-0.5 text-[11px] font-extrabold text-primary">
+
+                  <span className="rounded-md bg-surface px-2 py-0.5 text-[11px] font-extrabold text-primary">
                     {hasFreeShipping ? "مجاني" : formatSyp(15000)}
                   </span>
                 </div>
@@ -465,6 +508,7 @@ function Cart({
                 {promoDiscount > 0 && (
                   <div className="flex items-center justify-between font-bold text-primary">
                     <span>خصم الكود ({appliedPromo?.code})</span>
+
                     <span>- {formatSyp(promoDiscount)}</span>
                   </div>
                 )}
@@ -472,32 +516,36 @@ function Cart({
                 {walletDiscount > 0 && (
                   <div className="flex items-center justify-between font-bold text-primary">
                     <span>رصيد المحفظة</span>
+
                     <span>- {formatSyp(walletDiscount)}</span>
                   </div>
                 )}
               </div>
 
               {/* Circular Positive Impact Card */}
-              <div className="my-4 flex items-center justify-between gap-3 rounded-2xl border border-[#d6ede0] bg-[#EDE2D0] p-3.5">
+              <div className="my-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5">
                 <div className="space-y-0.5 text-right">
                   <p className="text-[11px] font-extrabold text-primary">
                     أثرك الدائري الإيجابي
                   </p>
+
                   <p className="text-[11px] leading-relaxed font-bold text-text/85">
                     وفرتِ {formatSyp(totalSavingsVsNew)} مقارنة بالشراء الجديد +
                     حافظتِ على {totalWaterSaved.toLocaleString("en-US")} لتر ماء
                   </p>
                 </div>
+
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
                   <LuDroplets className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
               {/* Final Total Box */}
-              <div className="mb-4 flex items-center justify-between rounded-2xl bg-[#EDE2D0] px-4 py-3">
+              <div className="mb-4 flex items-center justify-between rounded-2xl bg-surface px-4 py-3">
                 <span className="text-xs font-extrabold text-text">
                   الإجمالي النهائي
                 </span>
+
                 <span className="font-title text-lg font-extrabold text-primary">
                   {formatSyp(finalTotal)}
                 </span>
@@ -509,18 +557,19 @@ function Cart({
                 onClick={() => navigate("/completepur")}
                 disabled={normalizedItems.length === 0}
                 radius="rounded-xl"
-                className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-primary text-xs font-extrabold !text-white shadow-2xs transition-colors hover:!bg-[#186b3b] disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center gap-2 !border-transparent !bg-primary text-xs font-extrabold !text-white dark:!text-[#17241B] shadow-2xs transition-colors hover:!bg-primary-deep disabled:opacity-50"
               >
                 <span>إتمام الطلب والشراء</span>
+
                 <LuArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Button>
 
-              {/* Continue Shopping Link */}
+              {/* Continue Shopping */}
               <div className="mt-3 text-center">
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="cursor-pointer text-xs font-bold text-text transition-colors hover:text-[#1E8349]"
+                  className="cursor-pointer text-xs font-bold text-text transition-colors hover:text-primary"
                 >
                   متابعة التسوق
                 </button>
@@ -528,31 +577,31 @@ function Cart({
 
               {/* Trust Badges */}
               <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border/60 pt-4 text-center">
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-2">
                   <LuRotateCcw
-                    className="h-4 w-4 text-[#1E8349]"
+                    className="h-4 w-4 text-primary"
                     aria-hidden="true"
                   />
+
                   <span className="text-[10px] font-bold text-text/80">
                     إرجاع سهل
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-2">
                   <LuShieldCheck
-                    className="h-4 w-4 text-[#1E8349]"
+                    className="h-4 w-4 text-primary"
                     aria-hidden="true"
                   />
+
                   <span className="text-[10px] font-bold text-text/80">
                     تعقيم مخبري 100%
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1 rounded-xl bg-[#EDE2D0] p-2">
-                  <LuLock
-                    className="h-4 w-4 text-[#1E8349]"
-                    aria-hidden="true"
-                  />
+                <div className="flex flex-col items-center gap-1 rounded-xl bg-surface p-2">
+                  <LuLock className="h-4 w-4 text-primary" aria-hidden="true" />
+
                   <span className="text-[10px] font-bold text-text/80">
                     دفع آمن
                   </span>

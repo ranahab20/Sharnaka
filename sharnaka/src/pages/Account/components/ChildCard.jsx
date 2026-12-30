@@ -50,33 +50,34 @@ function ChildCard({
   return (
     <article
       dir="rtl"
-      className={`flex h-full flex-col justify-between rounded-[24px] border border-border/70 bg-white p-5 text-right shadow-2xs transition-all hover:border-[#1E8349]/40 ${className}`}
+      className={`flex h-full flex-col justify-between rounded-[24px] border border-border/70 bg-card p-5 text-right shadow-2xs transition-all hover:border-primary/40 ${className}`}
     >
       <div>
         {/* Avatar + Name + Age */}
         <div className="mb-4 flex items-start gap-3.5">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#eef7f2] text-xl font-bold text-[#1E8349]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint-frame text-xl font-bold text-primary">
             {initials}
           </div>
 
           <div className="flex-1 text-right">
             <h3 className="font-title text-base font-bold text-text">{name}</h3>
 
-            <p className="mt-1 text-xs font-medium text-text">
+            <p className="mt-1 text-xs font-medium text-text/70">
               {ageLabel ? `العمر: ${ageLabel}` : "العمر غير محدد"}
             </p>
           </div>
         </div>
 
         {/* Height */}
-        <div className="mb-4 rounded-2xl bg-[#f4f8f6] p-3.5">
+        <div className="mb-4 rounded-2xl bg-surface p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <LuRuler className="h-4 w-4 text-[#1E8349]" />
+              <LuRuler className="h-4 w-4 text-primary" />
+
               <span className="text-xs font-bold text-text">الطول الحالي</span>
             </div>
 
-            <span className="text-sm font-extrabold text-[#1E8349]">
+            <span className="text-sm font-extrabold text-primary">
               {heightLabel}
             </span>
           </div>
@@ -88,7 +89,7 @@ function ChildCard({
         <button
           type="button"
           onClick={() => onBrowseWardrobe?.(child)}
-          className="inline-flex cursor-pointer items-center gap-1 font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
+          className="inline-flex cursor-pointer items-center gap-1 font-extrabold text-primary transition-opacity hover:opacity-80"
         >
           <span>تصفح خزانة {name}</span>
           <LuChevronLeft className="h-3.5 w-3.5" />
@@ -97,7 +98,7 @@ function ChildCard({
         <button
           type="button"
           onClick={onUpdateMeasurements}
-          className="inline-flex cursor-pointer items-center gap-1.5 font-extrabold text-[#1E8349] transition-opacity hover:opacity-80"
+          className="inline-flex cursor-pointer items-center gap-1.5 font-extrabold text-primary transition-opacity hover:opacity-80"
         >
           <LuSlidersHorizontal className="h-3.5 w-3.5" />
           <span>تحديث القياسات</span>

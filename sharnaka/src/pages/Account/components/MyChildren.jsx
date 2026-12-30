@@ -88,7 +88,7 @@ function MyChildren({
           <button
             type="button"
             onClick={onAddChild}
-            className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-[#c7ddd1] bg-[#f4f8f6] p-6 text-center transition-all hover:border-[#1E8349] hover:bg-[#eef7f2]"
+            className="flex min-h-[260px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border border-dashed border-border bg-surface p-6 text-center transition-all hover:border-primary hover:bg-mint-frame"
           >
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-2xs">
               <LuPlus className="h-5 w-5" aria-hidden="true" />
@@ -98,7 +98,7 @@ function MyChildren({
               إضافة طفل جديد
             </h3>
 
-            <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-muted">
+            <p className="mb-4 max-w-[210px] text-xs leading-relaxed font-medium text-text/70">
               سجلي مقاسات طفلك الجديد لنبدأ تجهيز صناديقه الدائرية
             </p>
 

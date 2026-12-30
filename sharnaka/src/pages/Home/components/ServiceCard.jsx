@@ -44,7 +44,7 @@ function ServiceCard({
 
   return (
     <article
-      className={`flex h-full flex-col justify-between rounded-3xl border border-border/80 bg-white p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1 ${className}`}
+      className={`flex h-full flex-col justify-between rounded-3xl border border-border/80 bg-card p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1 ${className}`}
     >
       <div>
         <div className="mb-4 flex items-center justify-between">
