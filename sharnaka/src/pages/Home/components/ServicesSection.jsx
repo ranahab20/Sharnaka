@@ -6,6 +6,7 @@ import { BsCashStack } from "react-icons/bs";
 import { TbHanger2 } from "react-icons/tb";
 import SectionHeading from "../../../components/SectionHeading";
 import ServiceCard from "./ServiceCard";
+import { useNavigate } from "react-router-dom";
 
 const servicesData = [
   {
@@ -17,6 +18,7 @@ const servicesData = [
       "صندوق ملابس موسمي معقم يصلك بانتظام ويتبدل مجاناً مع كل مرحلة نمو.",
     ctaLabel: "اكتشفي الباقات",
     theme: "mint",
+    navPath:"/sub"
   },
   {
     id: "premium-preloved",
@@ -27,6 +29,7 @@ const servicesData = [
       "تسوّقي ماركات أوروبية وعالمية مفحوصة بدقة بحالة كالجديد بأسعار رمزية.",
     ctaLabel: "تصفحي المتجر",
     theme: "sky",
+    navPath:"/products"
   },
   {
     id: "size-swap",
@@ -37,6 +40,7 @@ const servicesData = [
       "كبر قياس طفلك فجأة؟ بدّلي القطع فوراً بالقياس الأكبر بدون دفع ثمن جديد.",
     ctaLabel: "كيف أتبادل؟",
     theme: "coral",
+    navPath:"/sell"
   },
   {
     id: "sell-outgrown",
@@ -47,6 +51,7 @@ const servicesData = [
       "أرسلي حقيبة الملابس التي صغرت على طفلك ونحن نتولى الفحص والبيع والتسليم.",
     ctaLabel: "احسبي عائدك",
     theme: "amber",
+    navPath:"/sell"
   },
   {
     id: "occasion-rental",
@@ -57,10 +62,14 @@ const servicesData = [
       "فساتين وبدلات فاخرة لليلة واحدة، معقمة وتصل لباب بيتك مع إرجاع ميسّر.",
     ctaLabel: "عرض الخزانة",
     theme: "sky",
+    navPath:"/rent"
   },
 ];
+  
+
 
 function ServicesSection({ services = servicesData, onSelectService }) {
+  const navigate = useNavigate();
   return (
     <section className="py-16 lg:py-20 bg-bg2">
       <div className="mx-auto max-w-[1216px] px-4 sm:px-6 lg:px-8">
@@ -85,7 +94,8 @@ function ServicesSection({ services = servicesData, onSelectService }) {
               description={service.description}
               ctaLabel={service.ctaLabel}
               theme={service.theme}
-              onAction={() => onSelectService?.(service)}
+              // onAction={() => onSelectService?.(service)}
+              onAction={()=>navigate(service.navPath)}
             />
           ))}
         </div>
